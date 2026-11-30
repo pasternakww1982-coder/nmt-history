@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Застосунок · Історія України, 7 клас</title>
+<link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#161616">
+<link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Історія 11"><link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#161616;--panel:#232323;--line:#3a3a3a;--acc:#e97132;--txt:#f2f2f2;--muted:#a8a39e;--ok:#5fb878;--bad:#e0604a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+.kick{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:25px;line-height:1.2;margin:6px 0 6px}h2{font-size:17px;margin:26px 0 10px}
+p{margin:8px 0;color:var(--muted)}p b{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 4px;font-size:16px;line-height:1.3}
+.st{color:var(--muted);font-size:14px}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button,a.btn{font:600 15px/1 inherit;border-radius:10px;padding:12px 14px;border:1px solid var(--line);background:#2e2e2e;color:var(--txt);cursor:pointer;text-decoration:none;display:inline-block}
+button.pri,a.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a1a1a}
+button:disabled{opacity:.5}
+.bar{height:6px;background:#333;border-radius:3px;margin-top:10px;overflow:hidden;display:none}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+ol{margin:6px 0 0;padding-left:20px;color:var(--muted)}ol b{color:var(--txt)}
+.lnk{background:none;border:0;color:var(--muted);text-decoration:underline;padding:8px 0;font-weight:400}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<div class="kick">Історія України · підготовка до НМТ</div>
+<h1>Курс як застосунок</h1>
+<p>Курс можна поставити на телефон як звичайну програму й читати уроки <b>без інтернету</b> — у дорозі, в укритті, коли немає світла.</p>
+
+<div class="card"><h3>1. Офлайн-режим</h3><div class="st" id="swst">Перевіряю…</div></div>
+
+<div class="card"><h3>2. Іконка на екрані телефона</h3>
+  <div class="st" id="inst">Після встановлення курс відкривається одним дотиком, на весь екран.</div>
+  <div class="row"><button class="pri hide" id="binst">Встановити застосунок</button></div>
+  <ol id="ios" class="hide"><li>Унизу екрана натисніть <b>«Поділитися»</b> (квадрат зі стрілкою вгору).</li><li>Виберіть <b>«На початковий екран»</b>.</li><li>Натисніть <b>«Додати»</b>.</li></ol>
+  <ol id="andr" class="hide"><li>Натисніть <b>⋮</b> у правому верхньому куті браузера.</li><li>Виберіть <b>«Встановити застосунок»</b> або <b>«Додати на головний екран»</b>.</li></ol>
+</div>
+
+<h2>3. Теми для читання без інтернету</h2>
+<p>Завантажуйте через Wi-Fi: тема займає 12 – 40 МБ. Нові теми з’являються тут самі. Бліци працюють і без мережі, а результат надішлеться, коли з’явиться зв’язок. <b>Тести й перший вхід потребують інтернету.</b></p>
+<div id="topics"></div>
+<p class="st" id="quota"></p>
+
+<div class="row"><a class="btn pri" href="./">Відкрити курс</a></div>
+<p style="margin-top:26px"><button class="lnk" id="off">Вимкнути офлайн-режим і видалити збережене</button></p>
+</div>
+<script>
+const $ = id => document.getElementById(id), mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ',') + ' МБ';
+const SCOPE = new URL('../', location.href).href, cacheOf = d => 'mk-' + d;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let DATA = null, deferred = null;
+
+async function sw() {
+  if (!('serviceWorker' in navigator) || !window.caches) { $('swst').textContent = 'Цей браузер не підтримує офлайн-режим. Спробуйте Chrome (Android) або Safari (iPhone).'; $('swst').className = 'st bad'; return false; }
+  try {
+    await navigator.serviceWorker.register('../sw.js', { scope: '../' }); await navigator.serviceWorker.ready;
+    $('swst').textContent = 'Увімкнено на цьому телефоні ✓'; $('swst').className = 'st ok'; return true;
+  } catch (e) { $('swst').textContent = 'Не вдалося ввімкнути: ' + e.message; $('swst').className = 'st bad'; return false; }
+}
+function install() {
+  if (standalone) { $('inst').textContent = 'Застосунок уже встановлено — ви в ньому ✓'; $('inst').className = 'st ok'; return; }
+  if (ios) $('ios').classList.remove('hide'); else $('andr').classList.remove('hide');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('binst').classList.remove('hide'); $('andr').classList.add('hide'); });
+  $('binst').onclick = async () => { if (!deferred) return; deferred.prompt(); const r = await deferred.userChoice; deferred = null; $('binst').classList.add('hide'); if (r.outcome === 'accepted') { $('inst').textContent = 'Встановлено ✓ Шукайте іконку з пам’ятником Ярославу Мудрому на екрані телефона.'; $('inst').className = 'st ok'; } };
+  addEventListener('appinstalled', () => { $('inst').textContent = 'Встановлено ✓ Шукайте іконку з пам’ятником Ярославу Мудрому на екрані телефона.'; $('inst').className = 'st ok'; $('binst').classList.add('hide'); });
+}
+const saved = () => { try { return JSON.parse(localStorage.getItem('mk_offline') || '{}'); } catch (e) { return {}; } };
+const setSaved = s => { try { localStorage.setItem('mk_offline', JSON.stringify(s)); } catch (e) {} };
+
+const META = 'mk-meta', mkey = k => new URL('../__' + k, location.href).href;
+const metaGet = async (k, d) => { try { const r = await (await caches.open(META)).match(mkey(k)); return r ? await r.json() : d; } catch (e) { return d; } };
+const metaSet = async (k, v) => { await (await caches.open(META)).put(mkey(k), new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } })); if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('meta'); };
+const stamp = r => r.headers.get('etag') || r.headers.get('last-modified') || '';
+const refsOf = html => [...new Set(html.match(/img\/[A-Za-z0-9_.\-]+\.(?:jpe?g|png|webp|svg|gif)/g) || [])];
+
+async function topics() {      // теми — з рядка SHELL_TOPICS сторінки оболонки
+  const html = await (await fetch('./', { cache: 'no-cache' })).text();
+  const m = html.match(/const SHELL_TOPICS = (\[[\s\S]*?\]);\s*\n/); if (!m) throw new Error('topics');
+  const T = JSON.parse(m[1]).map(t => ({ dir: String(t.url).replace(/^(\.\.\/)+/, '').replace(/\/+$/, ''), title: t.title }));
+  await metaSet('dirs', T.map(t => t.dir)); return T;
+}
+async function stateOf(T) {
+  const s = saved()[T.dir]; if (!s) return { st: 'none' };
+  if (!s.done) return { st: 'part' };
+  let cur = null;
+  if (navigator.onLine !== false) { try { const r = await fetch(SCOPE + T.dir + '/', { method: 'HEAD', cache: 'no-cache' }); if (r.ok) cur = stamp(r); } catch (e) {} }
+  return { st: cur && s.ver && cur !== s.ver ? 'old' : 'ok', bytes: s.bytes };
+}
+async function paint() {
+  const box = $('topics'); box.innerHTML = '';
+  for (const T of DATA) {
+    const s = await stateOf(T), el = document.createElement('div'); el.className = 'card';
+    const txt = { none: 'Не завантажено', part: 'Завантажено не повністю', ok: 'Збережено на телефоні ✓' + (s.bytes ? ' · ' + mb(s.bytes) : ''), old: 'Збережено, але уроки оновилися' }[s.st];
+    const btn = { none: 'Завантажити', part: 'Довантажити', ok: '', old: 'Оновити' }[s.st];
+    el.innerHTML = `<h3></h3><div class="st ${s.st === 'ok' ? 'ok' : ''}">${txt}</div><div class="bar"><i></i></div><div class="row">${btn ? `<button class="pri" data-a="get">${btn}</button>` : ''}${s.st !== 'none' ? '<button data-a="del">Видалити</button>' : ''}</div>`;
+    el.querySelector('h3').textContent = T.title;
+    const g = el.querySelector('[data-a=get]'), d = el.querySelector('[data-a=del]');
+    if (g) g.onclick = () => download(T, el);
+    if (d) d.onclick = async () => { await caches.delete(cacheOf(T.dir)); const s = saved(); delete s[T.dir]; setSaved(s); paint(); quota(); };
+    box.appendChild(el);
+  }
+}
+async function download(T, el) {
+  const st = el.querySelector('.st'), bar = el.querySelector('.bar'), fill = bar.querySelector('i');
+  el.querySelectorAll('button').forEach(b => b.disabled = true); bar.style.display = 'block'; st.className = 'st'; st.textContent = 'Готую список файлів…';
+  if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (e) {} }
+  const c = await caches.open(cacheOf(T.dir)), base = SCOPE + T.dir + '/';
+  const st0 = await metaGet('stale', []); if (!st0.includes(T.dir)) await metaSet('stale', st0.concat(T.dir));   // на час завантаження комірник бере файли теми з мережі, а не зі збереженого
+  let list, ver = '', bytes = 0, fail = 0;
+  try {
+    const r = await fetch(base, { cache: 'no-cache' }); if (!r.ok) throw 0;
+    ver = stamp(r); const html = await r.clone().text(); bytes += html.length; list = refsOf(html); await c.put(base, r);
+  } catch (e) { st.textContent = 'Немає зв’язку із сайтом. Спробуйте ще раз.'; st.className = 'st bad'; setTimeout(paint, 2500); return; }
+  const s0 = saved(); s0[T.dir] = { done: false }; setSaved(s0);
+  let done = 0, i = 0;
+  const one = async () => { while (i < list.length) { const f = list[i++];
+      try { const r = await fetch(base + f, { cache: 'no-cache' }); if (!r.ok) throw 0; const b = await r.clone().blob(); bytes += b.size; await c.put(base + f, r); } catch (e) { fail++; }
+      done++; fill.style.width = (done / list.length * 100) + '%'; st.textContent = `Завантажую… ${done} з ${list.length}`; } };
+  await Promise.all(Array.from({ length: 6 }, one));
+  if (fail) { st.textContent = `Не вдалося завантажити ${fail} файлів. Перевірте зв’язок і натисніть ще раз.`; st.className = 'st bad'; }
+  else {
+    for (const k of await c.keys()) { const f = k.url.slice(base.length); if (f && !list.includes(f)) await c.delete(k); }     // зайве після оновлення уроків
+    const s = saved(); s[T.dir] = { done: true, ver, bytes }; setSaved(s);
+    await metaSet('stale', (await metaGet('stale', [])).filter(d => d !== T.dir));
+  }
+  setTimeout(() => { paint(); quota(); }, fail ? 2500 : 300);
+}
+async function quota() {
+  if (!navigator.storage || !navigator.storage.estimate) return;
+  try { const e = await navigator.storage.estimate(); $('quota').textContent = `Курс займає на телефоні ${mb(e.usage || 0)}.`; } catch (e) {}
+}
+$('off').onclick = async () => {
+  if (!confirm('Вимкнути офлайн-режим і видалити збережені теми? Ваші результати й прогрес не зникнуть.')) return;
+  // лише цей курс: на одному телефоні може стояти й застосунок іншого курсу (свій комірник у своїй теці, свої теки тем)
+  let own = []; try { own = (await topics()).map(t => t.dir); } catch (e) { own = Object.keys(saved()); }
+  const shellDir = location.pathname.replace(/\/[^\/]*$/, '').split('/').pop();
+  for (const d of [shellDir].concat(own)) await caches.delete(cacheOf(d));
+  for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === SCOPE) await r.unregister();
+  const s = saved(); own.forEach(d => delete s[d]); setSaved(s); location.reload();
+};
+(async () => {
+  install();
+  const on = await sw();
+  if (!on) return;
+  try { DATA = await topics(); } catch (e) { $('topics').innerHTML = '<p class="st bad">Список тем зараз недоступний. Відкрийте сторінку ще раз, коли буде зв’язок.</p>'; return; }
+  await paint(); quota();
+})();
+</script></body></html>
