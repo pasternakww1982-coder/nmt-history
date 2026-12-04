@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Пробне НМТ онлайн · 11 клас</title>
+<style>
+:root{--bg:#f3f2ef;--card:#fff;--ink:#1e1b18;--mute:#6c645c;--line:#ddd7cf;--acc:#c4581a;--ok:#2e7d4f;--warn:#a5641a;--fd:"Alegreya",Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--card:#222020;--ink:#f2f0ed;--mute:#a59d94;--line:#3a3633;--acc:#e97132}input,select{background:#1b1a19!important;color:var(--ink)}.btn.sec{background:#2d2a28!important;color:var(--ink)!important}.v.ok{background:#1d2b22!important}.v.run{background:#2f2518!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px 40px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin-bottom:14px}
+.brand img{width:34px;height:34px;object-fit:contain}
+h1{font:600 30px/1.15 var(--fd);margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 12px}
+input,select{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff}
+.btn{display:inline-block;border:0;border-radius:8px;padding:11px 18px;font:600 16px system-ui,sans-serif;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none}
+.btn.sec{background:#eceae4;color:var(--ink)}
+.btn[disabled]{opacity:.5}
+.err{color:#b3261e;font-size:14px;margin-top:8px;min-height:1em}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.who b{font-size:17px}
+.card h2{font:600 21px/1.2 var(--fd);margin:0 0 4px}
+.card .sub{color:var(--mute);font-size:14px;margin-bottom:10px}
+.vs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.v{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.v.ok{border-color:#b9dcc6;background:#eef7f1;color:var(--ok)}
+.v a{color:inherit;font-weight:600}
+.v.run{border-color:#ecd2ad;background:#fbf3e7;color:var(--warn)}
+ul.rules{margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:14px}
+ul.rules li{margin:3px 0}
+.foot{color:var(--mute);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbx5I9DkmnE3R9QYVKvWJLM-iZS9OE00Xir0nJsqAXnv9pXtSbDH6NzIOK7oVI8ZnBtbmw/exec', UKEY = 'nmt11o_user', TESTS = [{"id": "nmt11-ukr-math", "dir": "p1b1", "title": "Пробне НМТ № 1 · блок 1", "sub": "Українська мова + математика · 110 хв", "vars": [{"id": "v1", "name": "Варіант 1"}, {"id": "v2", "name": "Варіант 2"}]}, {"id": "nmt11-block2", "dir": "p1b2", "title": "Пробне НМТ № 1 · блок 2", "sub": "Історія України + предмет на вибір · 110 хв", "vars": [{"id": "v1", "name": "Варіант 1"}, {"id": "v2", "name": "Варіант 2"}]}, {"id": "nmt11b-ukr-math", "dir": "p2b1", "title": "Пробне НМТ № 2 · блок 1", "sub": "Українська мова + математика · 110 хв", "vars": [{"id": "v1", "name": "Варіант 1"}, {"id": "v2", "name": "Варіант 2"}]}, {"id": "nmt11b-block2", "dir": "p2b2", "title": "Пробне НМТ № 2 · блок 2", "sub": "Історія України + предмет на вибір · 110 хв", "vars": [{"id": "v1", "name": "Варіант 1"}, {"id": "v2", "name": "Варіант 2"}]}], BRAND = 'data:image/png;base64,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';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app = document.getElementById('app');
+let U = null; try { U = JSON.parse(localStorage.getItem(UKEY)); } catch (e) {}
+let dev = ''; try { dev = localStorage.getItem('nmt11o_dev'); if (!dev) { dev = Math.random().toString(36).slice(2, 10); localStorage.setItem('nmt11o_dev', dev); } } catch (e) {}
+function ctx() {
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  let g = {}; try { g = JSON.parse(sessionStorage.getItem('nmt11o_geo')) || {}; } catch (e) {}
+  return { tz, off: -new Date().getTimezoneOffset(), lang: (navigator.languages || [navigator.language]).slice(0, 3).join(','), dev,
+    model: (navigator.userAgent || '').slice(0, 60), scr: screen.width + '×' + screen.height, ip: g.ip || '', country: g.country || '', city: g.city || '', isp: g.isp || '' };
+}
+function tmo(p, ms) { return Promise.race([p, new Promise((_, r) => setTimeout(() => r('t'), ms))]); }
+async function geo() {
+  try { const g = JSON.parse(sessionStorage.getItem('nmt11o_geo')); if (g && g.ip) return g; } catch (e) {}
+  const src = [['https://ipapi.co/json/', j => ({ ip: j.ip, country: j.country_name, city: j.city, isp: j.org })],
+    ['https://ipwho.is/', j => ({ ip: j.ip, country: j.country, city: j.city, isp: (j.connection || {}).isp })],
+    ['https://get.geojs.io/v1/ip/geo.json', j => ({ ip: j.ip, country: j.country, city: j.city, isp: j.organization_name })]];
+  for (const [u, f] of src) {
+    try { const o = f(await tmo(fetch(u, { cache: 'no-store' }).then(r => r.json()), 4000) || {}); if (o.ip) { sessionStorage.setItem('nmt11o_geo', JSON.stringify(o)); return o; } } catch (e) {}
+  }
+  return {};
+}
+async function call(o) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign(o, { ctx: ctx() })), cache: 'no-store' });
+  return r.json();
+}
+const ERR = { roster: 'Такого учня немає в списку класу. Перевірте клас, прізвище й ім’я.', pin: 'Код не збігається з тим, який ви задали під час першого входу. Якщо забули — напишіть учителеві.',
+  'pin-format': 'Код — від 4 до 8 цифр.' };
+const head = `<div class="brand"><img src="${BRAND}" alt=""><span>Ліцей біотехнологій № 177</span></div>`;
+function renderLogin(msg) {
+  app.innerHTML = `${head}<h1>Пробне НМТ онлайн · 11 клас</h1>
+  <p class="lead">Для тих, хто не писав пробне НМТ у класі або хоче потренуватися на варіантах, яких ще не писав.</p>
+  <div class="panel">
+    <label>Клас<select id="cls"><option value="">—</option><option>11-А</option><option>11-Б</option></select></label>
+    <label>Прізвище та ім’я<input id="nm" type="text" autocomplete="name" maxlength="80"></label>
+    <label>Код (4–8 цифр). Під час першого входу придумайте його й запам’ятайте — далі вхід лише з ним.<input id="pin" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <button class="btn" id="go">Увійти</button><div class="err" id="err">${esc(msg || '')}</div>
+  </div>
+  <div class="panel"><b>Як це працює</b><ul class="rules">
+    <li>Кожен блок — два предмети зі спільним часом 110 хвилин. Час іде від моменту, коли ви натиснули «Почати», і не зупиняється, навіть якщо закрити сторінку.</li>
+    <li>Варіант обираєте самі. Варіант, який ви вже писали в класі чи тут, повторити не можна.</li>
+    <li>Після здачі одразу видно бали за шкалою 100–200, правильні відповіді й пояснення.</li>
+    <li>Під час роботи фіксуються вихід зі сторінки, інше вікно й розділений екран, а також часовий пояс, пристрій і приблизне місцезнаходження мережі — учитель це бачить.</li>
+  </ul></div><div class="foot">Володимир Пастернак і Claude · 2026</div>`;
+  const go = document.getElementById('go');
+  document.getElementById('pin').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+  go.onclick = async () => {
+    const cls = document.getElementById('cls').value, name = document.getElementById('nm').value.trim(), pin = document.getElementById('pin').value.trim(), er = document.getElementById('err');
+    if (!cls || name.length < 3) { er.textContent = 'Оберіть клас і впишіть прізвище та ім’я.'; return; }
+    if (!/^\d{4,8}$/.test(pin)) { er.textContent = ERR['pin-format']; return; }
+    go.disabled = true; go.textContent = 'Зачекайте…'; er.textContent = '';
+    await geo();
+    let j = null; try { j = await call({ op: 'login', cls, name, pin }); } catch (e) {}
+    go.disabled = false; go.textContent = 'Увійти';
+    if (!j) { er.textContent = 'Немає зв’язку з сервером. Перевірте інтернет і спробуйте ще раз.'; return; }
+    if (!j.ok) { er.textContent = ERR[j.error] || ('Помилка: ' + j.error); return; }
+    U = { cls: j.cls, name: j.name, pin, status: j.status }; localStorage.setItem(UKEY, JSON.stringify(U)); renderList();
+  };
+}
+const WORD = { 'клас': 'написано в класі', 'онлайн': 'написано онлайн', 'йде': 'розпочато' };
+function renderList() {
+  const st = U.status || {};
+  app.innerHTML = `${head}<div class="who"><div><b>${esc(U.name)}</b> · ${esc(U.cls)}</div><button class="btn sec" id="out">Вийти</button></div>
+  <h1>Пробне НМТ онлайн</h1><p class="lead">Оберіть блок. Перед початком переконайтеся, що маєте 110 хвилин і стабільний інтернет.</p>
+  ${TESTS.map(t => {
+    const s = st[t.id] || {}, free = t.vars.filter(v => !s[v.id] || s[v.id] === 'йде').length;
+    return `<div class="panel card"><h2>${esc(t.title)}</h2><div class="sub">${esc(t.sub)}</div>
+      <div class="vs">${t.vars.map(v => `<span class="v ${s[v.id] === 'йде' ? 'run' : s[v.id] ? 'ok' : ''}">${esc(v.name)}${s[v.id] ? ' — ' + WORD[s[v.id]] : ''}${s[v.id] === 'онлайн' ? ` · <a href="${t.dir}/?work=${v.id}">PDF з розбором</a>` : ''}</span>`).join('')}</div>
+      ${free ? `<a class="btn" href="${t.dir}/">Відкрити</a>` : `<span class="sub">Усі варіанти цього блоку вже написано.</span>`}</div>`;
+  }).join('')}
+  <div class="foot">Роботу, написану онлайн, з правильними відповідями й поясненнями можна будь-коли завантажити як PDF — посилання «PDF з розбором» біля варіанта.</div>`;
+  document.getElementById('out').onclick = () => { if (confirm('Вийти? Щоб увійти знову, знадобиться ваш код.')) { localStorage.removeItem(UKEY); U = null; renderLogin(); } };
+  call({ op: 'status', auth: { cls: U.cls, name: U.name, pin: U.pin } }).then(j => {
+    if (j && j.ok && JSON.stringify(j.status) !== JSON.stringify(U.status)) { U.status = j.status; localStorage.setItem(UKEY, JSON.stringify(U)); renderList(); }
+    if (j && j.error === 'pin') { localStorage.removeItem(UKEY); U = null; renderLogin('Увійдіть ще раз.'); }
+  }).catch(() => {});
+}
+if (U && U.name && U.pin) renderList(); else renderLogin();
+</script>
+</body>
+</html>
