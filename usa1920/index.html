@@ -711,15 +711,33 @@ async function finish() {
   again.onclick = () => finish();
   try {
     const r = await call({ op: 'finish', ...auth(), ans: S.ans, sec: S.sec, exits: S.exits || 0 });
-    store.set('queue', []); S = { done: r }; save(); result();
+    let res = r;
+    if (!okRes(res)) {      // відповідь сервера без балів (04.12.2026: на одному телефоні показало «undefined з undefined») — питаємо результат ще раз
+      const l = await call({ op: 'login', ...auth() });
+      if (!okRes(l.done)) throw new Error('немає результату');
+      res = l.done;
+    }
+    store.set('queue', []); S = { done: res }; save(); result();
   } catch (e) {
     if (e.message === 'pin' || e.message === 'roster') return login('Увійдіть ще раз — ваші відповіді збережено на телефоні.');
     document.getElementById('fin').textContent = 'Немає зв’язку із сервером. Відповіді збережено на телефоні — перевірте інтернет і натисніть кнопку.';
     again.hidden = false;
   }
 }
+const okRes = r => !!r && typeof r.pts === 'number' && typeof r.max === 'number';
+/* збережений результат без балів: беремо справжній із сервера; якщо там спроба ще не завершена — надсилаємо збережені на сервері відповіді */
+async function recover() {
+  stop();
+  app.innerHTML = '<div class="wrap bz-in"><div class="res"><div>Перевіряємо результат…</div></div></div>';
+  try {
+    const l = await call({ op: 'login', ...auth() });
+    if (okRes(l.done)) { S = { done: l.done }; save(); return result(); }
+    S = { ...plan(), qi: 0, ans: l.ans || {}, exits: 0 }; save(); resume();
+  } catch (e) { S = null; store.set('st', null); login('Увійдіть ще раз, щоб побачити результат.'); }
+}
 function result() {
   stop();
+  if (!okRes(S.done)) return recover();
   const r = S.done;
   app.innerHTML = `<div class="wrap bz-in"><div class="home-head"><div class="kick">${esc(U.cls)} · ${esc(U.name)}</div><h1>${esc(INFO.title)}</h1></div>
     <div class="res"><div>Ваш результат</div><div class="big">${r.pts} з ${r.max}</div><div class="cap">${r.pct} % балів</div>
