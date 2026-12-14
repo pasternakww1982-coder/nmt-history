@@ -133,9 +133,12 @@ async function quota() {
 }
 $('off').onclick = async () => {
   if (!confirm('Вимкнути офлайн-режим і видалити збережені теми? Ваші результати й прогрес не зникнуть.')) return;
-  for (const k of await caches.keys()) if (k.startsWith('mk-')) await caches.delete(k);
-  for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-  setSaved({}); location.reload();
+  // лише цей курс: на одному телефоні може стояти й застосунок іншого курсу (свій комірник у своїй теці, свої теки тем)
+  let own = []; try { own = (await topics()).map(t => t.dir); } catch (e) { own = Object.keys(saved()); }
+  const shellDir = location.pathname.replace(/\/[^\/]*$/, '').split('/').pop();
+  for (const d of [shellDir].concat(own)) await caches.delete(cacheOf(d));
+  for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === SCOPE) await r.unregister();
+  const s = saved(); own.forEach(d => delete s[d]); setSaved(s); location.reload();
 };
 (async () => {
   install();
