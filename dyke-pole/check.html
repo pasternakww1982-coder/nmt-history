@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дике Поле — перевірка офлайн-режиму</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#201812;color:#efe3c6;margin:16px}b.ok{color:#9fd08a}b.bad{color:#ff8a7a}li{margin:4px 0}a{color:#d2a23c}</style></head>
+<body><h2>Перевірка застосунку «Дике Поле»</h2><ul id="out"></ul><p><a href="./">← До гри</a></p>
+<script>
+const out = document.getElementById('out');
+const row = (t, ok, x) => { const li = document.createElement('li'); li.innerHTML = '<b class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓' : '✗') + '</b> ' + t + (x ? ': ' + x : ''); out.appendChild(li); };
+(async () => {
+  try { const m = await (await fetch('app.webmanifest', { cache: 'no-cache' })).json(); row('Опис застосунку', !!(m.name && m.icons && m.icons.length), m.name + ', іконок ' + m.icons.length); } catch (e) { row('Опис застосунку', false, e.message); }
+  if (!('serviceWorker' in navigator)) { row('Офлайн-режим', false, 'браузер не підтримує'); return; }
+  const reg = await navigator.serviceWorker.getRegistration('./');
+  row('Комірник зареєстровано', !!reg, reg ? reg.scope : 'спершу відкрийте гру');
+  row('Комірник керує сторінкою', !!navigator.serviceWorker.controller);
+  if (navigator.serviceWorker.controller) { const v = await new Promise(ok => { navigator.serviceWorker.addEventListener('message', e => ok(e.data && e.data.ver)); navigator.serviceWorker.controller.postMessage('ver'); setTimeout(() => ok(null), 3000); }); row('Версія комірника', !!v, v || 'немає відповіді'); }
+  const keys = (await caches.keys()).filter(k => k.startsWith('dp-'));
+  row('Збережена копія гри', keys.length === 1, keys.join(', ') || 'ще немає');
+  if (keys.length) { const c = await caches.open(keys[0]); const all = await c.keys(); const game = await c.match(new URL('./', location).href); row('Файлів у копії', all.length >= 20, all.length); row('Сама гра в копії', !!game, game ? Math.round((await game.clone().blob()).size / 1024) + ' КБ' : ''); }
+  try { localStorage.setItem('dp-check', '1'); const ok = localStorage.getItem('dp-check') === '1'; localStorage.removeItem('dp-check'); row('Збереження гри (localStorage)', ok); } catch (e) { row('Збереження гри (localStorage)', false, e.message); }
+  const s = Object.keys(localStorage).filter(k => /^dykepole-(save|slot)/.test(k)); row('Записів збережених ігор', true, s.length);
+  if (navigator.storage && navigator.storage.persisted) row('Захист збережень від очищення', await navigator.storage.persisted(), (await navigator.storage.persisted()) ? 'увімкнено' : 'браузер ще не дав (дає після встановлення)');
+})();
+</script></body></html>
