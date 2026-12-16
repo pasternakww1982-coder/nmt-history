@@ -23,12 +23,12 @@ self.addEventListener('activate', e => {
 });
 async function handle(req) {
   const key = keyOf(req.url), c = await caches.open(CACHE);
-  if (req.mode === 'navigate' || key === BASE) {
+  if (key === BASE || req.mode === 'navigate') {   // сторінки: спершу мережа, без мережі — збережена (кожна під своєю адресою)
     try {
       const r = await timeout(fetch(key, { cache: 'no-cache' }), 4000);
-      if (r.ok) { await c.put(BASE, r.clone()); return r; }
+      if (r.ok) { await c.put(key, r.clone()); return r; }
     } catch (err) {}
-    const hit = await c.match(BASE); if (hit) return hit;
+    const hit = await c.match(key); if (hit) return hit;
     return fetch(req);
   }
   const hit = await c.match(key); if (hit) return hit;
