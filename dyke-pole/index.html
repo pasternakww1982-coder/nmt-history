@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bHelp">Як грати</button>
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
-    <small>Прототип · версія 7.4<span id="bestR"></span></small>
+    <small>Прототип · версія 7.5<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -327,7 +327,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .dbody p{margin:6px 0}
 .dbody ul{margin:6px 0;padding-left:20px}
 .dbody li{margin:4px 0}
-.rlad{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}.rlad span{flex:1 1 30%;font-size:13px;line-height:1.15;text-align:center;padding:5px 3px;border:1.5px solid rgba(27,20,16,.35);background:rgba(239,227,198,.5);opacity:.7}.rlad span.past{opacity:.95;background:rgba(210,162,60,.22)}.rlad span.on{opacity:1;border:2.5px solid var(--ink);background:var(--gold);font-weight:bold;box-shadow:3px 3px 0 var(--red)}.rank{font-family:Kurale,Georgia,serif;font-size:24px;margin:4px 0 2px!important}.cst li{margin:2px 0}#bestR{display:block;margin-top:4px}
+.rlad{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}.rlad span{flex:1 1 30%;font-size:12.5px;line-height:1.15;text-align:center;padding:5px 3px;border:1.5px solid rgba(27,20,16,.35);background:rgba(239,227,198,.5);opacity:.7}.rlad span.past{opacity:.95;background:rgba(210,162,60,.22)}.rlad span.on{opacity:1;border:2.5px solid var(--ink);background:var(--gold);font-weight:bold;box-shadow:3px 3px 0 var(--red)}.rank{font-family:Kurale,Georgia,serif;font-size:24px;margin:4px 0 2px!important}.cst li{margin:2px 0}#bestR{display:block;margin-top:4px}
 .dbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .dbtn button{flex:1 1 auto}
 .dbtn.col{flex-direction:column;gap:9px}
@@ -2286,7 +2286,7 @@ function portrait(cv,h){const S=cv.width,c=cv.getContext('2d'),fac=h.fac,seed=(h
   else{c.beginPath();c.moveTo(0,-.4);c.quadraticCurveTo(-.2,-.46,-.24,-.22);c.quadraticCurveTo(-.27,-.1,-.22,-.04);c.lineWidth=.06;c.strokeStyle=INK;c.stroke();c.lineWidth=.04;c.strokeStyle=hair;c.stroke()}}
  c.restore()}
 function dlg(title,html,btns=['Добре']){if(window.DPSIM)return Promise.resolve(0);return new Promise(res=>{
- const ik=ILL[title]||(/^Тиждень \d+$/.test(title)?'@week':null)||(/просяться на службу$/.test(title)?'@join':null);dlgSnd(title);$('#dlg h2').textContent=title;$('#dlg .dbody').innerHTML=(ik?'<canvas class="ill" aria-hidden="true"></canvas>':'')+html;const bx=$('#dlg .dbtn');bx.innerHTML='';
+ const ik=ILL[title]||(/^Тиждень \d+$/.test(title)?'@week':null)||(/проси?ться на службу$/.test(title)?'@join':null);dlgSnd(title);$('#dlg h2').textContent=title;$('#dlg .dbody').innerHTML=(ik?'<canvas class="ill" aria-hidden="true"></canvas>':'')+html;const bx=$('#dlg .dbtn');bx.innerHTML='';
  const many=btns.length>1,col=btns.length>2||btns.some(b=>String(b).length>22);bx.classList.toggle('col',many&&col);
  btns.forEach((b,i)=>{const e=document.createElement('button');e.textContent=b;if(!many)e.className='pri';else e.className=/^(Скасувати|Не треба|Не зараз|Не чіпати|Ще ні|Більше не питати|Більше не підказувати|Закрити|Ні)$/.test(b)?'opt q':'opt';e.onclick=()=>{$('#dlg').classList.add('hide');res(i)};bx.appendChild(e)});
  $('#dlg').classList.remove('hide');if(ik)illDraw($('#dlg canvas.ill'),ik);setTimeout(()=>{const f=bx.querySelector('button');if(f)f.focus()},30)})}
@@ -3875,6 +3875,24 @@ function lsWeek(){lsCheck();if(!G.ls||G.over)return;const tw=lsTown();if(!tw)ret
  if(f==='orda'&&n%2===0){const sp=freeSpot(tw.x,tw.y,3,9,t=>t===0||t===2||t===8);if(sp)spawnMon('nogai',Math.max(6,Math.round((8+4*wk())*C.mon)),sp[0],sp[1],{roam:1,yasyr:0})}
  if(radaOn()&&G.pf===RF&&f!==RF)radaAdd(-3,`${tw.fac==='orda'?'Ординський':'Ворожий'} стан досі стоїть`,1);
  if(f!==G.pf&&!window.DPSIM)(G.tnews||(G.tnews=[])).push(`${f==='orda'?'З Криму':'З паланок'} до міста «${tw.name}» прийшла підмога: ${army.map(s=>`${UNITS[s.u].n.toLowerCase()} (${s.c})`).join(', ')}${nh?`. Її веде ${nh.name}`:''}.${radaOn()&&G.pf===RF&&f!==RF?' На Січі нарікають, що стан досі стоїть: слава коша −3.':''}`)}
+
+/* 7.5: ханський похід — відповідь Орди на те, що Січ набрала сили */
+function khanCfg(){return ({normal:{d0:18,tw:3,pk:2,max:2,cd:14,ak:.6,w:5},hard:{d0:12,tw:3,pk:1.6,max:2,cd:12,ak:.7,w:4}})[G.diff]||null}
+function khanArmy(pw){const out=[];for(const [u,q] of [['batyr',.12],['oglan',.18],['luch',.3],['nuker',.4]]){if(!UNITS[u])continue;const c=Math.round(pw*q/upow(u,1));if(c>0)out.push({u,c})}return out}
+const sidePw=f=>G.heroes.filter(h=>h.alive&&h.fac===f).reduce((a,h)=>a+apow(h.army,h),0);
+const armyLow=L=>L.map(x=>`${UNITS[x.u].n.toLowerCase()} (${x.c})`).join(', ');
+async function khanTurn(){if(G.over||G.pf!=='sich'||G.af!=='orda')return;const K=khanCfg();if(!K)return;const T=window.DPSIM?null:(G.tnews||(G.tnews=[])),S=G.kh||(G.kh={n:0,next:0,at:0});
+ const ot=G.towns.filter(t=>t.owner==='orda');if(!ot.length)return;
+ if(S.n>0&&G.day%7===0&&!G.ls){const cap=ot.find(t=>t.name===CAPN.orda)||ot[0],army=lsArmy(cap,G.diff==='hard'?2:1);for(const x of army)if(!addStack(cap.garr,x.u,x.c)){const y=cap.garr.find(g=>g.u===x.u);if(y)y.c+=x.c}if(T)T.push(`З Криму до міста «${cap.name}» прийшла підмога: ${armyLow(army)}. Поки хан гнівається на Січ, підмога йтиме щотижня.`)}
+ if(S.at){if(G.day<S.at)return;S.at=0;S.n++;S.next=G.day+K.cd;
+  const sp=Math.max(300,...G.heroes.filter(h=>h.alive&&h.fac==='sich').map(h=>apow(h.army,h))),army=khanArmy(sp*K.ak),tw=ot.slice().sort((a,b)=>b.y-a.y).find(t=>!heroAt(t.x,t.y));
+  if(tw){const nh=hire('orda',tw,army);nh.lvl=Math.min(6,1+wk());nh.at+=Math.floor(nh.lvl/3);nh.df+=Math.floor(nh.lvl/3);nh.mp=hMp(nh);nh.khan=1;if(T)T.push(`Хан вирядив похід на Січ: ${armyLow(army)}. Веде орду ${nh.name}, і йде вона на ваші міста та загони.`)}
+  else{const c=ot[0];for(const x of army)if(!addStack(c.garr,x.u,x.c)){const y=c.garr.find(g=>g.u===x.u);if(y)y.c+=x.c}if(T)T.push(`Хан прислав до міста «${c.name}» велике військо: ${armyLow(army)}.`)}
+  return}
+ if(S.n>=K.max||G.day<Math.max(K.d0,S.next))return;
+ const st=G.towns.filter(t=>t.owner==='sich').length;
+ if(st>=K.tw||sidePw('sich')>=K.pk*Math.max(1,sidePw('orda'))){S.at=G.day+K.w;{const cap=ot.find(t=>t.name===CAPN.orda)||ot[0],sp=Math.max(300,...G.heroes.filter(h=>h.alive&&h.fac==='sich').map(h=>apow(h.army,h))),g=khanArmy(sp*K.ak*.5);for(const x of g)if(!addStack(cap.garr,x.u,x.c)){const y=cap.garr.find(z=>z.u===x.u);if(y)y.c+=x.c}if(T)T.push(`Першим ділом хан послав до міста «${cap.name}» сильну залогу: ${armyLow(g)}.`)}if(T)T.push(`Гонці з-під Перекопу: хан почув, що Січ набирає сили${st>=K.tw?` і тримає вже ${st} ${st<5?'міста':'міст'}`:''}. Він збирає військо, і за ${K.w} ${dniv(K.w)} орда вийде на Дике Поле.`)}
+}
 /* --- реліквії: кожна лише одна на гру --- */
 function artIn(a){if(typeof G==='undefined'||!G)return false;for(const o of G.objs||[])if(!o.gone&&!o.taken&&o.a===a)return true;for(const o of G.hid||[])if(o.a===a)return true;
  for(const h of G.heroes||[])if(h.alive!==false&&allArts(h).includes(a))return true;for(const c of G.capt||[])if(c.h&&allArts(c.h).includes(a))return true;return false}
@@ -4101,10 +4119,13 @@ async function meetMon(h,o){const U=UNITS[o.u];
  if(o.hid){o.hid=0;refresh();if(h.fac===G.pf){sfx('hit');await dlg('Засідка!',`<p>Із засідки вискочили ${U.n.toLowerCase()} (${o.c})! Вони напали першими — у цьому бою їхній напад +2, швидкість +1.</p>`,['До бою'])}return fightMon(h,o)}
  if(h.fac===G.pf&&o.ford&&!o.met){o.met=1;await dlg('Сторожа броду',`<p>${U.n} (${o.c})${o.esc&&o.esc.c>0?` разом із загоном «${UNITS[o.esc.u].n}» (${o.esc.c})`:''} стережуть переправу й нікого не пропускають. Вони не втечуть і на службу не підуть — брід доведеться взяти з бою.</p>`,['До бою'])}
  if(h.fac===G.pf&&U.join&&!o.roam&&!o.conv&&!o.ford&&(o.vat||apow(h.army,h)>=[2,1.6,1.3,1][sk(h,'pereg')]*mpow(o))){
-  const cost=Math.round(o.c*U.join*[1,.75,.6,.5][sk(h,'pereg')]),R=G.res[h.fac],rich=R.g>=cost,btns=rich?[`Прийняти — ${fmt(cost)} золота`,'Битися','Відпустити']:['Битися','Відпустити'];G._joinU=o.u;
-  const c=await dlg(o.vat?'Покозачені хочуть повернутися':`${U.n} просяться на службу`,`<p>${o.vat?`Це покозачені, що пішли з Січі гуляти в степ (${o.c}). Вони згодні повернутися, якщо кіш заплатить їм належне.`:`${U.n} (${o.c}) бачать силу вашого війська й не хочуть битися.`} Ватажок просить узяти їх на службу${rich?'':` за ${fmt(cost)} золота, але стільки у вас немає`}.</p>`,btns);
+  let n=o.vat?o.c:Math.max(1,Math.ceil(o.c*(G.diff==='hard'?.5:1)));const why=[];if(n<o.c)why.push(`Пристати згодні лише ${n} із ${o.c}, а решта не вірить чужому отаманові й піде геть`);
+  if(!o.vat){const cp=FREECAP(),k1=apow([{u:o.u,c:1}],h),fp=apow(h.army.filter(a=>FREEU.has(a.u)),h),tot=apow(h.army,h),room=Math.max(0,Math.floor((cp*tot-fp)/(k1*(1-cp))));
+   if(room<n){n=room;why.push(n?`З них військо прийме тільки ${n}, бо вільних людей у ньому не може бути більше ${FREETXT()} його сили`:`Вільних людей у вашому війську вже стільки, скільки кіш дозволяє: не більше ${FREETXT()} його сили`)}}
+  const cost=Math.round(n*U.join*(o.vat?1:JOINK())*[1,.75,.6,.5][sk(h,'pereg')]),R=G.res[h.fac],rich=R.g>=cost,btns=n>0&&rich?[`Прийняти ${n} за ${fmt(cost)} золота`,'Битися','Відпустити']:['Битися','Відпустити'];G._joinU=o.u;
+  const c=await dlg(o.vat?'Покозачені хочуть повернутися':`${U.n} ${/ватага$/.test(U.n)?'проситься':'просяться'} на службу`,`<p>${o.vat?`Це покозачені, що пішли з Січі гуляти в степ (${o.c}). Вони згодні повернутися, якщо кіш заплатить їм належне.`:/ватага$/.test(U.n)?`${U.n} (${o.c}) бачить силу вашого війська й не хоче битися.`:`${U.n} (${o.c}) бачать силу вашого війська й не хочуть битися.`} Ватажок просить узяти їх на службу${n>0&&!rich?` за ${fmt(cost)} золота, але стільки у вас немає`:''}.</p>${why.length?`<p>${why.join('. ')}.</p>`:''}`,btns);
   const ch=btns[c];
-  if(ch.startsWith('Прийняти')){if(addStack(h.army,o.u,o.c)){R.g-=cost;o.gone=true;say(`${U.n} приєдналися до війська: +${o.c}.`);await questDone(h,o);refresh();return true}await dlg('Немає місця','<p>У війську вже шість різних загонів. Доведеться битися або відпустити ватагу.</p>');return meetMon(h,o)}
+  if(ch.startsWith('Прийняти')){if(addStack(h.army,o.u,n)){R.g-=cost;o.gone=true;say(`${U.n} приєдналися до війська: +${n}.${n<o.c?' Решта подалася геть.':''}`);await questDone(h,o);refresh();return true}await dlg('Немає місця','<p>У війську вже шість різних загонів. Доведеться битися або відпустити ватагу.</p>');return meetMon(h,o)}
   if(ch==='Відпустити'){o.gone=true;say(`${U.n} подалися геть зі степу.`);await questDone(h,o);refresh();return true}
   return fightMon(h,o)}
  if(h.fac===G.pf&&!U.big&&!o.roam&&!o.conv&&!o.ford&&apow(h.army,h)>=4*mpow(o)){const c=await dlg('Ворог тікає',`<p>${U.n} (${o.c}) бачать силу вашого війська й кидаються навтьоки.</p>`,['Нехай тікають',['kaban','vedm','vovk'].includes(o.u)?'Наздогнати (полювання на їжу)':'Наздогнати']);if(c===0){o.gone=true;say(`${U.n} розбіглися.`);await questDone(h,o);refresh();return true}}
@@ -4140,8 +4161,8 @@ async function capWeek(){if(window.DPSIM||!G.capt||!G.capt.length)return;const t
  for(const e of th){const R=G.res[e.h.fac],pr=capPrice(e.h);if(!R||R.g<pr||G.heroes.filter(x=>x.fac===e.h.fac).length>=MAXH)continue;if(await dlg('Викуп',`<p>${e.h.fac==='orda'?'Мурза':'Кошовий'} пропонує ${fmt(pr)} золота викупу за ${e.h.name}. Якщо відмовитеся, бранець лишиться у вас, і в супротивника буде на одного отамана менше.</p>`,['Взяти викуп','Відмовити'])===0&&capFree(e,null)){R.g-=pr;G.res[G.pf].g+=pr;say(`Отримано ${fmt(pr)} золота викупу.`);refresh()}break}}
 function killHero(h){h.alive=false;G.heroes=G.heroes.filter(x=>x.alive);if(G.sel===h.id)G.sel=null;if(h.fac===G.pf){UI.path=null;UI.dest=null}}
 /* ===== 4.6: літопис походу й звання ===== */
-const RANKS=[{n:'Джура',d:'Ще вчиться козацького діла при старшому товаришеві: чистить зброю, доглядає коня, придивляється.'},{n:'Козак',d:'Справжній січовик: має коня, шаблю й голос на раді.'},{n:'Курінний отаман',d:'Курінь обрав вас своїм отаманом: козаки йдуть за вами в бій.'},{n:'Військовий осавул',d:'Ви пильнуєте лад у війську й ведете полки в бій.'},{n:'Військовий суддя',d:'Друга людина на Січі після кошового: вашого слова слухає все військо.'},{n:'Кошовий отаман',d:'Уся Січ на раді обрала вас кошовим. Вищого звання на Запорожжі немає.'}];
-const RANKP=[0,200,450,700,950,1200],DIFFK={easy:.75,normal:1,hard:1.3},FINDT=new Set(['chest','skarb','art','oboz','choven','viz','kurganp','mohyla']);
+const RANKS=[{n:'Джура',d:'Ще вчиться козацького діла при старшому товаришеві: чистить зброю, доглядає коня, придивляється.'},{n:'Молодик',d:'Новачок на Січі: уже ходив у похід, та товариство ще придивляється, чого він вартий.'},{n:'Козак',d:'Справжній січовик: має коня, шаблю й голос на раді.'},{n:'Знатний товариш',d:'Про ваші походи говорять у куренях: такого товариша кличуть на раду старшини.'},{n:'Курінний отаман',d:'Такого ватажка курінь охоче обрав би своїм отаманом: козаки йдуть за вами в бій.'},{n:'Паланковий полковник',d:'Ваша слава гідна полковника паланки: такому кіш доручає цілий край над річками.'},{n:'Військовий осавул',d:'Слава гідна осавула: такий тримає лад у війську й веде полки в бій.'},{n:'Військовий писар',d:'Слава гідна писаря: такий веде всі справи коша, і його поради слухає сама старшина.'},{n:'Військовий суддя',d:'Слава гідна судді, другої людини на Січі після кошового: такого слова слухає все військо.'},{n:'Наказний отаман',d:'Такому отаманові кіш доручив би все військо в далекому поході.'},{n:'Кошовий отаман',d:'Слава вашого походу гідна булави кошового. Вищої слави на Запорожжі немає.'}];
+const RANKP=[0,150,340,560,800,1050,1300,1550,1850,2150,2500],DIFFK={easy:.75,normal:1,hard:1.3},FINDT=new Set(['chest','skarb','art','oboz','choven','viz','kurganp','mohyla']);
 function campSt(){if(!G)return{};if(!G.st){const lv=(G.heroes||[]).filter(h=>h.alive&&h.fac===G.pf).map(h=>h.lvl||1);G.st={bw:0,bl:0,kill:0,loss:0,tw:0,q:0,qf:0,find:0,free:0,lvl:Math.max(1,...lv),d0:G.day||1}}return G.st}
 function campBattle(A,D,res){if(!G||!res||res.win<0)return;const pi=A.fac===G.pf?0:D.fac===G.pf?1:-1;if(pi<0)return;const s=campSt(),sum=a=>a.reduce((t,x)=>t+x[1],0);if(res.win===pi){if(!(G.ls&&G.day>G.ls.d&&(A.fac===G.af||D.fac===G.af)))s.bw++}else s.bl++;s.kill+=sum(res.lost[1-pi]);s.loss+=sum(res.lost[pi])}
 function campScore(win){const s=campSt(),P=[],add=(n,v)=>{v=Math.round(v);if(v)P.push([n,v])};
@@ -4149,19 +4170,20 @@ function campScore(win){const s=campSt(),P=[],add=(n,v)=>{v=Math.round(v);if(v)P
  add('Виграні бої',Math.min(300,s.bw*12));const tot=s.kill+s.loss;if(tot>0&&s.bw)add('Бережливість до козаків',150*Math.max(0,(s.kill/tot-.5)*2));
  add('Здобуті міста',s.tw*40);add('Доручення',s.q*50-s.qf*15);add('Знахідки',Math.min(150,s.find*6));add('Визволені бранці',Math.min(100,s.free*2));add('Досвід отамана',((s.lvl||1)-1)*15);if(G.rada)add('Слава коша',G.rada.sl*2);
  const raw=P.reduce((a,p)=>a+p[1],0),k=DIFFK[G.diff]||1,pts=Math.max(0,Math.round(raw*k));let r=0;RANKP.forEach((v,i)=>{if(pts>=v)r=i});const r0=r;
- if(win===true)r=Math.max(1,r);else if(win===false)r=Math.min(2,r);else r=Math.min(3,r);return{P,raw,k,pts,r,cap:r<r0}}
+ if(win===true)r=Math.max(2,r);else if(win===false)r=Math.min(4,r);else r=Math.min(5,r);return{P,raw,k,pts,r,cap:r<r0}}
 function campHtml(win){const s=campSt(),sc=campScore(win),R=RANKS[sc.r],nx=RANKS[sc.r+1],li=(t,v)=>`<li>${t}: <b>${v}</b></li>`;
  return `${win==null?'<p>Так кіш оцінив би ваш похід, якби він скінчився сьогодні.</p>':`<p>${win?'Козацька рада зібралася на майдані й вшанувала отамана.':'Хоч похід і не вдався, козаки пам’ятають, як ви билися.'}</p>`}
- <p class="rank">${R.n}</p><p>${R.d}</p>
+ <p style="margin:8px 0 0"><small>Слава походу</small></p><p class="rank">${R.n}</p><p>${R.d}</p>
  <div class="rlad">${RANKS.map((x,i)=>`<span class="${i===sc.r?'on':i<sc.r?'past':''}">${x.n}</span>`).join('')}</div>
- <ul class="cst">${li('Днів у поході',G.day)}${G.ls?li('Днів, що трималося останнє місто ворога',G.day-G.ls.d):''}${G.mamAsk?li('Скриня відгадок',`${G.mamOk||0} з ${G.mamAsk}`):''}${li('Боїв виграно',s.bw)}${s.bl?li('Боїв програно',s.bl):''}${li('Ворогів подолано',fmt(s.kill))}${li('Козаків полягло',fmt(s.loss))}${s.tw?li('Міст здобуто',s.tw):''}${li('Доручень виконано',s.q)}${s.qf?li('Доручень провалено',s.qf):''}${li('Скринь і скарбів знайдено',s.find)}${s.free?li('Бранців визволено',s.free):''}${li('Найвищий рівень отамана',s.lvl||1)}</ul>
+ <ul class="cst">${li('Днів у поході',G.day)}${G.ls?li('Днів, що трималося останнє місто ворога',G.day-G.ls.d):''}${G.mamAsk?li('Загадок відгадано',(G.mamOk||0)>=G.mamAsk?(G.mamAsk===1?'одну':`усі ${G.mamAsk}`):`${G.mamOk||0} із ${G.mamAsk}`):''}${li('Боїв виграно',s.bw)}${s.bl?li('Боїв програно',s.bl):''}${li('Ворогів подолано',fmt(s.kill))}${li('Козаків полягло',fmt(s.loss))}${s.tw?li('Міст здобуто',s.tw):''}${li('Доручень виконано',s.q)}${s.qf?li('Доручень провалено',s.qf):''}${li('Скринь і скарбів знайдено',s.find)}${s.free?li('Бранців визволено',s.free):''}${li('Найвищий рівень отамана',s.lvl||1)}</ul>
  <p>Очки: <b>${sc.pts}</b>${sc.k!==1?` (рівень «${DIFF[G.diff].n}» множить очки на ${String(sc.k).replace('.',',')})`:''}.</p>
- ${sc.cap?`<p>${win===false?'Вищі звання, ніж курінний отаман, кіш дає лише за перемогу.':'Вищі звання кіш дасть лише тоді, коли Орду буде розбито.'}</p>`:nx?`<p>До звання «${nx.n}» бракує ${RANKP[sc.r+1]-sc.pts} очок.</p>`:''}
+ ${sc.cap?`<p>${win===false?'Вищі звання, ніж курінний отаман, кіш дає лише за перемогу.':'Вищі звання кіш дасть лише тоді, коли Орду буде розбито.'}</p>`:nx?`<p>До звання «${nx.n}» бракує ${RANKP[sc.r+1]-sc.pts} ${(RANKP[sc.r+1]-sc.pts)%10===1&&(RANKP[sc.r+1]-sc.pts)%100!==11?'очка':'очок'}.</p>`:''}
  <details><summary>Як рахували очки</summary><ul>${sc.P.map(p=>`<li>${p[0]}: ${p[1]>0?'+':''}${p[1]}</li>`).join('')||'<li>Поки нічого.</li>'}</ul><p>Найбільше важать перемога, швидкість, виграні бої й доручення. Чим менше своїх козаків полягло, тим краще. Коли у ворога лишається одне місто, бої з його отаманами вже не додають очок: тепер важить, як швидко ви візьмете це місто.</p></details>
  ${s.d0>1?`<p><i>Літопис почали вести з ${s.d0}-го дня, коли гру оновили, тож давніші бої й знахідки не враховано.</i></p>`:''}`}
-function campBest(sc,win){if(window.DPSIM)return '';let b=null;try{b=JSON.parse(LSV('dp-best')||'null')}catch(e){}if(b&&(b.r>sc.r||(b.r===sc.r&&b.p>=sc.pts)))return '';LSV('dp-best',JSON.stringify({r:sc.r,p:sc.pts,d:G.diff,day:G.day,win:!!win}));return b?'<p><b>Це ваш найкращий похід!</b></p>':''}
+function bestGet(){let b=null;try{b=JSON.parse(LSV('dp-best')||'null')}catch(e){}if(b&&b.v!==2){b.r=[0,2,4,6,8,10][b.r]||0;b.v=2}return b}
+function campBest(sc,win){if(window.DPSIM)return '';let b=bestGet();if(b&&(b.r>sc.r||(b.r===sc.r&&b.p>=sc.pts)))return '';LSV('dp-best',JSON.stringify({v:2,r:sc.r,p:sc.pts,d:G.diff,day:G.day,win:!!win}));return b?'<p><b>Це ваш найкращий похід!</b></p>':''}
 async function campEnd(win){const sc=campScore(win),best=campBest(sc,win);await dlg('Підсумок походу',campHtml(win)+best,['До меню'])}
-function bestTxt(){const el=$('#bestR');if(!el)return;let b=null;try{b=JSON.parse(LSV('dp-best')||'null')}catch(e){}el.textContent=b&&RANKS[b.r]?`Найвище звання: ${RANKS[b.r].n.toLowerCase()}`:''}
+function bestTxt(){const el=$('#bestR');if(!el)return;const b=bestGet();el.textContent=b&&RANKS[b.r]?`Найвище звання: ${RANKS[b.r].n.toLowerCase()}`:''}
 async function checkOver(){
  if(G.over)return true;const alive=f=>G.towns.some(t=>t.owner===f)||G.heroes.some(h=>h.alive&&h.fac===f);
  if(!alive(G.af)){G.over=true;clearSave();await dlg('Перемога!','<p>Орду розбито, степ знову вільний. Слава запорожцям!</p>',['Підсумок походу']);await campEnd(true);toTitle();return true}
@@ -4318,6 +4340,7 @@ async function endDay(){
  try{await roamTurn()}catch(e){console.error(e)}
  try{await convTurn()}catch(e){console.error(e)}
  try{await palTurn()}catch(e){console.error(e)}
+ try{await khanTurn()}catch(e){console.error(e)}
  if(G.over){G.busy=false;return}
  G.day++;const week=startDay(false);await nightTo(0,800);G.busy=false;
  MREP=[];try{
@@ -5838,7 +5861,8 @@ function khRob(){if(!G||G.over||wk()<2)return;const L=G.objs.filter(o=>o.t==='mo
 function khAmb(o){if(o.u!=='rozb'||o.vat||o.ford)return false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=o.x+dx,y=o.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const t=G.t[y*W+x];if(t===1||t===7)return true}return false}
 /* після важкого бою найняті харцизи можуть розбігтися */
 function khPre(A,D){const L=[];[A,D].forEach((s,si)=>{if(s&&s.hero&&s.army&&s.army.some(a=>a.u==='rozb'))L.push({s,si,p0:apow(s.army,s.hero)})});return L}
-async function khPost(L,r){for(const e of L){const h=e.s.hero;if(!h||!h.alive||r.win!==e.si)continue;const st=h.army.find(a=>a.u==='rozb');if(!st)continue;const p1=apow(h.army,h);if(p1>=e.p0*.65||Math.random()<.5)continue;
+const FREEU=new Set(['rozb','gaid','nogai']),JOINK=()=>({easy:1,normal:1.5,hard:2.5})[G.diff]||1,FREECAP=()=>G.diff==='easy'?.5:1/3,FREETXT=()=>G.diff==='easy'?'половини':'третини';
+async function khPost(L,r){for(const e of L){const h=e.s.hero;if(!h||!h.alive||r.win!==e.si)continue;const st=h.army.find(a=>a.u==='rozb');if(!st)continue;const p1=apow(h.army,h);if(p1>=e.p0*(G.diff==='hard'?.75:.65)||Math.random()<(G.diff==='hard'?.35:.5))continue;
   const n=st.c;h.army.splice(h.army.indexOf(st),1);if(h.fac===G.pf&&!window.DPSIM)await dlg('Харцизи розбіглися',`<p>Бій виграно, та крові пролилося багато, а здобичі мало. Уночі харцизи (${n}) тихцем осідлали коней і подалися в степ шукати легшого хліба.</p>`)}}
 /* хутір визволених: біля Січі або біля свого міста, коло якого визволили */
 function khutTown(h){const own=G.towns.filter(t=>t.owner===h.fac),cd=t=>Math.max(Math.abs(t.x-h.x),Math.abs(t.y-h.y));const nb=own.filter(t=>cd(t)<=10).sort((a,b)=>cd(a)-cd(b))[0];if(nb)return nb;
@@ -5894,7 +5918,7 @@ async function humorDay(){if(window.DPFORCEEV||!humorTick())return false;const h
   if(c===0){mor();await dlg(T,'<p>Сотник першим зареготав, витираючи вуса. Табір сміявся до вечора. Тиждень бойовий дух +1.</p>')}else{await gainXp(h,80);await dlg(T,'<p>Табір замовк, а сотник пішов мити халат. Лад у війську є, хоч і не дуже весело: +80 досвіду.</p>')}}}}
 
 /* 6.8: кар’єра отамана — рада може обрати вашого отамана осавулом, суддею чи кошовим */
-const OTP={osav:{n:'осавул',i:'осавулом',kz:'осавульську палицю',lv:3,r:3},sud:{n:'суддя',i:'суддею',kz:'військову печать',lv:5,r:4},kosh:{n:'кошовий',i:'кошовим',kz:'булаву',lv:6,r:5}};
+const OTP={osav:{n:'осавул',i:'осавулом',kz:'осавульську палицю',lv:3,r:6},sud:{n:'суддя',i:'суддею',kz:'військову печать',lv:5,r:8},kosh:{n:'кошовий',i:'кошовим',kz:'булаву',lv:6,r:10}};
 function otOn(){return !!(G&&radaOn()&&G.rada&&G.pf===RF)}
 const otHero=id=>id==null?null:G.heroes.find(x=>x.alive&&x.id===id)||null;
 const otMine=()=>G.heroes.filter(h=>h.alive&&h.fac===RF);
@@ -5903,7 +5927,8 @@ function otV(h){const s=h.sk||{},T=[['gosp','gosp'],['har','khar'],['pereg','dyp
 function otShana(h){const s=campSt();return Math.min(2.5,Math.max(0,((h.lvl||1)-6)*.4+(s.bw||0)/12+(s.q||0)/6+(s.free||0)/40))}
 const otSudK=h=>{const k=kurOf(h);return k<0?[]:[(k+1)%8,(k+7)%8]};
 function otAbsent(h){const st=radaTown();if(!st)return false;const here=h.x===st.x&&h.y===st.y;return !(here||(h.sichD!=null&&G.day-h.sichD<=3))}
-function otPostMark(h,p){h.post=p;const s=campSt();s.post=Math.max(s.post||0,OTP[p].r)}
+function postR(){const s=campSt();if(s.post&&!s.pv)s.post=({3:6,4:8,5:10})[s.post]||s.post;s.pv=1;return s.post||0}
+function otPostMark(h,p){h.post=p;const s=campSt();postR();s.post=Math.max(s.post||0,OTP[p].r)}
 function otEarth(h,p){return `<p>За звичаєм ${h.name} двічі відмовляється: «Не гідний я, панове товариство». Утретє бере ${OTP[p].kz}, а старі козаки сиплють йому на голову землю, щоб пам’ятав, що й сам із землі вийшов і в землю піде, і не пишався.</p>`}
 /* висунення на кошового — перед виборами */
 function otKoshCand(){if(!otOn())return null;const R=G.rada;if(R.sl<60)return null;
@@ -5957,8 +5982,8 @@ function otDay(){if(!otOn())return;const R=G.rada,S=stS(),st=radaTown(),T=!windo
 /* кошовий в обороні Січі: сам або наказний */
 function otKsh(K,D){if(!K||K.hid==null)return K;const h=otHero(K.hid);if(h&&D&&D.hero===h)return K;return{n:K.n,v:'nak',nk:`наказний отаман, бо кошовий ${K.n} у поході`}}
 /* підсумок: звання не нижче за найвищу посаду */
-{const _cs=campScore;campScore=function(win){const sc=_cs(win),p=(campSt().post)||0;if(p>sc.r){sc.r=p;sc.cap=false}return sc}}
-{const _ch=campHtml;campHtml=function(win){const p=campSt().post||0;return _ch(win)+(p?`<p>Найвища посада, яку рада дала вашому отаманові: ${RANKS[p].n.toLowerCase()}.</p>`:'')}}
+{const _cs=campScore;campScore=function(win){const sc=_cs(win),p=postR();if(p>sc.r){sc.r=p;sc.cap=false;sc.byPost=1}return sc}}
+{const _ch=campHtml;campHtml=function(win){const p=postR(),sc=campScore(win);return _ch(win)+(p?`<p>Посада від ради: <b>${RANKS[p].n.toLowerCase()}</b>. ${sc.byPost?'Цю посаду ваш отаман справді здобув на раді, тому й слава походу не нижча за неї.':sc.r>p?'Слава походу вища за посаду: вибори на раді й очки походу рахуються окремо.':'Рада дала саме ту посаду, якої вартий ваш похід.'}</p>`:'')}}
 /* вкладка «Січ»: картка отамана на посаді */
 {const _sd=stDlg;stDlg=async function(p){const R=G.rada,s=p==='kosh'?R.kosh:stS()[p];const h=s&&s.hid!=null&&otHero(s.hid);if(!h)return _sd(p);
  const tx=p==='kosh'?`<p>${KVD[s.v].n}: ${KVD[s.v].d}.</p><p>Ваш отаман носить булаву: бойовий дух його війська +1, досвіду на 10% більше, і на раді він сам ставить питання. У день ради або за три дні до неї він має бути на Січі. Коли Січ штурмують без нього, залогу веде наказний отаман і дає лише захист +10%.</p>`
@@ -6135,7 +6160,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 Object.assign(window,{dvDay,dvRun,dvAct,dvInfoDlg,dvFlow});
 
-window.DPM={setMap,get MAPK(){return MAPK},MAPS,lsh,get names(){return {CAPN,CAPG,PAL,TN:TNAME}}};window.DP={palTurn:()=>palTurn(),chambulQuest:()=>chambulQuest(),pMaps:()=>pMaps(),seasRender(day,sc,x0,y0,tw,th){G.day=day;seasSet();if(!TD)prepTerrain();return runGen(chunkGen(x0,y0,tw,th,sc))},iceCross,iceDay,fireDay,seasDay,seasDesc,seasonHtml,iceOn,floodOn,fireSt,drawSeasUnder,drawSeasOver,campScore,campHtml,campSt,valkaQuest,branQuest,rozvQuest,moreQuests,convTurn,questTick,rozvCheck,checkOver,enterTown,aiPick,moveHero,route,get B(){return B},hc,UNITS,fig,thing,battle,paintFog,reveal,get mini(){return mini},async simDay(){for(const f of ['sich','orda']){if(G.over)return;G.af=f;G.pf=f==='sich'?'orda':'sich';await aiTurn()}G.af='orda';G.pf='sich';if(!G.over){G.day++;startDay(false)}},get G(){return G},drillBattle,get CO(){return CO},coachOn,get cam(){return cam},get ts(){return ts},route,dijk,fightMon,objAt,myHero,endDay,openTown,aiTurn};window.DPT={slotSave,slotLoad,slotInfo,saveMenu,loadDlg,mamaiWeek,MAMQ,figChain,figSafe,beket,roamTurnT:roamTurn,lykhoWeek,calEvent,calHtml,lyFood,lyBlock,dayEventsT:dayEvents,khutirCheck,khN,TV,foodInc,upCost,AIORD,capFree,capPrice,heroRetreat,capOrKill,fightHeroT:fightHero,capWeekT:capWeek,get B(){return B},armyMgr,bSize,bRotToggle,get bgeo(){return bgeo},setB(b,o){B=b;bOpen=o}};Object.assign(window,{migrate,addArt,autoEquip,artSum,artHas,allArts,hMp,ARTS,SPELLS,SPELLS_OF,castSpell,aiCast,heroScreen,exchangeArts,fairArt,scatterLoot,learnSpells,mpow,apow,threat,upow,BLD,renderTown,closeTown,OBJC,OBJNC,uPos,SND,sfx,gainXp,sk,mMax,visionOf,musTick,visit,fightMon,meetMon,korchmaDlg,describe,startDay,illDraw,trapAt,springTrap,roamTurn,weekStart,dayEvents,chumakQuest,weekQuests,spawnChambul,questDone});
+window.DPM={setMap,get MAPK(){return MAPK},MAPS,lsh,get names(){return {CAPN,CAPG,PAL,TN:TNAME}}};window.DP={khanTurn:()=>khanTurn(),campScore:w=>campScore(w),campHtml:w=>campHtml(w),palTurn:()=>palTurn(),chambulQuest:()=>chambulQuest(),pMaps:()=>pMaps(),seasRender(day,sc,x0,y0,tw,th){G.day=day;seasSet();if(!TD)prepTerrain();return runGen(chunkGen(x0,y0,tw,th,sc))},iceCross,iceDay,fireDay,seasDay,seasDesc,seasonHtml,iceOn,floodOn,fireSt,drawSeasUnder,drawSeasOver,campScore,campHtml,campSt,valkaQuest,branQuest,rozvQuest,moreQuests,convTurn,questTick,rozvCheck,checkOver,enterTown,aiPick,moveHero,route,get B(){return B},hc,UNITS,fig,thing,battle,paintFog,reveal,get mini(){return mini},async simDay(){for(const f of ['sich','orda']){if(G.over)return;G.af=f;G.pf=f==='sich'?'orda':'sich';await aiTurn()}G.af='orda';G.pf='sich';if(!G.over){G.day++;startDay(false)}},get G(){return G},drillBattle,get CO(){return CO},coachOn,get cam(){return cam},get ts(){return ts},route,dijk,fightMon,objAt,myHero,endDay,openTown,aiTurn};window.DPT={slotSave,slotLoad,slotInfo,saveMenu,loadDlg,mamaiWeek,MAMQ,figChain,figSafe,beket,roamTurnT:roamTurn,lykhoWeek,calEvent,calHtml,lyFood,lyBlock,dayEventsT:dayEvents,khutirCheck,khN,TV,foodInc,upCost,AIORD,capFree,capPrice,heroRetreat,capOrKill,fightHeroT:fightHero,capWeekT:capWeek,get B(){return B},armyMgr,bSize,bRotToggle,get bgeo(){return bgeo},setB(b,o){B=b;bOpen=o}};Object.assign(window,{migrate,addArt,autoEquip,artSum,artHas,allArts,hMp,ARTS,SPELLS,SPELLS_OF,castSpell,aiCast,heroScreen,exchangeArts,fairArt,scatterLoot,learnSpells,mpow,apow,threat,upow,BLD,renderTown,closeTown,OBJC,OBJNC,uPos,SND,sfx,gainXp,sk,mMax,visionOf,musTick,visit,fightMon,meetMon,korchmaDlg,describe,startDay,illDraw,trapAt,springTrap,roamTurn,weekStart,dayEvents,chumakQuest,weekQuests,spawnChambul,questDone});
 }
 </script>
 <script>/* офлайн-застосунок: комірник sw.js; збереження гри просимо не стирати */
