@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bHelp">Як грати</button>
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
-    <small>Прототип · версія 8.1<span id="bestR"></span></small>
+    <small>Прототип · версія 8.2<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -889,6 +889,12 @@ const isSea=(x,y)=>!!(MAPS[MAPK].sea&&G&&G.t[y*W+x]===3&&y>=MAPS[MAPK].sea[x]);
 let CAPG='Ординського стану',PAL={n:'Самарський городок',acc:'Самарський городок',our:'наш',i:'Самарською паланкою',g:'Самарського городка'};
 const LATE=()=>!!G&&(G.map==='big'||G.map==='bug');
 function mapNames(M){CAPN=M.capn||{sich:'Запорозька Січ',orda:'Ординський стан'};CAPG=M.capg||'Ординського стану';PAL=M.pal||{n:'Самарський городок',acc:'Самарський городок',our:'наш',i:'Самарською паланкою',g:'Самарського городка'};TNAME=M.tn||TN0}
+/* 8.2: брід на ріці завширшки у дві клітинки, що виходив на берег лише навскіс, не пускав далі: добудувати другу клітинку броду */
+function fixCross(t){if(!Array.isArray(t))return t;const ok=i=>t[i]!==3&&t[i]!==5&&t[i]!==7&&t[i]!==10;let n=0;
+ for(let y=0;y<H-1;y++)for(let x=0;x<W;x++)for(const dx of [1,-1]){const a=x+dx;if(a<0||a>=W)continue;const p=y*W+x,q=(y+1)*W+a,o1=y*W+a,o2=(y+1)*W+x;
+  if(!ok(p)||!ok(q)||t[o1]!==3||t[o2]!==3)continue;if(t[p]!==4&&t[p]!==9&&t[q]!==4&&t[q]!==9)continue;
+  const f=(t[p]===4||t[p]===9)?p:q;t[f===p?o1:o2]=t[f]===9?9:4;n++}
+ return t}
 function setMap(k){k=MAPS[k]?k:'small';if(k===MAPK)return;MAPK=k;const M=MAPS[k];mapNames(M);W=M.W;H=M.H;MAP=M.MAP;MAPOBJ=M.MAPOBJ;TRAPS=M.TRAPS;HIDDEN=M.HIDDEN;MAPTOWNS=M.MAPTOWNS;LABELS=M.LABELS;mapReset()}
 const PACE={easy:42,normal:35,hard:28};
 /* до першого великого походу ШІ кожної сторони тримається своїх земель: Орда — на південь від Чумацького шляху, Січ — на північ */
@@ -1813,7 +1819,7 @@ function mkObj(o,x,y){const r={id:G.nid++,t:o.t,x,y};if(o.r)r.r=o.r;if(o.a!=null
 function hire(f,tw,army){const hn0=HNAMES[f][G.hn[f]++%4],h={spells:[],mana:10,id:'h'+G.nid++,fac:f,name:hn0,spec:SPEC_BY[hn0]||null,townDay:G.day||1,x:tw.x,y:tw.y,at:2,df:1,lvl:1,xp:0,mp:100,mpMax:100,army,eq:{},bag:[],face:f==='sich'?1:-1,alive:true};G.heroes.push(h);if(G.fog&&f===G.pf)reveal(h.x,h.y,visionOf(h),true);return h}
 function newGame(diff,ot0,mk){setMap(mk);
  const seed=(Math.random()*1e9)|0,C=DIFF[diff||'easy'];
- G={seed,map:MAPK,diff:diff||'easy',day:1,t:genTerrain(),fog:new Array(W*H).fill(0),objs:[],heroes:[],towns:[],res:{sich:{...C.pRes},orda:{...C.aRes}},pf:'sich',af:'orda',nid:1,over:false,hn:{sich:0,orda:0},rada:radaNew(16)};if(MAPK==='kalm')G.kv=81;campSt();
+ G={seed,map:MAPK,diff:diff||'easy',day:1,t:fixCross(genTerrain()),fog:new Array(W*H).fill(0),objs:[],heroes:[],towns:[],res:{sich:{...C.pRes},orda:{...C.aRes}},pf:'sich',af:'orda',nid:1,over:false,hn:{sich:0,orda:0},rada:radaNew(16)};if(MAPK==='kalm')G.kv=81;campSt();
  G.hid=HIDDEN.map(o=>mkObj(o,o.x,o.y));G.traps=TRAPS.map(([k,x,y])=>({k,x,y,done:0,known:0}));MAPOBJ.forEach(o=>{const r=mkObj(o,o.x,o.y);if(r.t==='mon'&&!UNITS[r.u].big)r.c=Math.max(1,Math.round(r.c*C.mon));if(r.esc)r.esc.c=Math.max(1,Math.round(r.esc.c*C.mon));G.objs.push(r)});
  MAPTOWNS.forEach((t,i)=>G.towns.push({id:'t'+(i+1),name:t.name,acc:t.acc,my:t.my,fac:t.f,owner:t.owner,x:t.x,y:t.y,built:{...t.built},avail:{...t.avail},garr:t.garr.map(a=>({u:a.u,c:Math.max(1,Math.round(a.c*(t.owner==='neutral'?C.mon:1)))})),bt:0}));
  const st=G.towns.find(t=>t.owner==='sich'),ot=G.towns.find(t=>t.owner==='orda');
@@ -2332,7 +2338,7 @@ function tBody(pts,hw0,tapA,tapB,rng,ex=.5,tip=.14){
 const SEASN=['Весна','Літо','Осінь','Зима'];
 let SV=1,SFL=0,SKEY='1',FRP=null,FST=null,KUPL=null;
 function iceOn(){return !!(G&&G.day)&&season()===3}
-function floodOn(){return !!(G&&G.day)&&season()===0&&G.day>7&&(G.day-1)%7<3}
+function floodOn(){return !window.__noFlood&&!!(G&&G.day)&&season()===0&&G.day>7&&(G.day-1)%7<3}
 function seasKey(){return G&&G.day?season()+(floodOn()?'f':''):'1'}
 function seasSet(){SKEY=seasKey();SV=+SKEY[0];SFL=SKEY.length>1?1:0}
 function seasSync(){if(seasKey()===SKEY)return false;seasSet();if(!TD||window.DPSIM)return true;dropOld();TOLD=TCH;TCH=[];PJ=null;MINIB&&(MINIB.key=null);terrIdle();return true}
@@ -6102,7 +6108,7 @@ $('#scrHero').addEventListener('click',e=>{if(!HS)return;if(e.target.id==='scrHe
 async function heroDlg(h){for(;;){const nb=nearMine(h),r=await heroScreen([h],h.name,nb);if(r==='army'){await armyOfHero(h);continue}if(r==='chron'){await dlg('Літопис походу',campHtml(null));continue}if(r&&r.ex!=null&&nb[r.ex]){await exchangeArts(h,nb[r.ex]);continue}break}refresh()}
 async function exchangeArts(a,b){for(;;){const r=await heroScreen([a,b],'Обмін скарбами');if(r==='armyx'){await exchangeHeroes(a,b);continue}break}refresh()}
 /* старі збереження: скарби були простим списком, а чари — спільні для всіх */
-function migrate(g){if(!g||!g.heroes)return g;setMap(g.map);
+function migrate(g){if(!g||!g.heroes)return g;setMap(g.map);if(Array.isArray(g.t)&&g.t.length===W*H)fixCross(g.t);
  if(g.map!=='bug'&&g.map!=='kalm'&&Array.isArray(g.t)&&g.t[13*W+24]===3&&g.t[13*W+25]===3){g.t[13*W+24]=9;g.t[13*W+25]=9;if(g.objs&&!g.objs.some(o=>!o.gone&&o.x===24&&o.y===13)){const id=g.nid||9000;g.nid=id+1;g.objs.push({id,t:'mon',u:'gaid',c:30,ford:1,x:24,y:13})}}
  for(const t of g.towns||[])if(t.name==='Самарська паланка'){t.name='Самарський городок';t.acc='Самарський городок';t.my='ваш'}
  for(const h of g.heroes){if(!h.eq){h.eq={};h.bag=[];const old=(h.arts||[]).filter(a=>ARTS[a]);
@@ -6709,7 +6715,7 @@ async function pvMove(v){const L=pvL();let T=G.towns[v.ti];
   const alt=own.reduce((a,b)=>chebD(b,v)<chebD(a,v)?b:a);if(v.f===G.pf)pvNews(`${pvGen(T).replace(/^./,x=>x.toUpperCase())} уже не ваше, тож валка звертає до ${pvGen(alt)}.`);v.ti=G.towns.indexOf(alt);v.back=2;T=alt}
  v.acc=(v.acc||0)+pvSp(v.army);const n=Math.floor(v.acc+1e-9);v.acc-=n;
  for(let k=0;k<n&&L.includes(v)&&!G.over;k++){const P=pvRoute(v.x,v.y,v.f,T.x,T.y,v);
-  if(!P){if(!v.blk&&v.f===G.pf)pvNews(`${pvWhat(v)} стоїть: шлях перекрито. Розчистіть дорогу або розверніть валку.`);v.blk=1;v.acc=0;break}v.blk=0;
+  if(!P){if(!v.blk&&v.f===G.pf){let fl=false;if(floodOn()){window.__noFlood=1;try{fl=!!pvRoute(v.x,v.y,v.f,T.x,T.y,v)}finally{window.__noFlood=0}}pvNews(fl?`${pvWhat(v)} стоїть: повінь залила броди. Коли вода спаде, валка рушить далі сама.`:`${pvWhat(v)} стоїть: шлях перекрито. Розчистіть дорогу або розверніть валку.`)}v.blk=1;v.acc=0;break}v.blk=0;
   const st=P[0];if(st.x===T.x&&st.y===T.y){await pvArrive(v,T);break}
   await pvStep(v,st.x,st.y);v.done++;if(!(await pvThreat(v,true)))break}
  if(L.includes(v)){const P=pvRoute(v.x,v.y,v.f,T.x,T.y,v);v.p=P?P.map(s=>[s.x,s.y]):[]}}
