@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bHelp">Як грати</button>
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
-    <small>Прототип · версія 8.4<span id="bestR"></span></small>
+    <small>Прототип · версія 8.5<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -1866,7 +1866,7 @@ function townMapRaw(c,t){const B=t.built||{},f=t.fac,o=t.owner,fc=FC[o]||'#9a948
   bunchuk(-.28,.2,.6);bunchuk(.28,.2,.6)}
 }
 function townMap(c,t,cx,cy,s){const S=ts,key=t.name+'|'+t.owner+'|'+Object.keys(t.built||{}).filter(k=>t.built[k]).sort().join(',')+'|'+S+'|'+dpr;let sp=TOWNC.get(key);
- if(!sp){const W2=Math.ceil(S*3.9),H2=Math.ceil(S*2.7),ax=W2/2,ay=S*2.15,cv=document.createElement('canvas');cv.width=Math.ceil(W2*dpr);cv.height=Math.ceil(H2*dpr);const x=cv.getContext('2d');x.setTransform(dpr*S,0,0,dpr*S,ax*dpr,ay*dpr);const sv=window.LIVE_T;window.LIVE_T=0;townMapRaw(x,t);window.LIVE_T=sv;sp={cv,W2,H2,ax,ay};TOWNC.set(key,sp);if(TOWNC.size>24)TOWNC.delete(TOWNC.keys().next().value)}
+ if(!sp){const W2=Math.ceil(S*4.3),H2=Math.ceil(S*2.8),ax=W2/2,ay=S*2.25,cv=document.createElement('canvas');cv.width=Math.ceil(W2*dpr);cv.height=Math.ceil(H2*dpr);const x=cv.getContext('2d');x.setTransform(dpr*S,0,0,dpr*S,ax*dpr,ay*dpr);const sv=window.LIVE_T;window.LIVE_T=0;townMapRaw(x,t);window.LIVE_T=sv;sp={cv,W2,H2,ax,ay};TOWNC.set(key,sp);if(TOWNC.size>24)TOWNC.delete(TOWNC.keys().next().value)}
  c.drawImage(sp.cv,cx-sp.ax,cy-sp.ay,sp.W2,sp.H2);
  const fc=FC[t.owner]||'#9a948a';if(t.fac==='sich'){wflag(c,cx+.06*S,cy-1.12*S,S*.46,S*.3,fc,1.6);if(t.owner!=='neutral'){const fx=cx+.06*S+S*.16,fy=cy-1.12*S+S*.13;c.save();c.fillStyle=GOLD;c.fillRect(fx-S*.012,fy-S*.07,S*.024,S*.14);c.fillRect(fx-S*.05,fy-S*.03,S*.1,S*.024);c.restore()}}
  else{{const fx=cx,fy=cy-1.08*S;c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(fx,fy+S*.12);c.lineTo(fx,fy);c.stroke();wflag(c,fx,fy,S*.4,S*.26,fc,1.4)}}}
@@ -2742,12 +2742,14 @@ function prepTerrain(){
  const n1=noise(11,1.4),n2=noise(12,.5),n3=noise(13,.32),fpa=noise(16,3.1),fpb=noise(17,1.6);for(let i=0;i<N;i++)fpa[i]=fpa[i]*.82+fpb[i]*.18;
  const fw=add(add(blur(field(isWater,true),4,2),n1,.2),n2,.1);
  /* 8.4: м'який «острівець» суходолу: центр кожної суходільної клітинки й підніжжя споруд/міст не потрапляють під намальовану воду */
- {const keep=(cx,cy,rx,ry)=>{const i0=Math.max(0,Math.floor((cx-rx*1.8)*S)),i1=Math.min(GW-1,Math.ceil((cx+rx*1.8)*S)),j0=Math.max(0,Math.floor((cy-ry*1.8)*S)),j1=Math.min(GH-1,Math.ceil((cy+ry*1.8)*S));
+ {const keepL=(cx,cy,rx,ry)=>{const i0=Math.max(0,Math.floor((cx-rx*1.8)*S)),i1=Math.min(GW-1,Math.ceil((cx+rx*1.8)*S)),j0=Math.max(0,Math.floor((cy-ry*1.8)*S)),j1=Math.min(GH-1,Math.ceil((cy+ry*1.8)*S));
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const tx=Math.min(W-1,Math.floor(i/S)),ty=Math.min(H-1,Math.floor(j/S));if(isWater(G.t[ty*W+tx]))continue;const px=i/S,py=j/S;let dw=9;for(let b=ty-1;b<=ty+1;b++)for(let a=tx-1;a<=tx+1;a++){if(a<0||b<0||a>=W||b>=H||!isWater(G.t[b*W+a]))continue;const ex=Math.max(a-px,0,px-(a+1)),ey=Math.max(b-py,0,py-(b+1));dw=Math.min(dw,Math.hypot(ex,ey))}const du=(px-cx)/rx,dv=(py-cy)/ry,d=Math.sqrt(du*du+dv*dv),cap=.44+Math.max(0,d-1)*.45+Math.max(0,.3-dw)*2,q=j*GW+i;if(fw[q]>cap)fw[q]=cap}};
+  const keep=(cx,cy,rx,ry)=>{const i0=Math.max(0,Math.floor((cx-rx*1.8)*S)),i1=Math.min(GW-1,Math.ceil((cx+rx*1.8)*S)),j0=Math.max(0,Math.floor((cy-ry*1.8)*S)),j1=Math.min(GH-1,Math.ceil((cy+ry*1.8)*S));
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const du=(i/S-cx)/rx,dv=(j/S-cy)/ry,d=Math.sqrt(du*du+dv*dv),cap=.44+Math.max(0,d-1)*.45,q=j*GW+i;if(fw[q]>cap)fw[q]=cap}};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!isWater(G.t[y*W+x]))keep(x+.5,y+.56,.2,.2);
   const dry=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!isWater(G.t[y*W+x]);
-  for(const o of G.objs||[])if(!o.gone&&dry(o.x,o.y))keep(o.x+.5,o.y+.74,.36,.24);
-  for(const tw of G.towns||[])if(dry(tw.x,tw.y))keep(tw.x+.5,tw.y+.7,.5,.3)}
+  for(const o of G.objs||[])if(!o.gone&&o.t!=='choven'&&dry(o.x,o.y))keep(o.x+.5,o.y+.74,.36,.24);
+  for(const tw of G.towns||[])if(dry(tw.x,tw.y)){keep(tw.x+.5,tw.y+.7,.5,.3);keepL(tw.x+.5,tw.y+.5,1.35,.5)}}
  const fsh=blur(field(t=>t===4||t===9),4,2),frp=blur(field(t=>t===5),4,2),fdeep=blur(field(isWater),9,3);
  const ffo=add(add(blur(field(t=>t===1,true),4,2),n1,.16),n2,.14);
  const fsw=add(blur(field(t=>t===6,true),4,2),n2,.24);
@@ -3151,7 +3153,7 @@ function drawLiveOver(c,LT){const vw=mc.width/dpr,vh=mc.height/dpr;
   const walk=(ph,y0,u)=>{const k=((LT/9000+ph)%1),fw=k<.5,xx=(-.55+(fw?k*2:2-k*2)*1.1)*ts;FIGPOSE={walk:LT/140+ph*9,t:LT};fig(c,u,cx+xx,cy+y0*ts,ts*.36,fw?1:-1,FC[t.owner]||'#9a948a');FIGPOSE=null};
   walk(.1,-.3,t.fac==='sich'?'kozak':'nuker');walk(.55,-.22,t.fac==='sich'?'musket':'harcher')}
  /* чайка */
- if(seen(13,33)&&seen(15,33)){const bx=13.3+Math.sin(LT/9000)*2.1,dir=Math.cos(LT/9000)>=0?1:-1,sx=bx*ts+ts/2-cam.x,sy=33.62*ts+ts/2-cam.y+Math.sin(LT/900)*ts*.03;if(sx>-ts&&sx<vw+ts&&sy>-ts&&sy<vh+ts*2)drawChaika(c,sx,sy,ts*.95,dir,LT)}
+ const CR=chaikaRoute85();if(CR&&seen(CR.sx,CR.sy)&&seen(CR.sx+2,CR.sy)){const bx=CR.cx+Math.sin(LT/9000)*CR.a,dir=Math.cos(LT/9000)>=0?1:-1,sx=bx*ts+ts/2-cam.x,sy=CR.y*ts+ts/2-cam.y+Math.sin(LT/900)*ts*.03;if(sx>-ts&&sx<vw+ts&&sy>-ts&&sy<vh+ts*2)drawChaika(c,sx,sy,ts*.95,dir,LT)}
  /* тіні хмар */
  for(const [x0,y0,r,v,p] of LIVE.clouds){const span=W+r*4,x=((x0+LT/1000*v)%span+span)%span-r*2,y=y0+Math.sin(LT/11000+p)*.8;
   for(const [ox,oy,k] of [[0,0,1],[r*.55,-r*.2,.7],[-r*.5,r*.15,.75]]){const sx=(x+ox)*ts-cam.x,sy=(y+oy)*ts-cam.y,rr=r*k*ts;if(sx+rr*1.4<0||sx-rr*1.4>vw||sy+rr<0||sy-rr>vh)continue;
@@ -3296,7 +3298,7 @@ function drawMap0(){
  G.objs.forEach(o=>{if(!o.gone&&!o.hid&&vis(o.x,o.y)&&seen(o.x,o.y))list.push({y:o.y,f:()=>drawObj(c,o)})});
  for(const tr of (G.traps||[]))if(tr.known&&vis(tr.x,tr.y)&&seen(tr.x,tr.y))list.push({y:tr.y-.01,f:()=>thing(c,'trap_'+tr.k,tr.x*ts+ts/2-cam.x,tr.y*ts+ts*.86-cam.y,ts)});
  G.towns.forEach(t=>{if(vis(t.x,t.y)&&seen(t.x,t.y))list.push({y:t.y+.01,f:()=>townMap(c,t,t.x*ts+ts/2-cam.x,(t.y+1)*ts-cam.y-ts*.1,ts*2.05)})});
- G.heroes.forEach(e=>{if(e.alive&&vis(e.x,e.y)&&(e.fac===G.pf||seen(e.x,e.y)))list.push({y:e.y+.02,f:()=>{const mv=MOV&&MOV.h===e,atT=!mv&&townAt(e.x,e.y),ex=(mv?MOV.x:e.x)+(atT?1.2:0),ey=(mv?MOV.y:e.y)+(atT?.42:0),bb=mv?MOV.bob*ts:0,cx=ex*ts+ts/2-cam.x,cy=ey*ts+ts*.9-cam.y;if(mv){for(let k=1;k<=3;k++){c.beginPath();c.arc(cx-e.face*ts*(.18+k*.1),cy-ts*.02-k*ts*.015,ts*(.05+k*.02),0,7);c.fillStyle=`rgba(170,140,90,${.32-k*.08})`;c.fill()}}c.beginPath();c.ellipse(cx,cy,ts*.34,ts*.09,0,0,7);c.fillStyle='rgba(27,20,16,.2)';c.fill();if(e===h){const pl=.5+.5*Math.sin((window.LIVE_T||0)/420);c.beginPath();c.ellipse(cx,cy-ts*.04,ts*(.44+pl*.05),ts*(.15+pl*.02),0,0,7);c.lineWidth=2.5;c.strokeStyle=`rgba(242,201,76,${.35+.4*pl})`;c.stroke();c.beginPath();c.ellipse(cx,cy-ts*.04,ts*.4,ts*.13,0,0,7);c.fillStyle='rgba(210,162,60,.55)';c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke()}if(hasValka(e)){const vf=e.face||1;c.save();c.translate(cx-vf*ts*.78,cy+ts*.02);c.scale(vf,1);thing(c,'valka',0,0,ts*.72);c.restore()}heroBanner(c,e,cx,cy-bb);FIGPOSE={t:(window.LIVE_T||0)+e.id*500,walk:mv?MOV.t*Math.PI*2:null};fig(c,heroFig(e),cx,cy-bb,ts*.9,e.face,FC[e.fac]);FIGPOSE=null}})});
+ G.heroes.forEach(e=>{if(e.alive&&vis(e.x,e.y)&&(e.fac===G.pf||seen(e.x,e.y)))list.push({y:e.y+.02,f:()=>{const mv=MOV&&MOV.h===e,atT=!mv&&townAt(e.x,e.y),hO=atT?heroTownOff(atT):null,ex=(mv?MOV.x:e.x)+(atT?hO[0]:0),ey=(mv?MOV.y:e.y)+(atT?hO[1]:0),bb=mv?MOV.bob*ts:0,cx=ex*ts+ts/2-cam.x,cy=ey*ts+ts*.9-cam.y;if(mv){for(let k=1;k<=3;k++){c.beginPath();c.arc(cx-e.face*ts*(.18+k*.1),cy-ts*.02-k*ts*.015,ts*(.05+k*.02),0,7);c.fillStyle=`rgba(170,140,90,${.32-k*.08})`;c.fill()}}c.beginPath();c.ellipse(cx,cy,ts*.34,ts*.09,0,0,7);c.fillStyle='rgba(27,20,16,.2)';c.fill();if(e===h){const pl=.5+.5*Math.sin((window.LIVE_T||0)/420);c.beginPath();c.ellipse(cx,cy-ts*.04,ts*(.44+pl*.05),ts*(.15+pl*.02),0,0,7);c.lineWidth=2.5;c.strokeStyle=`rgba(242,201,76,${.35+.4*pl})`;c.stroke();c.beginPath();c.ellipse(cx,cy-ts*.04,ts*.4,ts*.13,0,0,7);c.fillStyle='rgba(210,162,60,.55)';c.fill();c.lineWidth=2;c.strokeStyle=INK;c.stroke()}if(hasValka(e)){const vf=e.face||1;c.save();c.translate(cx-vf*ts*.78,cy+ts*.02);c.scale(vf,1);thing(c,'valka',0,0,ts*.72);c.restore()}heroBanner(c,e,cx,cy-bb);FIGPOSE={t:(window.LIVE_T||0)+e.id*500,walk:mv?MOV.t*Math.PI*2:null};fig(c,heroFig(e),cx,cy-bb,ts*.9,e.face,FC[e.fac]);FIGPOSE=null}})});
  pvDraw(c,list,vis);list.sort((a,b)=>a.y-b.y).forEach(d=>d.f());drawLiveOver(c,LT);drawSeasOver(c,LT);
  drawMist(c,LT,WX==='fog'?Math.max(.3,.6-DPF*.4):Math.max(0,.8-DPF*2));if(WX==='fog'){c.save();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=`rgba(238,236,226,${.14-DPF*.06})`;c.fillRect(0,0,mc.width/dpr,mc.height/dpr);c.restore();scrFx(c,(w,h)=>fogBands(c,w,h,LT,Math.max(.8,ts/56)))}
  if(FOG&&G.fog){const fk=FR/ts,fx=Math.max(0,Math.floor(cam.x*fk)-2),fy=Math.max(0,Math.floor(cam.y*fk)-2),fw=Math.min(FOG.width-fx,Math.ceil(vw*fk)+6),fh=Math.min(FOG.height-fy,Math.ceil(vh*fk)+6);if(fw>0&&fh>0){c.imageSmoothingQuality='low';c.drawImage(FOG,fx,fy,fw,fh,fx/fk-cam.x,fy/fk-cam.y,fw/fk,fh/fk);c.imageSmoothingQuality='high'}}
@@ -3306,7 +3308,8 @@ function drawMap0(){
   if(NIGHT>0)col=mixc(col,[92,108,160],NIGHT*.8);if(col.some(v=>v<254)){c.save();c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='multiply';c.fillStyle=`rgb(${col.join(',')})`;c.fillRect(0,0,mc.width/dpr,mc.height/dpr);c.restore()}
   if(NIGHT>.3)scrFx(c,(w,h)=>{const r=mulberry(77);for(let i=0;i<60;i++){const x=r()*w,y=r()*h*.6;c.globalAlpha=(NIGHT-.3)*(.4+.6*Math.abs(Math.sin((window.LIVE_T||0)/700+i)));c.fillStyle='#fff8dc';c.fillRect(x,y,1.6,1.6)}})}
  
- tutDraw(c);
+ townLabels85(c);
+tutDraw(c);
  if(!arguments[0])drawMini();
 }
 const OBJC=new Map(),OBJNC=new Set(),OBJQ=new Map(),OQ=80;
@@ -3554,6 +3557,7 @@ function pMaps(){return G.heroes.filter(e=>e.alive&&e.fac===G.pf).slice(0,4).map
 function pHit(M,x,y){if(!M.length)return true;const i=y*W+x;return M.some(D=>isFinite(D.dist[i]))}
 function wallK(t){return t&&t.built&&t.built.val?(t.built.bashty?1.35:1.2):1}
 function qDijk(f){const off=[];for(const o of G.objs)if(o.t==='mon'&&!o.gone&&!o.ford){o.gone=true;off.push(o)}try{return dijk(f,false)}finally{for(const o of off)o.gone=false}}
+const qCap=()=>wk()<=3?3:4;
 const qTrav=(d,h)=>Math.ceil(d/Math.max(60,h?hMp(h):100));
 const dniv=n=>n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'дні':'днів';
 const questList=()=>(G.quests||[]).map(q=>`${q.n}${q.k==='valka'&&q.h?` (веде ${(G.heroes.find(e=>e.id===q.h)||{name:'отаман'}).name})`:''}${q.until?` (до ${(q.until-1)%7+1}-го дня ${Math.floor((q.until-1)/7)+1}-го тижня)`:''}`).join('; ');
@@ -3561,7 +3565,7 @@ async function weekQuests(){if(window.DPSIM)return;G.quests=G.quests||[];G.qGive
 /* 5.3: чамбул доручають, лише коли до нього можна дійти за тиждень; що більший чамбул, то більша нагорода */
 function tgNm(q){return q.t==='khutir'?`хутір «${q.n||'Вільний'}»`:q.t==='zym'?'зимівник':q.t==='tabun'?'табун':q.t==='tower'?'сигнальну вежу':q.t==='mine'?MINE[q.r].n.toLowerCase().replace('лісопилка','лісопилку').replace('рудня','рудню'):'промисел'}
 async function chambulQuest(){if(window.DPSIM||tutOn())return;G.quests=G.quests||[];G.qGiven=G.qGiven||{};if(G.quests.some(q=>q.k==='chambul'))return;if(G.day<(G.qGiven.chNext||0))return;const h=myHero();if(!h)return;const D=dijk(h,false),mp=Math.max(60,hMp(h));
- const ch=G.objs.filter(o=>o.roam&&!o.gone&&!(G.qGiven.chIds||[]).includes(o.id)&&D.dist[o.y*W+o.x]<=mp*5).sort((a,b)=>D.dist[a.y*W+a.x]-D.dist[b.y*W+b.x])[0];if(!ch){G.qGiven.chNext=G.day+2;return}
+ const ch=G.objs.filter(o=>o.roam&&!o.gone&&!(G.qGiven.chIds||[]).includes(o.id)&&D.dist[o.y*W+o.x]<=mp*Math.min(5,qCap()+1)).sort((a,b)=>D.dist[a.y*W+a.x]-D.dist[b.y*W+b.x])[0];if(!ch){G.qGiven.chNext=G.day+2;return}
  (G.qGiven.chIds=G.qGiven.chIds||[]).push(ch.id);G.qGiven.chNext=G.day+9;const tg=ch.tgt!=null?G.objs.find(q=>q.id===ch.tgt&&!q.gone):null,mineT=tg&&tg.owner===G.pf&&tg.t!=='zym';
  if((ch.yasyr||0)>0){const g=qG(1300+25*ch.c);await giveQuest('chambul',ch,'Відбити ясир у чамбулу',{g,xp:600+20*ch.c},7);await dlg('Гонець із Січі',`<p>Кошовий пише: «Чамбул (${qty(ch.c)} ногайців) жене до ${CAPG} ${ch.yasyr} бранців. Він зараз ${dirTxt(h,ch)} від вас і з полоненими йде повільно. Наздоженіть його, поки не дійшов. Визволені стануть до війська, а скарбниця заплатить ${fmt(g)} золота».</p><p>Чамбул позначено на мапі червоним прапорцем.</p>`);return}
  if(mineT){const g=qG(1200+25*ch.c);const q={k:'chambul',id:ch.id,def:tg.id,until:G.day+7,g,i:0,w:0,xp:600+20*ch.c,n:'Захистити '+tgNm(tg)};G.quests.push(q);reveal(ch.x,ch.y,1);reveal(tg.x,tg.y,1);refresh();await dlg('Гонець із Січі',`<p>Кошовий пише: «Чамбул (${qty(ch.c)} ногайців) іде на ваш${tg.t==='khutir'||tg.t==='zym'||tg.t==='tabun'?'':'у'} ${tgNm(tg)} ${dirTxt(h,tg)} від вас. Перестріньте його, поки не дійшов. Скарбниця заплатить ${fmt(g)} золота».</p><p>Чамбул позначено на мапі червоним прапорцем.</p>`);return}
@@ -3570,8 +3574,8 @@ async function chambulQuest(){if(window.DPSIM||tutOn())return;G.quests=G.quests|
 async function chumakQuest(){if(window.DPSIM||(G.qGiven&&G.qGiven.chumak))return;G.qGiven=G.qGiven||{};const st=sichTown(),h=myHero();if(!st||!h)return;
  /* 5.3: ціль на нашому боці, до неї можна дійти, далеко від ординських міст і без сильних сусідів, а сила — приблизно половина отаманової */
  const D=qDijk(h),hp=qPow(),foe=G.towns.filter(t=>t.owner&&t.owner!==G.pf),nearRoad=o=>DIRS.some(([dx,dy])=>G.t[(o.y+dy)*W+o.x+dx]===8);
- const ok=o=>o.t==='mon'&&!o.gone&&!o.hid&&!o.roam&&!o.conv&&!o.ford&&!UNITS[o.u].big&&isFinite(D.dist[o.y*W+o.x])&&chebD(o,st)>=6&&foe.every(t=>chebD(o,t)>=8)&&!G.objs.some(q=>q!==o&&q.t==='mon'&&!q.gone&&chebD(q,o)<=3&&mpow(q)>mpow(o));
- const mp=Math.max(60,hMp(h)),sc=o=>Math.abs(mpow(o)-hp*.5)/hp+(D.dist[o.y*W+o.x]<mp*.8?.15:0);
+ const mp0=Math.max(60,hMp(h)),ok=o=>o.t==='mon'&&!o.gone&&!o.hid&&!o.roam&&!o.conv&&!o.ford&&!UNITS[o.u].big&&isFinite(D.dist[o.y*W+o.x])&&D.dist[o.y*W+o.x]<=mp0*qCap()&&chebD(o,st)>=6&&foe.every(t=>chebD(o,t)>=8)&&!G.objs.some(q=>q!==o&&q.t==='mon'&&!q.gone&&chebD(q,o)<=3&&mpow(q)>mpow(o));
+ const mp=Math.max(60,hMp(h)),sc=o=>Math.abs(mpow(o)-hp*.5)/hp+.12*D.dist[o.y*W+o.x]/mp;
  let cs=G.objs.filter(o=>ok(o)&&nearRoad(o));if(!cs.length)cs=G.objs.filter(ok);const fit=cs.filter(o=>mpow(o)<=hp*.9);
  const c=(fit.length?fit.sort((a,b)=>sc(a)-sc(b)):cs.sort((a,b)=>mpow(a)-mpow(b)))[0];if(!c)return;G.qGiven.chumak=1;
  const days=Math.max(4,qTrav(D.dist[c.y*W+c.x],h)+3),g=qG(1000);
@@ -3579,16 +3583,16 @@ async function chumakQuest(){if(window.DPSIM||(G.qGiven&&G.qGiven.chumak))return
 /* 4.6: нові доручення — провести валку, визволити бранців, розвідати стан */
 async function valkaQuest(){const st=sichTown();if(!st)return false;const D=qDijk({x:st.x,y:st.y,fac:G.pf});
  /* 5.3: валку доручають, лише коли відкрито шлях до далекого ярмарку; дорогою чатує ногайська засідка */
- const fs=G.objs.filter(o=>o.t==='fair'&&!o.gone&&isFinite(D.dist[o.y*W+o.x])&&D.dist[o.y*W+o.x]>=200).sort((a,b)=>D.dist[b.y*W+b.x]-D.dist[a.y*W+a.x]);const f=fs[0];if(!f)return false;
+ const h85=myHero();if(!h85)return false;const Dh85=qDijk(h85),mph=Math.max(60,hMp(h85)),hw=Dh85.dist[st.y*W+st.x];if(!isFinite(hw)||hw>mph*qCap())return false;const fs=G.objs.filter(o=>o.t==='fair'&&!o.gone&&isFinite(D.dist[o.y*W+o.x])&&D.dist[o.y*W+o.x]>=200&&D.dist[o.y*W+o.x]<=400).sort((a,b)=>D.dist[a.y*W+a.x]-D.dist[b.y*W+b.x]);const f=fs[0];if(!f)return false;
  const sp=freeSpot(st.x,st.y,2,4)||freeSpot(st.x,st.y,2,6);if(!sp)return false;
  const d=D.dist[f.y*W+f.x],path=route(D,f.x,f.y)||[];let amb=null;for(let k=Math.floor(path.length*.55);k<path.length-2&&!amb;k++){const s=path[k];if(G.t[s.y*W+s.x]===8||objAt(s.x,s.y)||townAt(s.x,s.y)||zocMon(s.x,s.y))continue;amb=s}
  const o=mkObj({t:'valka'},sp[0],sp[1]);G.objs.push(o);
  const ku=Math.random()<.5?'rozb':'nogai';if(amb){const n=Math.max(8,Math.round(qPow()*.45/upow(ku,1)));const a=spawnMon(ku,n,amb.x,amb.y,{hid:1,amb:1});a.hid=1;a.amb=1}
- const days=Math.min(14,Math.max(5,Math.ceil(d*1.25/80)+3)),gold=qG(Math.min(2500,Math.max(1500,Math.round((900+d*4)/100)*100)));
+ const days=Math.min(14,Math.max(5,Math.ceil(d*1.25/80)+3+qTrav(hw,h85))),gold=qG(Math.min(2500,Math.max(1500,Math.round((900+d*4)/100)*100)));
  await giveQuest('valka',o,'Провести чумацьку валку до ярмарку',{g:gold,w:5},days);const q=G.quests[G.quests.length-1];q.to=f.id;reveal(f.x,f.y,1);refresh();
  await dlg('Чумаки просять провідника',`<p>Біля ${st.fac==='sich'&&st.name==='Запорозька Січ'?'Січі':'міста «'+st.name+'»'} стала чумацька валка: вози із сіллю й рибою, воли, чумаки в чорних від дьогтю сорочках. Їдуть на далекий ярмарок ${dirTxt(st,f)} звідси, та самим рушати страшно: кажуть, на шляху чатують ${ku==='rozb'?'харцизи':'ногайці'}.</p><p>Чумаки просять: «Проведіть нас до ярмарку за ${days} ${dniv(days)} — заплатимо ${fmt(gold)} золота й дамо 5 дерева». Підведіть отамана до валки, і вона піде за ним. Воли тягнуться поволі: поки отаман веде валку, сил на дорогу щодня на 20 менше. Якщо отаман загине в бою, валку пограбують.</p><p>Валку й ярмарок позначено на мапі червоними прапорцями.</p>`);return true}
 async function branQuest(){const stan=G.towns.find(t=>t.name===CAPN.orda&&t.owner===G.af),h=myHero();if(!stan||!h)return false;const D0=dijk(h,false);
- const zs=G.objs.filter(o=>o.t==='zym'&&!o.gone&&chebD(o,stan)>=15&&isFinite(D0.dist[o.y*W+o.x])).sort((a,b)=>chebD(b,stan)-chebD(a,stan));const z=zs[0];if(!z)return false;const base=z;
+ const mpz=Math.max(60,hMp(h)),zs=G.objs.filter(o=>o.t==='zym'&&!o.gone&&chebD(o,stan)>=15&&isFinite(D0.dist[o.y*W+o.x])&&D0.dist[o.y*W+o.x]<=mpz*qCap()).sort((a,b)=>D0.dist[a.y*W+a.x]-D0.dist[b.y*W+b.x]);const z=zs[0];if(!z)return false;const base=z;
  const sp=freeSpot(base.x,base.y,1,4,t=>t!==6)||freeSpot(base.x,base.y,1,6);if(!sp)return false;const y=10+2*wk();
  /* 5.3: сторожа — приблизно половина сили отамана, а караван уже трохи відійшов, тож гнатися доведеться два-три дні */
  const o=spawnMon('nogai',Math.max(8,Math.round(qPow()*.5/upow('nogai',1))),sp[0],sp[1],{conv:1,yasyr:y});
@@ -3601,7 +3605,7 @@ async function branQuest(){const stan=G.towns.find(t=>t.name===CAPN.orda&&t.owne
  await dlg('Ясир!',`<p>До вас прибіг змучений хлопець ${z?'із зимівника':'з хутора'}: уночі налетіли ногайці, а людей — ${y} душ — погнали в неволю. Караван уже відійшов і зараз ${dirTxt(h,o)} від вас. Він тягнеться до ${CAPG}, а звідти бранців поженуть до Криму.</p><p>Наздоженіть караван за ${days} ${dniv(days)}, поки він не дійшов до стану. Сторожа чимала — ${qty(o.c)} ногайців. Визволені бранці стануть до війська, а кіш дасть ${fmt(g)} золота. Ногайці-сторожа не здадуться й не втечуть.</p><p>Караван позначено на мапі червоним прапорцем, розвідники стежать, куди він іде.</p>`);return true}
 async function rozvQuest(){const stan=G.towns.find(t=>t.name===CAPN.orda&&t.owner===G.af),h=myHero();if(!stan||!h||chebD(h,stan)<=7)return false;
  /* 5.3: розвідати стан можна з ординської вежі неподалік; доручають, лише коли до неї є шлях */
- const D=qDijk(h),tw=G.objs.filter(o=>o.t==='tower'&&!o.gone&&chebD(o,stan)<=9&&isFinite(D.dist[o.y*W+o.x])).sort((a,b)=>D.dist[a.y*W+a.x]-D.dist[b.y*W+b.x])[0];if(!tw)return false;
+ const D=qDijk(h),mpr=Math.max(60,hMp(h)),tw=G.objs.filter(o=>o.t==='tower'&&!o.gone&&chebD(o,stan)<=9&&isFinite(D.dist[o.y*W+o.x])&&D.dist[o.y*W+o.x]<=mpr*4).sort((a,b)=>D.dist[a.y*W+a.x]-D.dist[b.y*W+b.x])[0];if(!tw)return false;
  const days=qTrav(D.dist[tw.y*W+tw.x],h)+4,g=qG(1000);
  G.quests.push({k:'rozv',id:stan.id,tw:tw.id,until:G.day+days,g,i:0,xp:1500,n:'Розвідати '+stan.acc});reveal(tw.x,tw.y,1);refresh();
  await dlg('Гонець із Січі',`<p>Кошовий пише: «Треба знати, скільки сили в мурзи. За ${chebD(tw,stan)} кроків від ${CAPG} стоїть ординська сигнальна вежа (${dirTxt(h,tw)} від вас). Дійдіть до неї або підкрадьтеся до самого стану на п’ять кроків і роздивіться, що там діється. Строк — ${days} ${dniv(days)}. У бій без потреби не лізьте».</p><p>Нагорода: ${fmt(g)} золота й 1 500 досвіду. Вежу позначено на мапі червоним прапорцем.</p>`);return true}
@@ -3765,7 +3769,7 @@ function* radaFlow(kind){const R=G.rada,first=!R.kosh,ny=G.day%28===0,st=radaTow
  if(R.kosh){yield* stKoshFlow();if(kind==='reg'&&ny)yield* stFlow()}
  R.ofT=null;R.s0=R.sl;R.log=[];R.klog=[];R.last=G.day;if(kind==='reg'){R.burh=0;R.call=0}}
 function radaInfoHtml(){const R=G.rada,nx=radaNext(Math.max(G.day,R.from-1));
- return `<p class="rsl">${radaIc()}<b>Слава коша: ${R.sl}</b> · від минулої ради ${radaArrow(R.sl-R.s0)}</p>${radaWhy(5)}<p>${R.kosh?`Кошовий — ${R.kosh.n}, ${KVD[R.kosh.v].n.toLowerCase()}: ${KVD[R.kosh.v].d}.`:'Кошового оберуть на першій раді.'} Наступна рада — ${radaWhen(nx<R.from?R.from:nx)}.${R.lot?` Угіддя цього року: ${LOTS[R.lot].n.toLowerCase()}, ${LOTS[R.lot].d}.`:''}</p>${(G.quests||[]).filter(q=>q.k==='rada'||q.k==='radaT').map(q=>`<p>${q.n}. Строк — до ради.</p>`).join('')}${R.obor&&G.day<=R.obor.until?'<p>Рада ухвалила боронити Січ до наступної ради. Вистоїть — слава +10.</p>':''}<p>Зараз слава коша дає: ${slEff()}.</p><p>70 і більше: новобранців у всіх містах Січі на 30% більше. 90 і більше: у своїх землях бойовий дух +1. 30 і менше: найм у містах Січі на 25% дорожчий, і щотижня частина сіроми йде. Нижче 35 товариство не лишить чинного кошового. Слава коша впливає й на настрій усіх куренів.</p>${R.kosh?`<p>${kurForecast()}</p>`:''}${kurGrid(0)}`}
+ return `<p class="rsl">${radaIc()}<b>Слава коша: ${R.sl}</b> · від минулої ради ${radaArrow(R.sl-R.s0)}</p>${radaWhy(5)}<p>${R.kosh?`Кошовий — ${R.kosh.n}, ${KVD[R.kosh.v].n.toLowerCase()}: ${KVD[R.kosh.v].d}.`:'Кошового оберуть на першій раді.'} Наступна рада — ${radaWhen(nx<R.from?R.from:nx)}.${R.lot?` Угіддя цього року: ${LOTS[R.lot].n.toLowerCase()}, ${LOTS[R.lot].d}.`:''}</p>${(G.quests||[]).filter(q=>q.k==='rada'||q.k==='radaT').map(q=>`<p>${q.n}. Строк — до ради.</p>`).join('')}${R.obor&&G.day<=R.obor.until?'<p>Рада ухвалила боронити Січ до наступної ради. Вистоїть — слава +10.</p>':''}<p>Слава коша буває від 0 до 100. Зараз вона дає: ${slEff()}.</p><p>70 і більше: новобранців у всіх містах Січі на 30% більше. 90 і більше: у своїх землях бойовий дух +1. 30 і менше: найм у містах Січі на 25% дорожчий, і щотижня частина сіроми йде. Нижче 35 товариство не лишить чинного кошового. Слава коша впливає й на настрій усіх куренів.</p>${R.kosh?`<p>${kurForecast()}</p>`:''}${kurGrid(0)}`}
 async function radaInfoDlg(){const w=kurWin(),c=await dlg('Слава коша',radaInfoHtml(),w?['Частувати чи пообіцяти','Добре']:['Добре']);if(w&&c===0)await kurPick()}
 /* 7.3: короткі кроки ради з однією кнопкою зливаються з наступним вікном, якщо разом вміщаються на екран */
 const RMAX=620;function radaLen(h){const o=String(h).replace(/<details>[\s\S]*?<\/details>/g,'<p>__________________________</p>');return mrepTxt(o)+(o.includes('kgrid')?520:0)}
@@ -4097,7 +4101,7 @@ function townHtml6(tw,R,bl,vh,myH){
  else if(TTAB==='zal'){h+=`<p class="hint">${myH?'Торкніться загону, щоб поділити його або передати частину між гарнізоном і отаманом.':'Торкніться загону, щоб поділити його. Коли отаман у місті, тут можна передати йому військо.'}</p>`;
   h+=`<div class="arow"><span class="lab">Гарнізон</span>${slots(tw.garr,'g')}</div>`;
   if(myH)h+=`<div class="arow"><span class="lab">${myH.name}</span>${slots(myH.army,'h')}</div>`;
-  if(myH&&myH.fac===G.pf){const z=myH.zal===G.towns.indexOf(tw);h+=`<p><button data-a="zalIn" class="${z?'':'pri'}">${z?'Вийти в поле':'Стати в залогу'}</button> <button data-a="zalTake" ${tw.garr.length?'':'disabled'}>Забрати залогу</button></p><p class="hint">${z?`${myH.name} у залозі: якщо на місто нападуть, отаман і залога обороняють його разом, в одному бою, з отамановими вміннями й чарами. Рушите з міста, і він сам вийде в поле.`:`«Стати в залогу»: ${myH.name} з усім військом обороняє місто разом із залогою, в одному бою. Без цього на отамана в місті нападають окремо, а залога б'ється лише тоді, коли він програє. «Забрати залогу»: уся залога переходить до отамана (до шести загонів).`}</p>`}
+  if(myH&&myH.fac===G.pf){const z=myH.zal===G.towns.indexOf(tw);h+=`<p><button data-a="zalIn" class="${z?'':'pri'}">${z?'Вийти в поле':'Стати в залогу'}</button>${z?'':` <button data-a="zalTake" ${tw.garr.length?'':'disabled'}>Забрати залогу</button>`}</p><p class="hint">${z?`${myH.name} у залозі: усе його військо стоїть у гарнізоні, а сам отаман командує обороною міста, з усіма своїми вміннями й чарами. «Вийти в поле»: отаман забирає всю залогу з собою (до шести загонів). Рушите з міста, і він так само вийде в поле з усією залогою.`:`«Стати в залогу»: ${myH.name} переводить усе своє військо в гарнізон і сам командує обороною міста. Без цього на отамана в місті нападають окремо, а залога б'ється лише тоді, коли він програє. «Забрати залогу»: уся залога переходить до отамана (до шести загонів).`}</p>`}
    if(myH||tw.garr.length)h+=`<p><button data-a="mv" data-k="${myH?'h':'g'}" data-i="-1">${myH?'Поділ і обмін військом':'Поділити гарнізон'}</button></p>`;
   if(!myH&&!vh&&myHeroes().length<MAXH)h+=`<h3>Отаман</h3><p><button data-a="hire" ${R.g>=2500?'':'disabled'}>Найняти отамана — 2 500 золота</button></p><p>Прийде ${HNAMES[G.pf][G.hn[G.pf]%4]}: ${specTxt({spec:SPEC_BY[HNAMES[G.pf][G.hn[G.pf]%4]]})}.</p>${capHtml(R)}`}
  else if(TTAB==='sich')h+=sichTabHtml(tw,R);else if(TTAB==='kur')h+=kurTabHtml(tw,R);else if(TTAB==='ord'||TTAB==='dvn')h+=dvInfoHtml(tw,R);
@@ -4240,31 +4244,31 @@ var SETS=[{n:'Козацький стрій',a:['kuchma','zhupan','poyas','chere
 function setSum(h,k){if(!h||!h.eq)return 0;const w=Object.values(h.eq);let v=0;for(const S of SETS)if(S.a.every(a=>w.includes(a)))v+=S.b[k]||0;return v}
 function setsOn(h){const w=h&&h.eq?Object.values(h.eq):[];return SETS.filter(S=>S.a.every(a=>w.includes(a))).map(S=>S.n)}
 /* --- вишкіл: пластуни з добірних стрільців, мергени з кінних лучників --- */
-Object.assign(UNITS.plast,{hp:15,at:9,df:5,dmg:[3,6],sh:10,noFar:1,sabre:1,up:{from:'samop',g:60},cost:{g:200},
+Object.assign(UNITS.plast,{hp:15,at:9,df:5,dmg:[3,6],sh:10,noFar:1,sabre:1,up:{from:'samop',g:100},cost:{g:200},
  ab:'Найкращі стрільці Січі. Їх не наймають, а вишколюють із добірних стрільців у Курені пластунів. Б’ють без послаблення на будь-яку відстань, кулі пробивають половину захисту, а коли ворог поруч, рубаються шаблями. Засідка: на початку бою сховані в очереті, і ворожі стрільці влучають у них удвічі гірше. На мапі військо з пластунами йде плавнями й лісом майже як степом і бачить на клітинку далі.'});
-UNITS.mergen={n:'Мергени',hp:15,at:7,df:4,dmg:[3,5],sp:6,sh:12,cost:{g:160},fig:'mergen',fac:'orda',pack:1,feint:1,bow:1,cav:1,noFar:1,up:{from:'luch',g:70},
+UNITS.mergen={n:'Мергени',hp:15,at:7,df:4,dmg:[3,5],sp:6,sh:12,cost:{g:160},fig:'mergen',fac:'orda',pack:1,feint:1,bow:1,cav:1,noFar:1,up:{from:'luch',g:100},
  ab:'Найвлучніші лучники Орди. Їх не наймають, а вишколюють із кінних лучників у Майстерні сагайдаків. Б’ють без послаблення на будь-яку відстань. Тулгама: +25% шкоди, якщо біля цілі стоїть інший ваш загін. Коли ворог упритул, стріляти не можуть, а після рукопашного удару відскакують. На мапі в степу військо з мергенами бачить на дві клітинки далі.'};
 TAC.mergen='Тримайте позаду й бийте найцінніші цілі через усе поле. Прикривайте аскерами: упритул вони не стріляють.';
 UNITS.samop.ab+=' У Курені пластунів добірних можна вишколити в пластунів.';UNITS.luch.ab+=' У Майстерні сагайдаків кінних лучників можна вишколити в мергенів.';
 ORDU.add('mergen');
-{const pb=BLD.sich.find(b=>b.id==='plavni');if(pb){pb.d='Тут добірних стрільців вишколюють на пластунів — розвідників і найвлучніших стрільців Січі. Щотижня 5 місць на вишкіл, не більше 10 разом. Вишкіл коштує 60 золота за одного. Якщо добірних стрільців при місті нема, пластунів набирають просто з новобранців куреня добірних: тоді платите за найм і вишкіл разом.'}
- const sb=BLD.orda.find(b=>b.id==='sagaid');if(sb){sb.u='mergen';sb.g=5;sb.d=(sb.d||'')+' Тут кінних лучників вишколюють на мергенів: щотижня 5 місць, не більше 10 разом, 70 золота за одного. Мергенів можна набрати й просто з новобранців-лучників, заплативши за найм і вишкіл разом. Кінні лучники, ногайці й мергени мають у бою +3 стріли.'}}
+{const pb=BLD.sich.find(b=>b.id==='plavni');if(pb){pb.d='Тут добірних стрільців вишколюють на пластунів — розвідників і найвлучніших стрільців Січі. Вишколити можна всіх добірних, що є при місті, одразу, по 100 золота за одного. Якщо добірних стрільців при місті нема, пластунів набирають просто з новобранців куреня добірних: тоді платите за найм і вишкіл разом.'}
+ const sb=BLD.orda.find(b=>b.id==='sagaid');if(sb){sb.u='mergen';sb.g=5;sb.d=(sb.d||'')+' Тут кінних лучників вишколюють на мергенів: усіх, що є при місті, одразу, по 100 золота за одного. Мергенів можна набрати й просто з новобранців-лучників, заплативши за найм і вишкіл разом. Кінні лучники, ногайці й мергени мають у бою +3 стріли.'}}
 const UPMAX=10;
 function upArmies(tw){const h=heroAt(tw.x,tw.y);return h&&h.fac===tw.owner?[h.army,tw.garr]:[tw.garr]}
 function upSrc(tw,u){const U=UNITS[u];if(!U||!U.up)return 0;let s=0;for(const ar of upArmies(tw))for(const x of ar)if(x.u===U.up.from)s+=x.c;return s}
-function avU(tw,u){const a=tw.avail[u]||0,U=UNITS[u];return U&&U.up?Math.min(a,UPMAX,upSrc(tw,u)):a}
+function avU(tw,u){const a=tw.avail[u]||0,U=UNITS[u];return U&&U.up?upSrc(tw,u)+(tw.avail[U.up.from]||0):a}
 function hireU(tw,army,u,n,ext=0){const U=UNITS[u];if(!U||!U.up)return addStack(army,u,n);const src=U.up.from,took=[];let left=n-ext;
  for(const ar of [army,...upArmies(tw).filter(x=>x!==army)])for(let i=ar.length-1;i>=0&&left>0;i--){const x=ar[i];if(x.u!==src)continue;const k=Math.min(left,x.c);x.c-=k;left-=k;took.push([ar,k]);if(x.c<=0)ar.splice(i,1)}
  if(left>0||!addStack(army,u,n)){for(const [ar,k] of took)addStack(ar,src,k);return false}return true}
 function upCost0(u){const U=UNITS[u];return U.up?{g:U.up.g}:U.cost}
 /* скільки можна вишколити: a — із загонів при місті (лише вишкіл), b — просто з новобранців (найм і вишкіл разом) */
-function upPlan(tw,u,R,m=1){const U=UNITS[u],src=U.up.from,pl=Math.min(UPMAX,tw.avail[u]||0),a=Math.min(pl,upSrc(tw,u)),b=Math.min(pl-a,tw.avail[src]||0),c1=Math.round(U.up.g*m),c2=Math.round((U.up.g+UNITS[src].cost.g)*m);let g=R?R.g:1e12;const n1=Math.min(a,Math.floor(g/c1));g-=n1*c1;const n2=n1<a?0:Math.min(b,Math.floor(g/c2));return {n:n1+n2,n1,n2,c1,c2,pl,a,b}}
+function upPlan(tw,u,R,m=1){const U=UNITS[u],src=U.up.from,pl=1e9,a=upSrc(tw,u),b=tw.avail[src]||0,c1=Math.round(U.up.g*m),c2=Math.round((U.up.g+UNITS[src].cost.g)*m);let g=R?R.g:1e12;const n1=Math.min(a,Math.floor(g/c1));g-=n1*c1;const n2=n1<a?0:Math.min(b,Math.floor(g/c2));return {n:n1+n2,n1,n2,c1,c2,pl,a,b}}
 function mxH(R,tw,u,m=1){return UNITS[u].up?upPlan(tw,u,R,m).n:maxBuy(R,u,avU(tw,u),m)}
 function buyU(tw,army,u,n,R,m=1){const U=UNITS[u];if(n<=0)return true;if(!U.up){if(!hireU(tw,army,u,n))return false;const c0=upCost0(u);pay(R,m===1?c0:{...c0,g:Math.round(c0.g*m)},n);tw.avail[u]-=n;return true}
- const P=upPlan(tw,u,null,m),n1=Math.min(n,P.a),n2=Math.min(n-n1,P.b);if(!hireU(tw,army,u,n1+n2,n2))return false;R.g-=n1*P.c1+n2*P.c2;tw.avail[u]-=n1+n2;tw.avail[U.up.from]-=n2;return true}
-function upTxt(tw,u){const U=UNITS[u],S=UNITS[U.up.from],P=upPlan(tw,u,null,uMulU(u,tw));return `місць на вишкіл ${P.pl} · ${S.n.toLowerCase()} при місті: ${P.a} по ${fmt(P.c1)} золота · новобранці: ${P.b} по ${fmt(P.c2)} (найм і вишкіл разом)`}
-function upNo(tw,u){if(!(tw.avail[u]||0))return 'Поки нема місць';if(!upSrc(tw,u)&&!(tw.avail[UNITS[u].up.from]||0))return `Нема кого: ${UNITS[UNITS[u].up.from].n.toLowerCase()}`;return 'Бракує золота'}
-function upShort(b){const U=UNITS[b.u];return `Вишкіл: ${UNITS[U.up.from].n.toLowerCase()} стають «${U.n}», +${b.g} місць щотижня. Можна й просто з новобранців.${b.id==='sagaid'?' Лучники: +3 стріли в бою.':''}`}
+ const P=upPlan(tw,u,null,m),n1=Math.min(n,P.a),n2=Math.min(n-n1,P.b);if(!hireU(tw,army,u,n1+n2,n2))return false;R.g-=n1*P.c1+n2*P.c2;tw.avail[U.up.from]-=n2;return true}
+function upTxt(tw,u){const U=UNITS[u],S=UNITS[U.up.from],P=upPlan(tw,u,null,uMulU(u,tw));return `${S.n.toLowerCase()} при місті: ${P.a} по ${fmt(P.c1)} золота · новобранці: ${P.b} по ${fmt(P.c2)} (найм і вишкіл разом)`}
+function upNo(tw,u){if(!upSrc(tw,u)&&!(tw.avail[UNITS[u].up.from]||0))return `Нема кого: ${UNITS[UNITS[u].up.from].n.toLowerCase()}`;return 'Бракує золота'}
+function upShort(b){const U=UNITS[b.u];return `Вишкіл: ${UNITS[U.up.from].n.toLowerCase()} стають «${U.n}», усі одразу, по ${U.up.g} золота. Можна й просто з новобранців.${b.id==='sagaid'?' Лучники: +3 стріли в бою.':''}`}
 
 /* 6.7: загадки Мамая за видами й порами року, Ходжа Насреддін для Орди, гумористичні події */
 /* k: zag — загадка, pry — прислів’я, kal — народний календар, zvy — козацький звичай; se: 0 весна, 1 літо, 2 осінь, 3 зима, -1 будь-коли. Перша відповідь правильна. */
@@ -7318,7 +7322,7 @@ function zalThreat(tw){const f=tw.owner;return G.heroes.some(e=>e.alive&&e.fac!=
  if(d.fac===G.pf&&!window.DPSIM)say(`${d.name} і залога міста ${tw.name} стають до бою разом.`);
  let r;try{r=await _fhZ.apply(this,arguments)}finally{const sv={};if(d.alive)for(const x of d.army)sv[x.u]=(sv[x.u]||0)+x.c;const H2=[],G2=[];
   for(const u of Object.keys(sv)){const tot=(hc[u]||0)+(gc[u]||0);let hk=tot?Math.round(sv[u]*(hc[u]||0)/tot):0;if(hk>sv[u])hk=sv[u];if(hk>0)H2.push({u,c:hk});if(sv[u]-hk>0)G2.push({u,c:sv[u]-hk})}
-  H2.sort((p,q)=>ord.indexOf(p.u)-ord.indexOf(q.u));if(d.alive&&!H2.length&&G2.length)H2.push(G2.shift());
+  H2.sort((p,q)=>ord.indexOf(p.u)-ord.indexOf(q.u));if(d.alive&&!H2.length&&G2.length&&!(d.zal!=null&&zalIn85))H2.push(G2.shift());
   if(d.alive)d.army.splice(0,d.army.length,...H2);for(const x of G2.concat(out))addStack(tw.garr,x.u,x.c)}
  return r}}
 /* рушив із міста — вийшов у поле */
@@ -7738,7 +7742,138 @@ async function opTurn(){if(G.over||G.pf!=='sich'||G.af!=='orda')return;const C=O
  else{const hs=G.heroes.filter(h=>h.alive&&h.fac==='orda');if(!hs.length)return;nh=hs.reduce((a,b)=>apow(b.army,b)>apow(a.army,a)?b:a);const need=opPow(tg)*C.ak-apow(nh.army,nh);if(need>200)for(const x of khanArmy(need))addStack(nh.army,x.u,x.c)}
  nh.push=G.day;if(T)T.push(`${nh.name} вирушив у похід на ${opAcc(tg)}${MAPK==='kalm'&&KWP()&&chebD(nh,KWP())<=8?' від Перекопу':''}: ${armyLow(nh.army)}.`)}
 {const _kt=khanTurn;khanTurn=async function(){await _kt.apply(this,arguments);try{await opTurn()}catch(e){console.error(e)}}}
-window.DPM={setMap,get MAPK(){return MAPK},MAPS,lsh,get names(){return {CAPN,CAPG,PAL,TN:TNAME}}};window.DP={khanTurn:()=>khanTurn(),campScore:w=>campScore(w),campHtml:w=>campHtml(w),palTurn:()=>palTurn(),chambulQuest:()=>chambulQuest(),pMaps:()=>pMaps(),seasRender(day,sc,x0,y0,tw,th){G.day=day;seasSet();if(!TD)prepTerrain();return runGen(chunkGen(x0,y0,tw,th,sc))},iceCross,iceDay,fireDay,seasDay,seasDesc,seasonHtml,iceOn,floodOn,fireSt,drawSeasUnder,drawSeasOver,campScore,campHtml,campSt,valkaQuest,branQuest,rozvQuest,moreQuests,convTurn,questTick,rozvCheck,checkOver,enterTown,aiPick,moveHero,route,get B(){return B},hc,UNITS,fig,thing,battle,paintFog,reveal,get mini(){return mini},async simDay(){for(const f of ['sich','orda']){if(G.over)return;G.af=f;G.pf=f==='sich'?'orda':'sich';await aiTurn()}G.af='orda';G.pf='sich';if(!G.over){G.day++;startDay(false)}},get G(){return G},drillBattle,get CO(){return CO},coachOn,get cam(){return cam},get ts(){return ts},route,dijk,fightMon,objAt,myHero,endDay,openTown,aiTurn};window.DPT={slotSave,slotLoad,slotInfo,saveMenu,loadDlg,mamaiWeek,MAMQ,figChain,figSafe,beket,roamTurnT:roamTurn,lykhoWeek,calEvent,calHtml,lyFood,lyBlock,dayEventsT:dayEvents,khutirCheck,khN,TV,foodInc,upCost,AIORD,capFree,capPrice,heroRetreat,capOrKill,fightHeroT:fightHero,capWeekT:capWeek,get B(){return B},armyMgr,bSize,bRotToggle,get bgeo(){return bgeo},setB(b,o){B=b;bOpen=o}};Object.assign(window,{migrate,addArt,autoEquip,artSum,artHas,allArts,hMp,ARTS,SPELLS,SPELLS_OF,castSpell,aiCast,heroScreen,exchangeArts,fairArt,scatterLoot,learnSpells,mpow,apow,threat,upow,BLD,renderTown,closeTown,OBJC,OBJNC,uPos,SND,sfx,gainXp,sk,mMax,visionOf,musTick,visit,fightMon,meetMon,korchmaDlg,describe,startDay,illDraw,trapAt,springTrap,roamTurn,weekStart,dayEvents,chumakQuest,weekQuests,spawnChambul,questDone});
+window.DPM={setMap,get MAPK(){return MAPK},MAPS,lsh,get names(){return {CAPN,CAPG,PAL,TN:TNAME}}};
+/* ===== 8.5: залога — військо видимо переходить у гарнізон і назад ===== */
+var zalIn85=true;
+function zalPut(h,tw){let n=0,left=0;for(let i=0;i<h.army.length;){const a=h.army[i];if(addStack(tw.garr,a.u,a.c)){h.army.splice(i,1);n++}else{i++;left++}}return{n,left}}
+function zalOut(h,tw){let n=0;for(let i=0;i<tw.garr.length;){const a=tw.garr[i];if(addStack(h.army,a.u,a.c)){tw.garr.splice(i,1);n++}else i++}delete h.zal;return n}
+function zalGo(h,tw){const k=G.towns.indexOf(tw),r=zalPut(h,tw);h.zal=k;return r}
+{const _taZ5=townAct6;townAct6=async function(a,b,tw,R){
+ if(a==='zalIn'){const h=zalHero(tw);if(h){const k=G.towns.indexOf(tw);
+   if(h.zal===k){const n=zalOut(h,tw);say(tw.garr.length?`${h.name} вийшов у поле з залогою. У війську вже шість різних загонів, тож решта лишилася в місті.`:`${h.name} вийшов у поле з усією залогою.`)}
+   else{const r=zalGo(h,tw);say(r.left?`${h.name} став у залогу. Частина війська лишилася при отаманові: у гарнізоні вже шість різних загонів.`:`${h.name} став у залогу: усе військо тепер у гарнізоні міста ${tw.name}, а отаман командує обороною.`)}}
+  if(TW)renderTown();refresh();save();return true}
+ return _taZ5.apply(this,arguments)}}
+/* рушив із міста — вийшов у поле з усією залогою */
+{const _mhZ5=moveHero;moveHero=async function(h,path){if(h&&h.zal!=null&&path&&path.length){const tw=G.towns[h.zal];if(tw&&tw.x===h.x&&tw.y===h.y&&tw.owner===h.fac){const n=zalOut(h,tw);if(h.fac===G.pf&&!window.DPSIM)say(`${h.name} вийшов у поле${n?' з усією залогою':''}.`)}else delete h.zal;
+  if(!h.army.length){if(h.fac===G.pf&&!window.DPSIM)say('Без війська отаман у поле не піде.');refresh();return}}
+ return _mhZ5.apply(this,arguments)}}
+/* поспіх на оборону: дійшов — одразу стає в залогу з усім військом */
+{const _gpZ5=goPath;goPath=async function(){const h=myHero(),z0=h&&h.zal;const r=await _gpZ5.apply(this,arguments);if(h&&h.alive&&h.zal!=null&&h.zal!==z0){const tw=G.towns[h.zal];if(tw&&tw.x===h.x&&tw.y===h.y&&h.army.length){zalPut(h,tw);refresh();save()}}return r}}
+
+/* ===== 8.5: сторожа впритул до свого промислу ===== */
+function guardFix85(){const G0=new Set(['mine','tabun','pasika','zym','tonya']),ch=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));let n=0;
+ const ok=(x,y)=>x>=1&&y>=1&&x<W-1&&y<H-1&&TCOST[G.t[y*W+x]]!==Infinity&&!isWater(G.t[y*W+x])&&G.t[y*W+x]!==8&&!objAt(x,y)&&!townAt(x,y)&&!heroAt(x,y)&&!(G.traps||[]).some(t=>t.x===x&&t.y===y)&&!(G.hid||[]).some(t=>t.x===x&&t.y===y);
+ for(const o of G.objs){if(o.gone||!G0.has(o.t))continue;const M=G.objs.filter(m=>m.t==='mon'&&!m.gone&&!m.roam&&!m.conv&&!m.ford&&!m.hid&&!m.vat);
+  if(M.some(m=>ch(m,o)===1))continue;const c2=M.filter(m=>ch(m,o)===2);if(!c2.length)continue;
+  /* та сторожа, що лише біля цього промислу; і клітинка впритул, найближча до неї */
+  c2.sort((a,b)=>G.objs.filter(q=>q!==o&&G0.has(q.t)&&!q.gone&&ch(q,a)<=2).length-G.objs.filter(q=>q!==o&&G0.has(q.t)&&!q.gone&&ch(q,b)<=2).length);
+  let done=false;for(const m of c2){let best=null,bd=9;for(const [dx,dy] of DIRS){const x=o.x+dx,y=o.y+dy;if(!ok(x,y))continue;const d=Math.hypot(x-m.x,y-m.y);if(d<bd){bd=d;best=[x,y]}}
+   if(best){m.x=best[0];m.y=best[1];n++;done=true;break}}}
+ return n}
+{const _ngG=newGame;newGame=function(){const r=_ngG.apply(this,arguments);try{guardFix85()}catch(e){console.error(e)}return r}}
+
+/* ===== 8.5: малюнки біля води ===== */
+const HOFF85={td:null,m:{}};
+function wetAt85(x,y){try{return TD&&TD.fw?sampF(TD.fw,x*TT,y*TT):0}catch(e){return 0}}
+function heroTownOff(t){if(HOFF85.td!==TD){HOFF85.td=TD;HOFF85.m={}}const k=t.x+','+t.y;if(HOFF85.m[k])return HOFF85.m[k];
+ const C=[[1.2,.42],[-1.2,.42],[0,.95],[1.25,-.15],[-1.25,-.15]];let best=C[0],bw=9;
+ for(const o of C){const fx=t.x+.5+o[0],fy=t.y+.9+o[1],w=Math.max(wetAt85(fx,fy),wetAt85(fx-.3,fy),wetAt85(fx+.3,fy));if(w<.35){best=o;bw=w;break}if(w<bw){bw=w;best=o}}
+ return HOFF85.m[k]=best}
+/* затоплена чайка: малюємо у воді біля берега, а підходять до неї з берега, як і раніше */
+function chovOff85(o){if(o._off85&&o._off85.td===TD)return o._off85;let bx=0,by=0,bw=-1;
+ for(const [dx,dy] of DIRS){const x=o.x+dx,y=o.y+dy;if(x<0||y<0||x>=W||y>=H||!isWater(G.t[y*W+x])||G.t[y*W+x]===4)continue;const w=wetAt85(x+.5,y+.6)-(dx&&dy?.15:0);if(w>bw){bw=w;bx=dx;by=dy}}
+ let k=.62;if(bw<0){bx=0;by=0}else{while(k>.3&&wetAt85(o.x+.5+bx*k,o.y+.86+by*k)<.55)k-=.08}
+ const r={td:TD,dx:bx*k,dy:by*k};Object.defineProperty(o,'_off85',{value:r,writable:true,enumerable:false,configurable:true});return r}
+{const _doC=drawObj;drawObj=function(c,o){if(o&&o.t==='choven'){const f=chovOff85(o);c.save();c.translate(f.dx*ts,f.dy*ts);try{return _doC.apply(this,arguments)}finally{c.restore()}}return _doC.apply(this,arguments)}}
+/* чайка-прикраса: свій шлях на кожній мапі, лише по воді */
+const CHR85={td:null,r:null};
+function chaikaRoute85(){if(CHR85.td===TD)return CHR85.r;CHR85.td=TD;CHR85.r=null;if(!TD||!TD.fw)return null;
+ const okW=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(G.t[y*W+x]===3)&&wetAt85(x+.5,y+1.12)>.75&&wetAt85(x+.5,y+.85)>.6&&wetAt85(x+.5,y+1.4)>.6;
+ if(MAPK==='small'||MAPK==='big'){let good=true;for(let x=11;x<=16;x++)if(!okW(x,33))good=false;if(good)return CHR85.r={cx:13.3,a:2.1,y:33.62,sx:13,sy:33}}
+ const st=G.towns.find(t=>t.owner===G.pf)||G.towns[0];let best=null,bd=1e9;
+ for(let y=1;y<H-2;y++){let x0=-1;for(let x=0;x<=W;x++){const ok=x<W&&okW(x,y);if(ok&&x0<0)x0=x;if(!ok&&x0>=0){const len=x-x0;if(len>=5){const cx=(x0+x-1)/2,d=Math.hypot(cx-st.x,y-st.y);if(d<bd){bd=d;best={cx:cx-.5,a:Math.min(2.1,(len-2)/2),y:y+.62,sx:Math.round(cx-1),sy:y}}}x0=-1}}}
+ return CHR85.r=best}
+
+/* ===== 8.5: підписи міст ===== */
+const TLC85={sich:'#b3342b',orda:'#3d8a78',neutral:'#8a8478'};
+function townLabel85(c,t,cx,cy){if(ts<20)return;const fs=Math.max(10,Math.round(ts*.21)),txt=t.name;c.save();c.font=`${fs}px Kurale, Georgia, serif`;const tw=c.measureText(txt).width,pw=fs*.55,w=tw+pw*2,h=fs*1.35,x=cx-w/2,y=cy+ts*.04;
+ c.globalAlpha=.94;c.fillStyle='#efe3c6';c.beginPath();c.moveTo(x+h*.3,y);c.lineTo(x+w-h*.3,y);c.lineTo(x+w,y+h/2);c.lineTo(x+w-h*.3,y+h);c.lineTo(x+h*.3,y+h);c.lineTo(x,y+h/2);c.closePath();c.fill();
+ c.globalAlpha=1;c.lineWidth=Math.max(1.6,ts*.035);c.strokeStyle=TLC85[t.owner]||TLC85.neutral;c.stroke();
+ c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,cx,y+h*.54);c.restore()}
+function townLabels85(c){if(!G||!G.towns)return;const vw=mc.width/dpr,vh=mc.height/dpr;for(const t of G.towns){if(!seen(t.x,t.y))continue;const cx=t.x*ts+ts/2-cam.x,cy=(t.y+1)*ts-cam.y-ts*.1;if(cx<-ts*2||cx>vw+ts*2||cy<-ts||cy>vh+ts)continue;try{townLabel85(c,t,cx,cy)}catch(e){}}}
+function townWho85(t){return t.owner===G.pf?'ваше':t.owner==='neutral'?'нічийне':t.owner==='orda'?'ординське':'козацьке'}
+$('#bTown').onclick=async()=>{if(!G||G.busy)return;const h=myHero(),here=h&&townAt(h.x,h.y);if(here&&here.owner===G.pf){openTown(here);return}
+ const L=G.towns.filter(t=>t.owner===G.pf||seen(t.x,t.y));if(!L.length)return;const own=L.filter(t=>t.owner===G.pf),oth=L.filter(t=>t.owner!==G.pf);
+ if(!oth.length&&own.length===1){openTown(own[0]);return}
+ const ord=own.concat(oth),lab=t=>(t.owner===G.pf?'Відкрити: ':'Показати: ')+t.name+(t.owner===G.pf?'':` — ${townWho85(t)}`)+(h&&!(h.x===t.x&&h.y===t.y)?`, ${dirTxt(h,t)}`:'');
+ const c=await dlg('Міста',`<p>${own.length?'Своє місто можна відкрити. ':''}${oth.length?'Інше місто, яке ви вже бачили, гра покаже на мапі.':''}${h?' Напрямок — від отамана.':''}</p>`,ord.map(lab).concat(['Скасувати']));
+ if(!(c>=0&&c<ord.length))return;const t=ord[c];if(t.owner===G.pf){openTown(t);return}centerOn(t.x,t.y);drawMap();say(`${t.name}: ${townWho85(t)} місто${h?`, ${dirTxt(h,t)} від отамана`:''}.`)};
+
+/* ===== 8.5: розпуск загонів ===== */
+document.head.insertAdjacentHTML('beforeend','<style>#scrArmy .acts button.danger{background:#b3342b;color:#fff4e0;border-color:#1b1410}</style>');
+function dismTown85(sd){let tw=G.towns.find(t=>t.garr===sd.army);if(!tw){const h=G.heroes.find(x=>x.alive&&x.army===sd.army);if(h){const t0=townAt(h.x,h.y);if(t0&&t0.owner===h.fac)tw=t0}}return tw||null}
+function dismBack85(tw,u){return !!(tw&&tw.owner===G.pf&&!UNITS[u].up&&(BLD[tw.fac]||[]).some(b=>b.u===u&&tw.built&&tw.built[b.id]))}
+function dismBtn85(){const b=$('#scrArmy [data-m="dism85"]');if(!b||!AM)return;const q=amSel();if(!q)return;const n=AM.n;b.textContent=AM.d85?`Так, розпустити ${n}`:`Розпустити ${n<q.st.c?n:''}`.trim();b.classList.toggle('danger',!!AM.d85)}
+{const _raD=renderArmy;renderArmy=function(){_raD.apply(this,arguments);if(!AM||!amSel())return;const acts=$('#scrArmy .acts');if(acts&&!acts.querySelector('[data-m="dism85"]')){acts.insertAdjacentHTML('beforeend','<button data-m="dism85">Розпустити</button>');dismBtn85()}}}
+{const _apD=amPanelTxt;amPanelTxt=function(){_apD.apply(this,arguments);dismBtn85()}}
+$('#scrArmy').addEventListener('click',e=>{if(!AM)return;const b=e.target.closest&&e.target.closest('[data-m="dism85"]');if(!b){if(!e.target.closest||!e.target.closest('input'))AM.d85=null;return}
+ e.stopPropagation();e.preventDefault();const q=amSel();if(!q)return;const {sd,st}=q,i=AM.sel.i,n=Math.min(AM.n,st.c),U=UNITS[st.u];
+ if(sd.keep&&!amKeepOk(sd,i,n)){AM.msg=`${sd.lab} не може лишитися зовсім без війська.`;AM.d85=null;renderArmy();return}
+ if(!AM.d85){AM.d85=1;AM.msg=`Розпустити загін «${U.n}» (${n})? Назад їх не повернеш, золото за найм теж не повертається.`;renderArmy();return}
+ const tw=dismTown85(sd),back=dismBack85(tw,st.u);st.c-=n;if(back)tw.avail[st.u]=(tw.avail[st.u]||0)+n;amTidy();AM.sel=null;AM.d85=null;
+ AM.msg=`Розпущено загін «${U.n}» (${n}).${back?` Вони повернулися до найму в місті ${tw.name}.`:''}`;renderArmy();try{refresh();save()}catch(err){}},true);
+
+/* ===== 8.5: кам'яні фортеці ===== */
+const FORT85=new Set(['Очаків','Аккерман','Тягиня','Кезлев','Ор-Капи']),CAP85=new Set(['Запорозька Січ','Бузький Гард','Домаха','Ординський стан','Каушани','Ногайська ставка']);
+function fortRaw85(c,t){const lw=.022,ST='#d6cab0',ST2='#bfb293',ST3='#a59878',sich=t.owner==='sich';c.lineJoin='round';c.lineCap='round';
+ const P=(pts,fill,w)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(w!==0){c.lineWidth=w||lw;c.strokeStyle=INK;c.stroke()}};
+ const L=(x1,y1,x2,y2,w,col)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineWidth=w;c.strokeStyle=col||INK;c.stroke()};
+ const E=(x,y,rx,ry,fill,w)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);if(fill){c.fillStyle=fill;c.fill()}if(w){c.lineWidth=w;c.strokeStyle=INK;c.stroke()}};
+ const RX=1.42,RY=.66,CY=-.52,pt=a=>[Math.cos(a)*RX,CY+Math.sin(a)*RY];
+ E(.06,-.36,1.78,.86,'rgba(27,20,16,.14)');
+ c.beginPath();c.ellipse(0,CY+.04,1.66,.82,0,0,7);c.lineWidth=.12;c.strokeStyle='#7f8f8a';c.stroke();c.lineWidth=.016;c.strokeStyle=INK;c.stroke();
+ E(0,CY,RX,RY,'#d8c99c',0);
+ /* кладка: горизонтальні шви й окремі камені */
+ const masonry=(x0,y0,x1,y1)=>{for(let k=1;k<4;k++){const yy=y0+(y1-y0)*k/4;L(x0,yy,x1,yy,.006,'rgba(27,20,16,.28)')}};
+ const wallSeg=(a0,a1,h)=>{const n=14,top=[],bot=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,[x,y]=pt(a);bot.push([x,y]);top.push([x,y-h])}P(bot.concat(top.reverse()),ST,lw);
+  for(let i=0;i<n;i++){const [x0,y0]=bot[i],[x1,y1]=bot[i+1];for(let k=1;k<3;k++)L(x0,y0-h*k/3,x1,y1-h*k/3,.006,'rgba(27,20,16,.3)');}
+  const T=top.slice().reverse();for(let i=0;i<n;i++){const [x0,y0]=T[i],[x1,y1]=T[i+1],mx=(x0+x1)/2,my=(y0+y1)/2;P([[mx-.035,my],[mx-.035,my-.06],[mx+.035,my-.06],[mx+.035,my]],ST2,.012)}};
+ const rtower=(x,y,r,h,cone)=>{P([[x-r,y],[x-r,y-h],[x+r,y-h],[x+r,y]],ST,lw);c.save();c.beginPath();c.rect(x+r*.2,y-h,r*.8,h);c.clip();P([[x-r,y],[x-r,y-h],[x+r,y-h],[x+r,y]],'rgba(20,12,4,.13)',0);c.restore();
+  for(let k=1;k<5;k++)L(x-r,y-h*k/5,x+r,y-h*k/5,.006,'rgba(27,20,16,.3)');E(x,y,r,r*.3,null,0);P([[x-.025,y-h*.55],[x-.025,y-h*.72],[x+.025,y-h*.72],[x+.025,y-h*.55]],INK,0);
+  if(cone){P([[x-r*1.18,y-h],[x,y-h-r*2.3],[x+r*1.18,y-h]],sich?'#5a3d22':'#8a4a2a',lw);L(x,y-h-r*2.3,x,y-h-r*2.75,.014,INK)}
+  else for(let i=0;i<3;i++){const bx=x-r+r*.15+i*r*.66;P([[bx,y-h],[bx,y-h-.07],[bx+r*.38,y-h-.07],[bx+r*.38,y-h]],ST2,.012)}};
+ /* задні вежі й мур */
+ rtower(-.82,CY-RY*.86,.13,.5,1);rtower(.82,CY-RY*.86,.13,.5,1);
+ wallSeg(Math.PI,2*Math.PI,.3);
+ /* усередині: цитадель, хати, мечеть або церква */
+ c.save();c.translate(-.48,CY-.05);P([[-.2,0],[-.2,-.78],[.2,-.78],[.2,0]],ST,lw);c.save();c.beginPath();c.rect(.04,-.78,.16,.78);c.clip();P([[-.2,0],[-.2,-.78],[.2,-.78],[.2,0]],'rgba(20,12,4,.14)',0);c.restore();
+  for(let k=1;k<7;k++)L(-.2,-k*.11,.2,-k*.11,.006,'rgba(27,20,16,.3)');for(let i=0;i<4;i++)P([[-.2+i*.11,-.78],[-.2+i*.11,-.86],[-.14+i*.11,-.86],[-.14+i*.11,-.78]],ST2,.012);
+  for(const yy of [-.3,-.55])P([[-.03,yy],[-.03,yy-.1],[0,yy-.13],[.03,yy-.1],[.03,yy]],INK,0);c.restore();
+ const hut=(x,y,w)=>{P([[x-w/2,y],[x-w/2,y-.15],[x+w/2,y-.15],[x+w/2,y]],'#ece2c8',lw);P([[x-w/2-.03,y-.15],[x+w/2+.03,y-.15],[x+w/2,y-.19],[x-w/2,y-.19]],'#b89a6a',.012);P([[x-.025,y],[x-.025,y-.08],[x+.025,y-.08],[x+.025,y]],'#5a3d22',.008)};
+ hut(-.95,CY+.12,.28);hut(.05,CY-.18,.26);hut(1.0,CY+.12,.26);
+ if(sich){c.save();c.translate(.48,CY+.02);P([[-.24,0],[-.24,-.36],[.24,-.36],[.24,0]],'#f3ecd8',lw);P([[-.1,-.36],[-.1,-.56],[.1,-.56],[.1,-.36]],'#f3ecd8',lw);
+   P([[-.04,0],[-.04,-.14],[0,-.19],[.04,-.14],[.04,0]],'#6b4423',.012);for(const wx of [-.15,.15])P([[wx-.03,-.17],[wx-.03,-.27],[wx,-.3],[wx+.03,-.27],[wx+.03,-.17]],'#3f5f96',.01);
+   const dome=(dx,dy,r)=>{c.beginPath();c.moveTo(dx-r,dy);c.bezierCurveTo(dx-r*1.1,dy-r*.9,dx,dy-r*1.7,dx,dy-r*1.7);c.bezierCurveTo(dx,dy-r*1.7,dx+r*1.1,dy-r*.9,dx+r,dy);c.closePath();c.fillStyle='#4f7a52';c.fill();c.lineWidth=lw;c.strokeStyle=INK;c.stroke();L(dx,dy-r*1.7,dx,dy-r*2.5,.016,GOLD);L(dx-r*.32,dy-r*2.15,dx+r*.32,dy-r*2.15,.014,GOLD)};
+   dome(0,-.56,.11);dome(-.16,-.36,.08);dome(.16,-.36,.08);c.restore()}
+ else{c.save();c.translate(.45,CY+.02);P([[-.25,0],[-.25,-.3],[.25,-.3],[.25,0]],'#f1ead6',lw);c.beginPath();c.moveTo(-.2,-.3);c.bezierCurveTo(-.2,-.52,.2,-.52,.2,-.3);c.closePath();c.fillStyle='#e6dcc2';c.fill();c.lineWidth=lw;c.strokeStyle=INK;c.stroke();
+   L(0,-.47,0,-.56,.012,GOLD);c.beginPath();c.arc(0,-.6,.04,.6,5.7);c.lineWidth=.014;c.strokeStyle=GOLD;c.stroke();
+   for(const wx of [-.13,0,.13])P([[wx-.025,-.06],[wx-.025,-.17],[wx,-.2],[wx+.025,-.17],[wx+.025,-.06]],'#2f6b5e',.008);
+   /* мінарет */
+   P([[.3,0],[.3,-.86],[.38,-.86],[.38,0]],'#f6f0e0',lw);P([[.27,-.6],[.41,-.6],[.41,-.64],[.27,-.64]],'#e6dcc2',.012);P([[.3,-.86],[.34,-1.06],[.38,-.86]],'#2f6b5e',lw);L(.34,-1.06,.34,-1.12,.012,GOLD);c.restore()}
+ /* передні вежі, мур і брама */
+ rtower(-RX,CY,.15,.56,1);rtower(RX,CY,.15,.56,1);
+ wallSeg(0,Math.PI,.34);
+ rtower(-.86,CY+RY*.82,.14,.5,0);rtower(.86,CY+RY*.82,.14,.5,0);
+ c.save();c.translate(0,CY+RY+.02);P([[-.22,0],[-.22,-.62],[.22,-.62],[.22,0]],ST,lw);for(let k=1;k<6;k++)L(-.22,-k*.1,.22,-k*.1,.006,'rgba(27,20,16,.3)');
+  for(let i=0;i<4;i++)P([[-.22+i*.12,-.62],[-.22+i*.12,-.7],[-.16+i*.12,-.7],[-.16+i*.12,-.62]],ST2,.012);
+  P([[-.11,0],[-.11,-.22],[-.07,-.29],[0,-.32],[.07,-.29],[.11,-.22],[.11,0]],'#2a1d15',.014);for(let i=-1;i<=1;i++)L(i*.05,-.02,i*.05,-.27,.01,'#6b4423');
+  P([[-.03,-.42],[-.03,-.52],[.03,-.52],[.03,-.42]],INK,0);c.restore();
+ /* міст через рів */
+ P([[-.12,CY+RY+.02],[.12,CY+RY+.02],[.15,CY+RY+.22],[-.15,CY+RY+.22]],'#8a5a2b',.014);
+}
+{const _tmr=townMapRaw;townMapRaw=function(c,t){if(t&&FORT85.has(t.name))return fortRaw85(c,t);if(t&&CAP85.has(t.name)){c.save();c.scale(1.08,1.08);try{return _tmr.apply(this,arguments)}finally{c.restore()}}return _tmr.apply(this,arguments)}}
+window.DP={khanTurn:()=>khanTurn(),campScore:w=>campScore(w),campHtml:w=>campHtml(w),palTurn:()=>palTurn(),chambulQuest:()=>chambulQuest(),pMaps:()=>pMaps(),seasRender(day,sc,x0,y0,tw,th){G.day=day;seasSet();if(!TD)prepTerrain();return runGen(chunkGen(x0,y0,tw,th,sc))},iceCross,iceDay,fireDay,seasDay,seasDesc,seasonHtml,iceOn,floodOn,fireSt,drawSeasUnder,drawSeasOver,campScore,campHtml,campSt,valkaQuest,branQuest,rozvQuest,moreQuests,convTurn,questTick,rozvCheck,checkOver,enterTown,aiPick,moveHero,route,get B(){return B},hc,UNITS,fig,thing,battle,paintFog,reveal,get mini(){return mini},async simDay(){for(const f of ['sich','orda']){if(G.over)return;G.af=f;G.pf=f==='sich'?'orda':'sich';await aiTurn()}G.af='orda';G.pf='sich';if(!G.over){G.day++;startDay(false)}},get G(){return G},drillBattle,get CO(){return CO},coachOn,get cam(){return cam},get ts(){return ts},route,dijk,fightMon,objAt,myHero,endDay,openTown,aiTurn};window.DPT={slotSave,slotLoad,slotInfo,saveMenu,loadDlg,mamaiWeek,MAMQ,figChain,figSafe,beket,roamTurnT:roamTurn,lykhoWeek,calEvent,calHtml,lyFood,lyBlock,dayEventsT:dayEvents,khutirCheck,khN,TV,foodInc,upCost,AIORD,capFree,capPrice,heroRetreat,capOrKill,fightHeroT:fightHero,capWeekT:capWeek,get B(){return B},armyMgr,bSize,bRotToggle,get bgeo(){return bgeo},setB(b,o){B=b;bOpen=o}};Object.assign(window,{migrate,addArt,autoEquip,artSum,artHas,allArts,hMp,ARTS,SPELLS,SPELLS_OF,castSpell,aiCast,heroScreen,exchangeArts,fairArt,scatterLoot,learnSpells,mpow,apow,threat,upow,BLD,renderTown,closeTown,OBJC,OBJNC,uPos,SND,sfx,gainXp,sk,mMax,visionOf,musTick,visit,fightMon,meetMon,korchmaDlg,describe,startDay,illDraw,trapAt,springTrap,roamTurn,weekStart,dayEvents,chumakQuest,weekQuests,spawnChambul,questDone});
 }
 </script>
 <style>/* 8.4: торгова валка */ .tvu{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;margin:4px 0 8px}.tvu span{font-size:15px}.tvu b{font-size:15px;white-space:nowrap}.tvu input{grid-column:1/-1;width:100%}</style><script>/* офлайн-застосунок: комірник sw.js; збереження гри просимо не стирати */
