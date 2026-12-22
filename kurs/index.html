@@ -262,6 +262,21 @@ img { max-width: 100%; display: block; }
 .bar .tm { margin-left: auto; background: var(--panel2); border-radius: 10px; padding: 5px 10px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bz-top .tm { margin-left: auto; } .bz-top .tm + .pts { margin-left: 0; }
 
+/* розбір бліцу після проходження (суворий режим) */
+.rv { display: grid; gap: 10px; margin: 10px 0; }
+.rv .fb .h { font-size: 16px; }
+details.rvok { margin-top: 14px; }
+details.rvok > summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 12px 14px; background: var(--panel); border-radius: 14px; list-style: none; }
+details.rvok > summary::after { content: ' ▾'; color: var(--muted); }
+details.rvok[open] > summary::after { content: ' ▴'; }
+.btn[data-pause] { background: var(--panel2); color: var(--muted); opacity: 1; cursor: default; }
+.btn[data-pause] b { color: var(--acc2); }
+/* результат бліцу за розділами */
+.sst .sbar { height: 6px; border-radius: 3px; background: var(--panel2); margin-top: 6px; overflow: hidden; }
+.sst .sbar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+.sst.weak .sbar i { background: var(--bad); }
+.sst.weak .st b { color: var(--bad); }
+
 .off-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:16px;padding:13px 16px;border:1px solid var(--line,#3a3a3a);border-radius:14px;text-decoration:none;color:inherit}
 .off-row b{font-size:15.5px}.off-row span{grid-column:1;font-size:13px;color:var(--muted)}.off-row span.new{color:var(--accent,#ee7733);font-weight:600}.off-row i{grid-column:2;grid-row:1/3;font-style:normal;font-size:22px;color:var(--accent,#ee7733)}
 .topic{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;text-decoration:none;color:inherit}
@@ -275,7 +290,8 @@ const SHELL_TITLE = "Історія України: мобільні курси"
 const SHELL_SUB = "Теми курсу історії України для самостійного навчання з телефона.";
 const SHELL_BRAND = "Володимир Пастернак і Claude · Ліцей № 177 · 2026";
 const SHELL_OFFLINE = "";
-const SHELL_TOPICS = [{"id": "starodavnia", "title": "Стародавня історія України", "sub": "Від перших людей до давніх слов’ян · 3 частини", "url": "../starodavnia/", "prefix": "mob_", "parts": 3, "cover": "img/starodavnia.jpg", "only": false}, {"id": "rus", "title": "Русь-Україна (Київська держава)", "sub": "Від союзів племен до роздробленості й культури Русі · 4 частини", "url": "../rus/", "prefix": "rus_", "parts": 4, "cover": "img/rus.jpg", "only": false}, {"id": "galych", "title": "Галицько-Волинська держава (Королівство Руське)", "sub": "Від Романа Мстиславича до 1340 р., монгольська навала · 2 частини", "url": "../galych/", "prefix": "gal_", "parts": 2, "cover": "img/galych.jpg", "only": false}, {"id": "udilni", "title": "Руські удільні князівства у складі іноземних держав", "sub": "Литва, Польща й сусіди, Кримське ханство, суспільство й культура (1340 – 1569) · 3 частини", "url": "../udilni/", "prefix": "udl_", "parts": 3, "cover": "img/udilni.jpg", "only": false}];
+const SHELL_TOPICS = [{"id": "starodavnia", "title": "Стародавня історія України", "sub": "Від перших людей до давніх слов’ян · 3 частини", "url": "../starodavnia/", "prefix": "mob_", "parts": 3, "cover": "img/starodavnia.jpg", "only": false}, {"id": "rus", "title": "Русь-Україна (Київська держава)", "sub": "Від союзів племен до роздробленості й культури Русі · 4 частини", "url": "../rus/", "prefix": "rus_", "parts": 4, "cover": "img/rus.jpg", "only": false}, {"id": "galych", "title": "Галицько-Волинська держава (Королівство Руське)", "sub": "Від Романа Мстиславича до 1340 р., монгольська навала · 2 частини", "url": "../galych/", "prefix": "gal_", "parts": 2, "cover": "img/galych.jpg", "only": false}, {"id": "udilni", "title": "Руські удільні князівства у складі іноземних держав", "sub": "Литва, Польща й сусіди, Кримське ханство, суспільство й культура (1340 – 1569) · 3 частини", "url": "../udilni/", "prefix": "udl_", "parts": 3, "cover": "img/udilni.jpg", "only": false}, {"id": "rpsp", "title": "Українські землі у складі Речі Посполитої (друга половина XVI ст.)", "sub": "Люблінська унія, козацтво й Січ, Берестейська унія, культура (1569 – кінець XVI ст.) · 3 частини", "url": "../rpsp/", "prefix": "rp_", "parts": 3, "cover": "img/rpsp.jpg", "only": false}];
+const SHELL_SEQ = false;
 
 const API = SHELL_API;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -371,13 +387,23 @@ function offNote() {    // скільки тем ще не збережено н
   if (!n) return '<span>Усі теми збережено на телефоні ✓</span>';
   return `<span class="new">${n === SHELL_TOPICS.length ? 'Теми ще не збережено — завантажити' : 'Не збережено тем: ' + n + ' — довантажити'}</span>`;
 }
+/* SHELL_SEQ (shell.json "sequential": true) — теми по черзі: наступна відкривається, коли Тест 2 попередньої надіслано
+   (результат є або чекає в черзі на телефоні); тема «лише уроки» не замикає наступну */
+function topicDone(T) {
+  if (T.only) return true;
+  const p = LS.get(T.prefix + 'prog', {});
+  return !!p.t2 || LS.get(T.prefix + 'queue', []).some(x => x && x.op === 'test' && x.test === 't2');
+}
+const seqLock = i => SHELL_SEQ && i > 0 && SHELL_TOPICS.slice(0, i).some(T => !topicDone(T));
 function shelf() {
   const u = G.get('user', null);
   if (!u || !u.pin || G.get('needPin', false)) return login();
   document.title = SHELL_TITLE;
   app.innerHTML = `<div class="wrap"><div class="who">${esc(u.name)} · ${esc(u.cls)} <button class="lnk" id="out">це не я</button></div>
     <div class="home-head"><div class="kick">Історія України · підготовка до НМТ</div><h1>${esc(SHELL_TITLE)}</h1><div class="sub">${esc(SHELL_SUB)}</div></div>
-    <div class="h2">Теми</div><div class="sec-list">${SHELL_TOPICS.map(T => `<a class="part-btn topic" href="${T.url}">
+    <div class="h2">Теми</div><div class="sec-list">${SHELL_TOPICS.map((T, i) => seqLock(i) ? `<div class="part-btn topic locked">
+      <span class="th"><img src="${T.cover}" alt=""></span><span><h3>🔒 ${esc(T.title)}</h3><div class="st">${esc(T.sub)}</div><div class="st">Відкриється, коли буде надіслано Тест 2 теми «${esc(SHELL_TOPICS[i - 1].title)}».</div></span></div>`
+      : `<a class="part-btn topic" href="${T.url}">
       <span class="th"><img src="${T.cover}" alt=""></span><span><h3>${esc(T.title)}</h3><div class="st">${esc(T.sub)}</div><div class="st">${status(T)}</div></span></a>`).join('')}</div>
     ${SHELL_OFFLINE ? `<a class="off-row" href="${SHELL_OFFLINE}">${offOn()
       ? '<b>Офлайн-режим</b>' + offNote()
@@ -410,7 +436,7 @@ async function flush() {
     if (e.message === 'pin' && u) { G.set('needPin', true); busy = false; return login(); }
   }
   busy = false;
-  if (document.getElementById('sync')) { paint(); const u = G.get('user', null); if (u) document.querySelectorAll('.topic').forEach((a, i) => { a.querySelectorAll('.st')[1].innerHTML = status(SHELL_TOPICS[i]); }); }
+  if (document.getElementById('sync')) { paint(); const u = G.get('user', null); if (u) document.querySelectorAll('.topic').forEach((a, i) => { if (!a.classList.contains('locked')) a.querySelectorAll('.st')[1].innerHTML = status(SHELL_TOPICS[i]); }); }
 }
 window.addEventListener('online', flush);
 setInterval(flush, 60000);

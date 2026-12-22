@@ -1,9 +1,9 @@
 /* Офлайн-режим мобільних курсів (створює mobile-course/tools/make_pwa.py — руками не правити).
    Теми й перелік їхніх файлів комірник і сторінка offline.html беруть із самих сторінок курсу, тож після нової теми
    чи правки уроків нічого перегенеровувати не треба. */
-const VER = '06159cb6a4';
+const VER = '8f1adc8014';
 const SHELL = 'kurs';
-const CORE = ["", "offline.html", "app.webmanifest", "icons/icon-192.png", "img/galych.jpg", "img/rus.jpg", "img/starodavnia.jpg", "img/udilni.jpg"];
+const CORE = ["", "offline.html", "app.webmanifest", "icons/icon-192.png", "img/galych.jpg", "img/rpsp.jpg", "img/rus.jpg", "img/starodavnia.jpg", "img/udilni.jpg"];
 const BASE = new URL('./', self.location).pathname;      // /nmt-history/
 const ORIGIN = self.location.origin, META = 'mk-meta';
 const cacheOf = d => 'mk-' + d;
