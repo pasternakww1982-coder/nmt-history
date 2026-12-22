@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Історія України, 7 клас</title>
+<title>Історія України. Підготовка до НМТ. Повний курс</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -286,8 +286,8 @@ details.rvok[open] > summary::after { content: ' ▴'; }
 <body><div id="app"></div>
 <script>
 const SHELL_API = "https://script.google.com/macros/s/AKfycbw1HCKDIXiDpw-oFhu213Qorb2I6yZCVGQs8BJ8hJf2HZy0ojV3UGrt_vFS-K4CpyxXLw/exec";
-const SHELL_TITLE = "Історія України, 7 клас";
-const SHELL_SUB = "Мобільні курси для самостійного навчання з телефона: уроки, перевірки, бліци й тести. Теми відкриваються по черзі.";
+const SHELL_TITLE = "Історія України. Підготовка до НМТ. Повний курс";
+const SHELL_SUB = "Для самостійного навчання з телефона: уроки, перевірки, бліци й тести. Теми відкриваються по черзі.";
 const SHELL_BRAND = "Володимир Пастернак і Claude · Ліцей № 177 · 2026";
 const SHELL_OFFLINE = "offline.html";
 const SHELL_TOPICS = [{"id": "starodavnia", "title": "Стародавня історія України", "sub": "Від перших людей до давніх слов’ян · 3 частини", "url": "../starodavnia/", "prefix": "s7_", "parts": 3, "cover": "img/starodavnia.jpg", "only": false}, {"id": "rus", "title": "Русь-Україна (Київська держава)", "sub": "Від союзів племен до роздробленості й культури Русі · 4 частини", "url": "../rus/", "prefix": "r7_", "parts": 4, "cover": "img/rus.jpg", "only": false}, {"id": "galych", "title": "Галицько-Волинська держава (Королівство Руське)", "sub": "Від Романа Мстиславича до 1340 р., монгольська навала · 2 частини", "url": "../galych/", "prefix": "g7_", "parts": 2, "cover": "img/galych.jpg", "only": false}, {"id": "udilni", "title": "Руські удільні князівства у складі іноземних держав", "sub": "Литва, Польща й сусіди, Кримське ханство, суспільство й культура (1340 – 1569) · 3 частини", "url": "../udilni/", "prefix": "u7_", "parts": 3, "cover": "img/udilni.jpg", "only": false}, {"id": "rpsp", "title": "Українські землі у складі Речі Посполитої (друга половина XVI ст.)", "sub": "Люблінська унія, козацтво й Січ, Берестейська унія, культура (1569 – кінець XVI ст.) · 3 частини", "url": "../rpsp/", "prefix": "p7_", "parts": 3, "cover": "img/rpsp.jpg", "only": false}, {"id": "rpxvii", "title": "Українські землі у складі Речі Посполитої (перша половина XVII ст.)", "sub": "Морські походи й Сагайдачний, козацькі повстання, церква й культура (1600 – 1648) · 3 частини", "url": "../rpxvii/", "prefix": "x7_", "parts": 3, "cover": "img/rpxvii.jpg", "only": false}];
@@ -327,7 +327,7 @@ function merge(T, sp) {
 function login() {
   document.title = 'Вхід — ' + SHELL_TITLE;
   const u0 = G.get('user', null);
-  app.innerHTML = `<div class="wrap"><div class="home-head"><div class="kick">Історія України · підготовка до НМТ</div><h1>${esc(SHELL_TITLE)}</h1>
+  app.innerHTML = `<div class="wrap"><div class="home-head"><div class="kick">Мобільний курс</div><h1>${esc(SHELL_TITLE)}</h1>
       <div class="sub">${esc(SHELL_SUB)}</div></div>
     <form class="card login" id="lg">
       <label>Прізвище та ім’я<input id="lgn" autocomplete="name" placeholder="Наприклад: Шевченко Олена" required></label>
@@ -400,7 +400,7 @@ function shelf() {
   if (!u || !u.pin || G.get('needPin', false)) return login();
   document.title = SHELL_TITLE;
   app.innerHTML = `<div class="wrap"><div class="who">${esc(u.name)} · ${esc(u.cls)} <button class="lnk" id="out">це не я</button></div>
-    <div class="home-head"><div class="kick">Історія України · підготовка до НМТ</div><h1>${esc(SHELL_TITLE)}</h1><div class="sub">${esc(SHELL_SUB)}</div></div>
+    <div class="home-head"><div class="kick">Мобільний курс</div><h1>${esc(SHELL_TITLE)}</h1><div class="sub">${esc(SHELL_SUB)}</div></div>
     <div class="h2">Теми</div><div class="sec-list">${SHELL_TOPICS.map((T, i) => seqLock(i) ? `<div class="part-btn topic locked">
       <span class="th"><img src="${T.cover}" alt=""></span><span><h3>🔒 ${esc(T.title)}</h3><div class="st">${esc(T.sub)}</div><div class="st">Відкриється, коли буде надіслано Тест 2 теми «${esc(SHELL_TOPICS[i - 1].title)}».</div></span></div>`
       : `<a class="part-btn topic" href="${T.url}">
