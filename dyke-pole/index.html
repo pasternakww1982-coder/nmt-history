@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
     <button id="bInst" hidden>Встановити</button>
-    <small>Прототип · версія 9.16<span id="bestR"></span></small>
+    <small>Прототип · версія 9.18<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -3490,11 +3490,11 @@ function lsWeek(){lsCheck();if(!G.ls||G.over)return;const tw=lsTown();if(!tw)ret
  if(f!==G.pf&&!window.DPSIM)(G.tnews||(G.tnews=[])).push(`${f==='orda'?'З Криму':'З паланок'} до міста «${tw.name}» прийшла підмога: ${army.map(s=>`${UNITS[s.u].n.toLowerCase()} (${s.c})`).join(', ')}${nh?`. Її веде ${nh.name}`:''}.${radaOn()&&G.pf===RF&&f!==RF?' На Січі нарікають, що стан досі стоїть: слава коша −3.':''}`)}
 
 /* 7.5: ханський похід — відповідь Орди на те, що Січ набрала сили */
-/* 9.16: на новій мапі «Чорний шлях» на «Важко» дармові походи Орди (ханський і той, що йде, коли Орда давно не нападала) приходять не раніше 30-го дня й ведуть 45% сили найсильнішого отамана, а не 70%: інакше вони накладалися на перший великий похід. KH916K — для замірів, KH916OFF вимикає */
-const KH916=()=>MAPK==='chsh2'&&!!G&&G.diff==='hard'&&!window.KH916OFF?Object.assign({d0:30,ak:.45},window.KH916K||{}):null;
+/* 9.16: на новій мапі «Чорний шлях» на «Важко» дармові походи Орди (ханський і той, що йде, коли Орда давно не нападала) приходять пізніше й ведуть менше військо, ніж на інших мапах (70%): інакше вони накладалися на перший великий похід. 9.16: з 30-го дня, 45%; 9.18: з 24-го дня, 55% сили найсильнішого отамана. KH916K — для замірів, KH916OFF вимикає */
+const KH916=()=>MAPK==='chsh2'&&!!G&&G.diff==='hard'&&!window.KH916OFF?Object.assign({d0:24,ak:.55},window.KH916K||{}):null;
 function khanCfg(){const C=khanCfg0(),K=KH916();return C&&K?{...C,d0:K.d0,ak:K.ak}:C}
 /* похід, про який розвідка вже оповістила в розпочатій грі, відбувається, як обіцяно */
-function opCfg(){const C=OPC[G.diff],K=KH916();if(!C||!K)return C;const S=opS(),pend=S.wn&&S.wn<K.d0&&(S.at||0)<S.wn&&G.day<=S.wn+3;return{...C,d0:pend?C.d0:K.d0,ak:K.ak}}
+function opCfg(){const C=OPC[G.diff],K=KH916();if(!C||!K)return C;const S=opS(),pend=S.wn&&(S.at||0)<S.wn&&G.day<=S.wn+3;return{...C,d0:pend?S.wn:K.d0,ak:K.ak}}
 function khanCfg0(){return ({normal:{d0:18,tw:3,pk:2,max:2,cd:14,ak:.6,w:5},hard:{d0:12,tw:3,pk:1.6,max:2,cd:12,ak:.7,w:4}})[G.diff]||null}
 function khanArmy(pw){const out=[];for(const [u,q] of [['batyr',.12],['oglan',.18],['luch',.3],['nuker',.4]]){if(!UNITS[u])continue;const c=Math.round(pw*q/upow(u,1));if(c>0)out.push({u,c})}return out}
 const sidePw=f=>G.heroes.filter(h=>h.alive&&h.fac===f).reduce((a,h)=>a+apow(h.army,h),0);
@@ -7554,12 +7554,12 @@ function pryDay(h){if(!PRY99(h))return;const mx=pryMax();if(h.pry==null){h.pry=m
  if(h.pry>=c-1e-6){h.pry=Math.max(0,h.pry-c);if(h.pry<=1e-6)T.push(`${h.name}: похідний припас скінчився. Завтра почнеться голод, якщо не вернутися у свій край, до своєї засіки чи до валки.`);return}
  const df=(c-h.pry)/c,was13=h.hung99;h.pry=0;h.hung99=1;let n=0;for(const a of h.army){if(!foodW(a.u))continue;const x=a.c*.1*df,l=Math.min(a.c-1,Math.floor(x)+(Math.random()<x%1?1:0));if(l>0){a.c-=l;n+=l}}
  if(was13)T.push(`${h.name}: військо далі голодує. ${n?`Утрачено ще ${n} ${plural(n,'воїна','воїни','воїнів')}.`:'Сьогодні обійшлося без утрат.'}`);else T.push(`${h.name}: без припасу військо голодує. Розбіглося й полягло ${n} ${plural(n,'воїн','воїни','воїнів')}, бойовий дух −1. Поповнити припас можна у своєму краї, біля своєї засіки чи від своєї валки.`)}
-{const _sd99=startDay;startDay=function(first){const res=_sd99(first);try{if(LIN98())for(const h of G.heroes)if(PRY99(h))pryDay(h)}catch(e){console.error(e)}return res}}
+{const _sd99=startDay;startDay=function(first){const res=_sd99(first);try{if(LIN98())for(const h of G.heroes)if(PRY99(h))pryDay(h);if(LIN98()&&!first&&!window.DPSIM)refresh()}catch(e){console.error(e)}return res}}
 /* голод: бойовий дух −1 */
 {const _mo99=moraleOf;moraleOf=function(h){const m=_mo99(h);try{if(h&&h.hung99&&PRY99(h)){m.p.push(['голод',-1]);m.v=Math.max(-3,Math.min(3,m.p.reduce((s,y)=>s+y[1],0)))}}catch(e){}return m}}
 /* біля портрета: «Припасу: 3 дні», червоним — коли на дорогу назад уже не вистачає */
 {const _rf99=refresh;refresh=function(){_rf99();try{const h=myHero(),hs=$('#heroChip .hs');if(!h||!hs||!PRY99(h))return;if(h.pry==null)h.pry=pryMax();const need=pryNeed(h,h.x,h.y),low=h.hung99||need>h.pry+1e-6;
- const b=$('#heroChip .ln98');const t=`<b class="pr99${low?' pr99-low':''}">${h.hung99?'Голод':'Припасу: '+pryFmt(h.pry)}</b> · `;if(b)b.insertAdjacentHTML('afterend',' · '+t.slice(0,-3));else hs.insertAdjacentHTML('afterbegin',t)}catch(e){}}}
+ const b=$('#heroChip .ln98');const t=`<b class="pr99${low?' pr99-low':''}">${pry917(h)}</b> · `;if(b)b.insertAdjacentHTML('afterend',' · '+t.slice(0,-3));else hs.insertAdjacentHTML('afterbegin',t)}catch(e){}}}
 /* перед кроком, після якого припасу не вистачить вернутися, — одне питання */
 {const _mh99=moveHero;moveHero=async function(h,path,P){try{if(P&&PRY99(h)&&path&&path.length&&!window.DPSIM){if(h.pry==null)h.pry=pryMax();const cur=pryNeed(h,h.x,h.y);
   if(cur<=h.pry+1e-6){const k=path.findIndex(st=>pryNeed(h,st.x,st.y)>h.pry+1e-6);
@@ -10604,6 +10604,14 @@ let WXY9=0;wxParticles=function(c,w,h,LT,wx,sc){sc=sc||1;const WR=w+h*.3,AR=w*h,
  const n=Math.round(AR/1900),run=(from,step,len,spd,sl,col,lw)=>{c.beginPath();for(let i=from;i<n;i+=step){const sp=.82+((i*7)%10)/24,L=len*(.7+((i*13)%9)/12)*sc*sp,y=(((.5+i*.5698403)%1)*h+LT*spd*sp)%(h+L*2)-L;let x=(((.5+i*.7548776)%1)*WR-y*sl+LT*.03)%WR;if(x<-20)x+=WR;c.moveTo(x,y);c.lineTo(x-L*sl,y+L)}c.strokeStyle=col;c.lineWidth=lw*sc;c.stroke()};
  run(0,2,18,.6,.27,'rgba(40,58,82,.26)',1);run(1,4,34,.86,.27,'rgba(30,46,68,.5)',1.7);run(3,4,30,.8,.27,'rgba(240,246,250,.55)',1.15);c.restore()};
 
+
+/* ===== 9.17: у своєму краї припас не тане — так і писати. Неповний припас доповнюється лише вранці, тож сьогоднішнє число лишається */
+/* валка до ранку поїде далі, тому біля неї — звичайне число */
+function pry917(h){const s=pryRefill(h),own=s==='own',zas=s==='zas';
+ if(h.hung99)return own||zas?'Голод мине до ранку':'Голод';
+ if(!own&&!zas)return 'Припасу: '+pryFmt(h.pry);
+ if(h.pry<pryMax()-.01)return `Припасу: ${pryFmt(h.pry)}, завтра ${pryFmt(pryMax())}`;
+ return own?'Припас необмежений':'Припас дає засіка'}
 window.DP={khanTurn:()=>khanTurn(),campScore:w=>campScore(w),campHtml:w=>campHtml(w),palTurn:()=>palTurn(),chambulQuest:()=>chambulQuest(),pMaps:()=>pMaps(),seasRender(day,sc,x0,y0,tw,th){G.day=day;seasSet();if(!TD)prepTerrain();return runGen(chunkGen(x0,y0,tw,th,sc))},iceCross,iceDay,fireDay,seasDay,seasDesc,seasonHtml,iceOn,floodOn,fireSt,drawSeasUnder,drawSeasOver,campScore,campHtml,campSt,valkaQuest,branQuest,rozvQuest,moreQuests,convTurn,questTick,rozvCheck,checkOver,enterTown,aiPick,moveHero,route,get B(){return B},hc,UNITS,fig,thing,battle,paintFog,reveal,get mini(){return mini},async simDay(){for(const f of ['sich','orda']){if(G.over)return;G.af=f;G.pf=f==='sich'?'orda':'sich';await aiTurn()}G.af='orda';G.pf='sich';if(!G.over){G.day++;startDay(false)}},get G(){return G},drillBattle,get CO(){return CO},coachOn,get cam(){return cam},get ts(){return ts},route,dijk,fightMon,objAt,myHero,endDay,openTown,aiTurn};window.DPT={slotSave,slotLoad,slotInfo,saveMenu,loadDlg,mamaiWeek,MAMQ,figChain,figSafe,beket,roamTurnT:roamTurn,lykhoWeek,calEvent,calHtml,lyFood,lyBlock,dayEventsT:dayEvents,khutirCheck,khN,TV,foodInc,upCost,AIORD,capFree,capPrice,heroRetreat,capOrKill,fightHeroT:fightHero,capWeekT:capWeek,get B(){return B},armyMgr,bSize,bRotToggle,get bgeo(){return bgeo},setB(b,o){B=b;bOpen=o}};Object.assign(window,{migrate,addArt,autoEquip,artSum,artHas,allArts,hMp,ARTS,SPELLS,SPELLS_OF,castSpell,aiCast,heroScreen,exchangeArts,fairArt,scatterLoot,learnSpells,mpow,apow,threat,upow,BLD,renderTown,closeTown,OBJC,OBJNC,uPos,SND,sfx,gainXp,sk,mMax,visionOf,musTick,visit,fightMon,meetMon,korchmaDlg,describe,startDay,illDraw,trapAt,springTrap,roamTurn,weekStart,dayEvents,chumakQuest,weekQuests,spawnChambul,questDone});
 }
 </script>
