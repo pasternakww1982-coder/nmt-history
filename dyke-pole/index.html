@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
     <button id="bInst" hidden>Встановити</button>
-    <small>Прототип · версія 9.18<span id="bestR"></span></small>
+    <small>Прототип · версія 10.0<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -1436,8 +1436,8 @@ function mkObj(o,x,y){const r={id:G.nid++,t:o.t,x,y};if(o.r)r.r=o.r;if(o.a!=null
 function hire(f,tw,army){const hn0=HNAMES[f][G.hn[f]++%4],h={spells:[],mana:10,id:'h'+G.nid++,fac:f,name:hn0,spec:SPEC_BY[hn0]||null,townDay:G.day||1,x:tw.x,y:tw.y,at:2,df:1,lvl:1,xp:0,mp:100,mpMax:100,army,eq:{},bag:[],face:f==='sich'?1:-1,alive:true};G.heroes.push(h);if(G.fog&&f===G.pf)reveal(h.x,h.y,visionOf(h),true);return h}
 function newGame(diff,ot0,mk){setMap(mk);
  const seed=(Math.random()*1e9)|0,C=DIFF[diff||'easy'];
- G={seed,map:MAPK,diff:diff||'easy',day:1,t:fixCross(genTerrain()),fog:new Array(W*H).fill(0),objs:[],heroes:[],towns:[],res:{sich:{...C.pRes},orda:{...C.aRes}},pf:'sich',af:'orda',nid:1,over:false,hn:{sich:0,orda:0},rada:radaNew(16)};if(MAPK==='kalm')G.kv=81;campSt();
- G.hid=HIDDEN.map(o=>mkObj(o,o.x,o.y));G.traps=TRAPS.map(([k,x,y])=>({k,x,y,done:0,known:0}));MAPOBJ.forEach(o=>{const r=mkObj(o,o.x,o.y);if(r.t==='mon'&&!UNITS[r.u].big)r.c=Math.max(1,Math.round(r.c*C.mon));if(r.esc)r.esc.c=Math.max(1,Math.round(r.esc.c*C.mon));G.objs.push(r)});
+ G={seed,map:MAPK,diff:diff||'easy',day:1,t:fixCross(genTerrain()),fog:new Array(W*H).fill(0),objs:[],heroes:[],towns:[],res:{sich:{...C.pRes},orda:{...C.aRes}},pf:'sich',af:'orda',nid:1,over:false,hn:{sich:0,orda:0},rada:radaNew(16)};if(MAPK==='kalm')G.kv=81;if(MAPS[MAPK].liniia===2&&!window.Z10OFF)G.z10=1;map10();campSt();
+ G.hid=HIDDEN.map(o=>mkObj(o,o.x,o.y));G.traps=TRAPS.map(([k,x,y])=>({k,x,y,done:0,known:0}));MAPOBJ.forEach(o=>{if(o.ford&&cut10(o.x,o.y))return;const r=mkObj(o,o.x,o.y);if(r.t==='mon'&&!UNITS[r.u].big)r.c=Math.max(1,Math.round(r.c*C.mon));if(r.esc)r.esc.c=Math.max(1,Math.round(r.esc.c*C.mon));G.objs.push(r)});
  MAPTOWNS.forEach((t,i)=>G.towns.push({id:'t'+(i+1),name:t.name,acc:t.acc,my:t.my,fac:t.f,owner:t.owner,x:t.x,y:t.y,built:{...t.built},avail:{...t.avail},garr:t.garr.map(a=>({u:a.u,c:Math.max(1,Math.round(a.c*(t.owner==='neutral'?C.mon:1)))})),bt:0}));
  const st=G.towns.find(t=>t.owner==='sich'),ot=G.towns.find(t=>t.owner==='orda');
  if(ot0!=null)G.hn.sich=ot0;G.hn.orda=ri(0,3);hire('sich',st,C.pArmy.map(a=>({...a})));hire('orda',ot,C.aArmy.map(a=>({...a})));
@@ -1568,7 +1568,7 @@ async function iceCross(h,P){const fr=.25+Math.random()*.25,L=[];let tot=0;
 /* кожного ранку: вцілілі після загибелі ватажка доходять до міста; на початку тижня без зими тих, хто стоїть на льоду, виносить на берег */
 function iceDay(){const L=G.iceRet||[];G.iceRet=[];for(const e of L){if(e.d>G.day){G.iceRet.push(e);continue}const tw=G.towns[e.tw]&&G.towns[e.tw].owner===e.f?G.towns[e.tw]:nearOwnTown(e.f,(G.towns[e.tw]||{x:0}).x,(G.towns[e.tw]||{y:0}).y);if(!tw)continue;let n=0;for(const a of e.army)if(addStack(tw.garr,a.u,a.c))n+=a.c;
   if(e.f===G.pf&&n)(G.tnews||(G.tnews=[])).push(`Вцілілі з війська, яке водив ${e.n}, дійшли до міста «${tw.name}»: ${n} воїнів стали в гарнізон.`)}
- if(!iceOn())for(const h of G.heroes){if(!h.alive||G.t[h.y*W+h.x]!==3)continue;let best=null,bd=1e9;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.t[y*W+x];if(WATERT.has(t))continue;if(TCOST[t]===Infinity||heroAt(x,y)||townAt(x,y)||objAt(x,y))continue;const d=Math.max(Math.abs(x-h.x),Math.abs(y-h.y));if(d<bd){bd=d;best=[x,y]}}
+ if(!iceOn())for(const h of G.heroes){if(!h.alive||G.t[h.y*W+h.x]!==3||per10At(h.x,h.y))continue;let best=null,bd=1e9;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.t[y*W+x];if(WATERT.has(t))continue;if(TCOST[t]===Infinity||heroAt(x,y)||townAt(x,y)||objAt(x,y))continue;const d=Math.max(Math.abs(x-h.x),Math.abs(y-h.y));if(d<bd){bd=d;best=[x,y]}}
   if(!best)continue;h.x=best[0];h.y=best[1];let tot=0;for(const a of h.army){const n=Math.min(a.c-1,Math.round(a.c*.25));if(n>0){a.c-=n;tot+=n}}if(h.fac===G.pf)(G.tnews||(G.tnews=[])).push(`Крига скресла. ${h.name} ледве вибрався з військом на берег і втратив ${tot} воїнів.`)}}
 function aiIceOk(){const d=(G&&G.diff)||'easy';return d==='hard'||(d==='normal'&&G.day>28)}
 function tcost(h,t){if(t===9&&BRG())return 10;if(t===3&&h&&h.army&&h.army.length&&iceOn())return h.fac!==G.pf&&!aiIceOk()?Infinity:16;if(t===4&&floodOn())return Infinity;if(t===5&&h&&(h.lots>=G.day||G.t[h.y*W+h.x]===5))return 20;if(h&&h.spec==='plast'&&(t===1||t===6))return 10;if(h&&h.army&&(t===1||t===6)&&h.army.some(a=>a.u==='plast'&&a.c>0))return 12;return TCOST[t]}
@@ -1576,14 +1576,14 @@ function dijk(h,fog,noZoc){
  const N=W*H,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),done=new Uint8Array(N),s=h.y*W+h.x;dist[s]=0;
  const occ=new Uint8Array(N),zA=new Uint8Array(N);for(const o of G.objs)if(!o.gone&&!o.hid){occ[o.y*W+o.x]=o.t==='mon'?2:1;if(o.t==='mon'&&(!noZoc||(noZoc.call&&noZoc(o))))for(const [dx,dy] of DIRS){const a=o.x+dx,b=o.y+dy;if(a>=0&&b>=0&&a<W&&b<H)zA[b*W+a]=1}}
  for(const t of G.towns)occ[t.y*W+t.x]=1;for(const e of G.heroes)if(e.alive&&e!==h)occ[e.y*W+e.x]=1;
- const FM=fireSt().f,tc=t=>tcost(h,t),pass=i=>tc(G.t[i])!==Infinity&&!FM.has(i),hp=[[0,s]],rc=new Float64Array(N).fill(Infinity),ice=iceOn()&&!!(h.army&&h.army.length)&&!iceSafe(h),ipen=h.fac===G.pf?ICEPEN.pl:ICEPEN.ai;rc[s]=0;
+ const P10=per10Set(h,noZoc),T1=P10?i=>P10.has(i)?4:G.t[i]:i=>G.t[i],FM=fireSt().f,tc=t=>tcost(h,t),pass=i=>tc(T1(i))!==Infinity&&!FM.has(i),hp=[[0,s]],rc=new Float64Array(N).fill(Infinity),ice=iceOn()&&!!(h.army&&h.army.length)&&!iceSafe(h),ipen=h.fac===G.pf?ICEPEN.pl:ICEPEN.ai;rc[s]=0;
  const push=(d,n)=>{hp.push([d,n]);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(hp[q][0]<=hp[i][0])break;const t=hp[q];hp[q]=hp[i];hp[i]=t;i=q}};
  const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m===i)break;const t=hp[m];hp[m]=hp[i];hp[i]=t;i=m}}return top};
  while(hp.length){const [,n]=pop();if(done[n])continue;done[n]=1;const x=n%W,y=(n/W)|0;let zoc=false;
   if(n!==s){if(occ[n])continue;zoc=!!zA[n]}
   for(const [dx,dy] of DIRS){const a=x+dx,b2=y+dy;if(a<0||b2<0||a>=W||b2>=H)continue;const m=b2*W+a;if(!pass(m))continue;if(fog&&!G.fog[m])continue;
    if(dx&&dy&&!pass(y*W+a)&&!pass(b2*W+x))continue;if(zoc&&occ[m]!==2)continue;
-   const st=tc(G.t[m])*(dx&&dy?1.41:1),c=dist[n]+st+(ice&&G.t[m]===3&&G.t[n]!==3?ipen:0);if(c<dist[m]){dist[m]=c;rc[m]=rc[n]+st;prev[m]=n;push(c,m)}}}
+   const st=tc(T1(m))*(dx&&dy?1.41:1),c=dist[n]+st+(ice&&T1(m)===3&&T1(n)!==3?ipen:0);if(c<dist[m]){dist[m]=c;rc[m]=rc[n]+st;prev[m]=n;push(c,m)}}}
  return{dist,prev,rc};
 }
 function route(D,tx,ty){const t=ty*W+tx;if(!isFinite(D.dist[t])||D.dist[t]===0)return null;const out=[];let n=t;while(n>=0&&D.dist[n]>0){out.unshift({x:n%W,y:(n/W)|0,c:(D.rc||D.dist)[n]});n=D.prev[n]}return out}
@@ -2453,7 +2453,7 @@ function drawMini(){
  {let sg=0;for(let i=0;i<W*H;i++)if(G.fog[i])sg=(sg+(G.t[i]+1)*(i%97+1))%2147483647;const FSm=fireSt(),key=sg+'|'+SKEY+'|'+FSm.k+'|'+mini.width+'|'+mini.height+'|'+k+'|'+dpr+'|'+(TD?1:0);
   if(!MINIB||MINIB.key!==key){if(!MINIB)MINIB={cv:document.createElement('canvas')};MINIB.key=key;MINIB.cv.width=mini.width;MINIB.cv.height=mini.height;if(mini.width&&mini.height)M8.draw(MINIB.cv,k,FSm)}
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,mini.width,mini.height);if(mini.width&&mini.height)c.drawImage(MINIB.cv,0,0);c.setTransform(dpr,0,0,dpr,0,0)}try{lin981Mini(c,k)}catch(e){}
- for(const o of G.objs){if(o.gone||!seen(o.x,o.y))continue;if(['fair','korchma','zym'].includes(o.t))M8.dot(c,(o.x+.5)*k,(o.y+.5)*k,Math.max(1.7,k*.62),GOLD);if(o.t==='mine'||o.t==='tower')M8.dot(c,(o.x+.5)*k,(o.y+.5)*k,Math.max(1.5,k*.5),o.owner?FC[o.owner]:'#efe3c6');}
+ for(const o of G.objs){if(o.gone||!seen(o.x,o.y))continue;if(['fair','korchma','zym'].includes(o.t))M8.dot(c,(o.x+.5)*k,(o.y+.5)*k,Math.max(1.7,k*.62),GOLD);if(o.t==='mine'||o.t==='tower'||o.t==='zasika'&&Z10())M8.dot(c,(o.x+.5)*k,(o.y+.5)*k,Math.max(1.5,k*.5),o.owner?FC[o.owner]:'#efe3c6');}
  for(const t of G.towns){if(!seen(t.x,t.y))continue;M8.town(c,(t.x+.5)*k,(t.y+.5)*k,k,FC[t.owner])}
  for(const e of G.heroes){if(!e.alive||!seen(e.x,e.y))continue;c.beginPath();c.arc((e.x+.5)*k,(e.y+.5)*k,k*.85,0,7);c.fillStyle=FC[e.fac];c.fill();c.lineWidth=1.5;c.strokeStyle=e.fac===G.pf?'#fff4e0':INK;c.stroke()}
  {const pl=.5+.5*Math.sin(performance.now()/220);for(const o of G.objs){if(o.gone||o.hid||!seen(o.x,o.y))continue;const qt=qFlag(o);if(!qt&&(o.t!=='mon'||!o.roam))continue;const cx=(o.x+.5)*k,cy=(o.y+.5)*k,R=Math.max(4,k*.95);
@@ -2634,7 +2634,7 @@ async function moveHero(h,path,P){
   if(st.x!==h.x)h.face=st.x>h.x?1:-1;
   const e=heroAt(st.x,st.y,h);if(e){if(e.fac===h.fac){if(P&&h.fac===G.pf&&!window.DPSIM){const r=await dlg('Отамани зустрілися',`<p>${h.name} і ${e.name} зустрілися. Можна обмінятися військом або скарбами.</p>`,['Обмін військом','Обмін скарбами','Не треба']);if(r===0)await exchangeHeroes(h,e);else if(r===1)await exchangeArts(h,e)}break}h.mp=Math.max(0,h.mp-cost);await fightHero(h,e);break}
   const o=objAt(st.x,st.y);if(o&&o.t==='mon'){h.mp=Math.max(0,h.mp-cost);await meetMon(h,o);break}
-  const iceStep=iceOn()&&G.t[st.y*W+st.x]===3&&G.t[h.y*W+h.x]!==3&&!iceSafe(h);if(iceStep&&P&&h.fac===G.pf&&!window.DPSIM&&!(await iceAsk(h))){UI.path=null;UI.dest=null;refresh();break}
+  const iceStep=iceOn()&&t10(h,st.x,st.y)===3&&t10(h,h.x,h.y)!==3&&!iceSafe(h);if(iceStep&&P&&h.fac===G.pf&&!window.DPSIM&&!(await iceAsk(h))){UI.path=null;UI.dest=null;refresh();break}
   if(h.fac===G.pf&&scout(h)){const tr=trapAt(st.x,st.y);if(tr&&!tr.known&&!tr.done){tr.known=1;say(`Розвідники помітили попереду: ${({bog:'трясовину',pit:'вовчу яму',blud:'місце, де мавка водить'})[tr.k]}. Оберіть інший шлях.`);UI.path=null;UI.dest=null;refresh();break}}
   h.mp=Math.max(0,h.mp-cost);const shown=P||seen(st.x,st.y)||seen(h.x,h.y);if(!window.DPSIM&&shown){const si=path.indexOf(st);await mapStep(h,st.x,st.y,cost*(P?13:8),si===0,si===path.length-1,P)}h.x=st.x;h.y=st.y;if(h.fac===G.pf)reveal(h.x,h.y,visionOf(h));if(shown||P)refresh();if(iceStep){const ok=await iceCross(h,P);if(!ok||!h.alive||G.over)break}if(P&&!window.DPSIM&&G.quests&&G.quests.some(q=>q.k==='rozv'))await rozvCheck(h);
   if(h.fac===G.pf){if(scout(h))wellScout(h);if(scout(h))for(const q of G.objs)if(q.hid&&!q.gone&&Math.max(Math.abs(q.x-h.x),Math.abs(q.y-h.y))<=1+scout(h)){q.hid=0;q.amb=0;say(`Розвідники помітили засідку: ${UNITS[q.u].n.toLowerCase()}! Тепер вони не застануть вас зненацька.`);refresh()}
@@ -2745,13 +2745,14 @@ async function roamTurn(){G.news=G.news||[];const stan=G.towns.find(t=>t.name===
   let ok0=pHit(M,o.x,o.y);const lim=home?100:wander?80:140;
   for(const st of path){if(st.c>lim||(st.x===best.x&&st.y===best.y)||(home&&chebD(o,best)<=1)||(wander&&Math.max(Math.abs(st.x-best.x),Math.abs(st.y-best.y))<=5))break;if(G.heroes.some(e=>e.alive&&e.fac===G.pf&&Math.max(Math.abs(e.x-st.x),Math.abs(e.y-st.y))<=1))break;if(zasNear(st.x,st.y)&&!objAt(st.x,st.y)&&!townAt(st.x,st.y)){o.x=st.x;o.y=st.y;break}const ok=pHit(M,st.x,st.y);if(ok0&&!ok)break;if(ok)ok0=true;o.x=st.x;o.y=st.y;await ch90Step(o)}beket(o);
   if(home){o.yd=o.yd||G.day;if(chebD(o,best)<=1||G.day-o.yd>=6){o.gone=true;const q=(G.quests||[]).find(x=>x.id===o.id);if(q)questFail(q,`Чамбул довів бранців до ${o.fw?'Перекопу':CAPG}, звідти їх поженуть до Криму. Доручення «${q.n}» не виконано.`);else if(seen(o.x,o.y))G.news.push(`Чамбул пригнав до ${o.fw?'Перекопу':CAPG} ${o.yasyr} бранців. Звідти їх поженуть до Криму.`)}continue}
+  if(!wander&&gua10(o,best))continue;
   if(!wander&&Math.max(Math.abs(o.x-best.x),Math.abs(o.y-best.y))<=1&&figSafe(best)){best.figS=G.day+3;news981(`Фігури вчасно подали знак, і люди ${dirTxt(G.towns.find(t=>t.owner===G.pf)||{x:13,y:20},best)} від Січі встигли сховатися з худобою. Чамбул пішов ні з чим.`)}
   else if(!wander&&Math.max(Math.abs(o.x-best.x),Math.abs(o.y-best.y))<=1){{const q=(G.quests||[]).find(x=>x.id===o.id&&x.def===best.id);if(q)questFail(q,`Чамбул дійшов до цілі раніше за вас. Доручення «${q.n}» не виконано.`)}o.tgt=null;(window.RAID90||(window.RAID90=[])).push(G.day);
    if(best.t==='khutir'){best.owner=null;o.yasyr=(o.yasyr||0)+6;G.news.push(`Ординський чамбул напав на хутір «${best.n||'Вільний'}», зірвав прапорець і погнав людей у ясир. Наздоженіть його, і бранців можна визволити.`)}
    else if(best.t==='zym'){const mine=best.owner===G.pf;best.wk=wk();if(mine)best.owner=null;o.yasyr=(o.yasyr||0)+4;if(seen(best.x,best.y)||mine)G.news.push(`Ординський чамбул пограбував ${mine?'ваш ':''}зимівник${mine?', зірвав прапорець':''} і погнав людей у ясир. Наздоженіть його — і бранців можна визволити.`)}
    else if(best.t==='tonya'||best.t==='pasika'){best.owner=null;o.yasyr=(o.yasyr||0)+2;G.news.push(`Ординський чамбул пограбував вашу ${best.t==='tonya'?'рибальську тоню':'пасіку'} ${dirTxt(G.towns.find(t=>t.owner===G.pf)||{x:13,y:20},best)} від Січі, зірвав прапорець і погнав людей у ясир. Займіть її знову, а чамбул можна наздогнати.`)}
    else if(best.t==='tabun'){best.owner=null;best.wk=wk();G.news.push(`Ординський чамбул розігнав ваш табун ${dirTxt(G.towns.find(t=>t.owner===G.pf)||{x:13,y:20},best)} від Січі й зірвав прапорець. Займіть його знову.`)}
-   else{const nm2=best.t==='tower'?'сигнальну вежу':MINE[best.r].n.toLowerCase().replace('лісопилка','лісопилку').replace('рудня','рудню');best.owner=null;G.news.push(`Ординський чамбул спалив вашу ${nm2} ${dirTxt(G.towns.find(t=>t.owner===G.pf)||{x:13,y:20},best)} від Січі. Займіть її знову.`)}}}}
+   else{const nm2=best.t==='tower'?'сигнальну вежу':MINE[best.r].n.toLowerCase().replace('лісопилка','лісопилку').replace('рудня','рудню');best.owner=null;G.news.push(`Ординський чамбул спалив вашу ${nm2} ${dirTxt(G.towns.find(t=>t.owner===G.pf)||{x:13,y:20},best)} від Січі. ${best.k10?'Могила лишилася, тож вежу можна поставити знову.':'Займіть її знову.'}`);if(best.k10)tw10Burn(best)}}}}
 /* 7.4: паланка — Січі вигідно її взяти, а Орда й сама на неї йде */
 const isPal=t=>!!t&&t.fac==='sich'&&t.name!==CAPN.sich;
 const palG=t=>t.name===PAL.n?PAL.g:`міста «${t.name}»`,palA=t=>t.name===PAL.n?PAL.acc:`«${t.name}»`;
@@ -2796,7 +2797,7 @@ const qPow=()=>{const h=myHero();return h?apow(h.army,h):800};
 /* шлях для доручень: звичайні загони можна розбити дорогою, а от нерозбита сторожа броду шлях закриває */
 /* 7.4: куди отамани гравця можуть дійти без бою (загони й зони контролю враховано) */
 function pMaps(){return G.heroes.filter(e=>e.alive&&e.fac===G.pf).slice(0,4).map(e=>dijk(e,false))}
-function pHit(M,x,y){if(!M.length)return true;const i=y*W+x;return M.some(D=>isFinite(D.dist[i]))}
+function pHit(M,x,y){if(!M.length||per10At(x,y))return true;const i=y*W+x;return M.some(D=>isFinite(D.dist[i]))}
 function wallK(t){return t&&t.built&&t.built.val?(t.built.bashty?1.35:1.2):1}
 function qDijk(f){const off=[];for(const o of G.objs)if(o.t==='mon'&&!o.gone&&!o.ford){o.gone=true;off.push(o)}try{return dijk(f,false)}finally{for(const o of off)o.gone=false}}
 const qCap=()=>wk()<=3?3:4;
@@ -3882,11 +3883,11 @@ const zasG=()=>G.diff==='hard'?1500:1000;
 const zasL=f=>G.objs.filter(o=>!o.gone&&o.t==='zasika'&&(!f||o.owner===f));
 function zasNear(x,y){return zasL().some(o=>o.owner===G.pf&&o.garr&&o.garr.length&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<=ZASR)}
 function zasCross(x,y){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=x+i,b=y+j;if(a<0||b<0||a>=W||b>=H)continue;const t=G.t[b*W+a];if(t===4||t===9)return t}return 0}
-function zasCan(h){if(!h||h.fac!==G.pf||G.pf!=='sich')return false;const t=G.t[h.y*W+h.x];if(t===3||t===4||t===5||t===9||TCOST[t]===Infinity)return false;return !townAt(h.x,h.y)&&!objAt(h.x,h.y)&&!!zasCross(h.x,h.y)}
+function zasCan(h){if(!h||h.fac!==G.pf||G.pf!=='sich')return false;const t=G.t[h.y*W+h.x];if(t===3||t===4||t===5||t===9||TCOST[t]===Infinity)return false;return !townAt(h.x,h.y)&&!objAt(h.x,h.y)&&(!!zasCross(h.x,h.y)||zas10Spot(h.x,h.y))}
 async function zasBuild(h){const R=G.res[h.fac],g=zasG(),n0=zasL(h.fac).length;
- if(!zasCan(h))return;if(n0>=ZASMAX){await dlg('Засіка',`<p>Засік уже ${n0}: більше трьох кіш не втримає. Розберіть одну, щоб звести нову.</p>`);return}
- const n=h.army.map(()=>0),A=h.army,cross=zasCross(h.x,h.y)===9?(BRG()?'мостом':'перевозом'):'бродом';
- const html=`<p>Козаки можуть звести засіку над ${cross}: вал із частоколом, вози ланцюгом і вартову вежу. Чамбул, що підійде до засіки, сам стане до бою з її залогою, без отамана. Оборонці за частоколом мають +2 до захисту.</p><p><b>Ціна:</b> ${fmt(g)} золота й ${ZASW} дерева${G.diff==='hard'?' (на важкому дорожче)':''}. Отаман витратить на будову решту дня. Залога засіки їсть пів пайка, як у місті. Засік може бути не більше трьох.</p><h3>Кого лишити в засіці</h3>${A.map((a,i)=>`<div class="tvu"><span>${UNITS[a.u].n}</span><b data-zv="${i}">0 <i class="pvz">з</i> ${a.c}</b><input type="range" min="0" max="${a.c}" value="0" data-zs="${i}" aria-label="Скільки лишити: ${UNITS[a.u].n}"></div>`).join('')}<div class="zsum"></div>`;
+ if(!zasCan(h))return;if(n0>=zasMax()){await dlg('Засіка',Z10()?`<p>Засік і шанців у вас уже ${n0}, більше кіш не втримає. Розберіть котрусь засіку, щоб звести нову.</p>`:`<p>Засік уже ${n0}: більше трьох кіш не втримає. Розберіть одну, щоб звести нову.</p>`);return}
+ const n=h.army.map(()=>0),A=h.army,cross=zasPl(h.x,h.y);
+ const html=(Z10()?`<p>Козаки можуть звести засіку ${cross}: повалені дерева гіллям до ворога, частокіл і поміст вартового. Чамбул, що підійде, стане до бою із залогою, а вона має +2 до захисту.</p><p><b>Ціна:</b> ${fmt(g)} золота, ${ZASW} дерева й решта дня. Далі ${UP10.zas} золота на день і пів пайка залозі. Засік і шанців разом може бути не більше ${zasMax()===3?'трьох':'чотирьох'}.</p><p>${chN10()}</p>`:`<p>Козаки можуть звести засіку ${cross}: вал із частоколом, вози ланцюгом і вартову вежу. Чамбул, що підійде до засіки, сам стане до бою з її залогою, без отамана. Оборонці за частоколом мають +2 до захисту.</p><p><b>Ціна:</b> ${fmt(g)} золота й ${ZASW} дерева${G.diff==='hard'?' (на важкому дорожче)':''}. Отаман витратить на будову решту дня. Залога засіки їсть пів пайка, як у місті. Засік може бути не більше трьох.</p>`)+`<h3>Кого лишити в засіці</h3>${A.map((a,i)=>`<div class="tvu"><span>${UNITS[a.u].n}</span><b data-zv="${i}">0 <i class="pvz">з</i> ${a.c}</b><input type="range" min="0" max="${a.c}" value="0" data-zs="${i}" aria-label="Скільки лишити: ${UNITS[a.u].n}"></div>`).join('')}<div class="zsum"></div>`;
  const pr=dlg('Звести засіку',html,['Звести засіку','Скасувати']);const box=$('#dlg .dbody'),go=$('#dlg .dbtn button');
  const calc=()=>{const left=A.reduce((t,a,i)=>t+a.c-n[i],0),put=n.reduce((t,x)=>t+x,0),bad=[];if(!put)bad.push('Оберіть, кого лишити в засіці.');if(left<1)bad.push('Хоч один воїн мусить лишитися при отаманові.');if(R.g<g)bad.push('Бракує золота.');if((R.w||0)<ZASW)bad.push('Бракує дерева.');
   box.querySelector('.zsum').innerHTML=bad.length?`<p class="bad">${bad.join(' ')}</p>`:'';if(go)go.disabled=!!bad.length;return !bad.length};
@@ -3894,26 +3895,26 @@ async function zasBuild(h){const R=G.res[h.fac],g=zasG(),n0=zasL(h.fac).length;
  calc();const c=await pr;box.oninput=null;if(c!==0||!calc()||!zasCan(h))return;
  R.g-=g;R.w-=ZASW;const Z=[];A.forEach((a,i)=>{if(n[i]>0){Z.push({u:a.u,c:n[i]});a.c-=n[i]}});for(let i=A.length-1;i>=0;i--)if(A[i].c<=0)A.splice(i,1);
  const id=G.nid||9000;G.nid=id+1;G.objs.push({id,t:'zasika',x:h.x,y:h.y,owner:h.fac,garr:Z,d0:G.day});h.mp=0;sfx('build');refresh();save();
- await dlg('Засіку зведено',`<p>Над ${cross} стала засіка. Залога: ${pvArmyTxt(Z)}. Чамбули, що підійдуть до неї, битимуться із залогою, а вісті про бій прийдуть уранці.</p><p>Щоб поповнити залогу чи розібрати засіку, приведіть отамана на неї.</p>`)}
-async function zasVisit(h,o){if(h.fac===o.owner){if(h.fac!==G.pf||window.DPSIM)return;const c=await dlg('Засіка',`<p>Засіка над ${zasCross(o.x,o.y)===9?(BRG()?'мостом':'перевозом'):'бродом'}. Залога: ${o.garr.length?pvArmyTxt(o.garr):'порожньо'}.</p>`,['Обмін військом','Розібрати засіку','Іти далі']);
+ await dlg('Засіку зведено',`<p>${Z10()?`Засіка стала ${cross}`:`Н${cross.slice(1)} стала засіка`}. Залога: ${pvArmyTxt(Z)}. Чамбули, що підійдуть до неї, битимуться із залогою, а вісті про бій прийдуть уранці.</p><p>Щоб поповнити залогу${Z10()?', укріпити засіку до шанця':''} чи розібрати засіку, приведіть отамана на неї.</p>`)}
+async function zasVisit(h,o){if(h.fac===o.owner){if(h.fac!==G.pf||window.DPSIM)return;if(Z10()){await zas10Own(h,o);return}const c=await dlg('Засіка',`<p>Засіка над ${zasCross(o.x,o.y)===9?(BRG()?'мостом':'перевозом'):'бродом'}. Залога: ${o.garr.length?pvArmyTxt(o.garr):'порожньо'}.</p>`,['Обмін військом','Розібрати засіку','Іти далі']);
   if(c===0){await armyMgr('Засіка',[{lab:h.name,army:h.army,keep:true},{lab:'Залога засіки',army:o.garr,keep:false}],'Оберіть загін, потім торкніться порожнього місця чи такого самого загону в іншому ряду.');if(!o.garr.length&&await dlg('Засіка','<p>У засіці нікого не лишилося. Розібрати її?</p>',['Розібрати','Лишити порожньою'])===0)o.gone=true}
   else if(c===1){for(const a of o.garr.slice())if(addStack(h.army,a.u,a.c))o.garr.splice(o.garr.indexOf(a),1);o.gone=true;say(o.garr.length?'Засіку розібрали. Частина залоги не вмістилася у війську й пішла на Січ.':'Засіку розібрали, залога пристала до війська.')}
   refresh();return}
  /* ворог штурмує засіку */
  if(dvPeaceFoe(h.fac,o.owner))return;window.BTERR=terrAround(o.x,o.y);const me=o.owner===G.pf&&!window.DPSIM;
- if(me){centerOn(o.x,o.y);await dlg('Засіку штурмують!',`<p>${h.name} зі своїм військом іде на штурм засіки.</p>`,['До бою'])}
- const r=await battle(sideOf(h),{name:'Засіка',fac:o.owner,hero:null,zas:1,army:o.garr,ctrl:me?'p':'ai'},false);
- if(r.win===0){o.gone=true;if(o.owner===G.pf)pvNews(`${h.name} узяв засіку ${dirTxt(G.towns.find(t=>t.owner===G.pf)||o,o)} від Січі й спалив її.`);await gainXp(h,r.xp[0])}
- else{const rt=r.retreat&&heroRetreat(h);if(!rt){capOrKill(h,{fac:o.owner});await capDlg(h)}if(o.owner===G.pf)pvNews(`Засіка відбила штурм: ${h.name} ${rt?'відступив':'розбитий'}.`)}
+ if(me){centerOn(o.x,o.y);await dlg(o.lv===2?'Шанець штурмують!':'Засіку штурмують!',`<p>${h.name} зі своїм військом іде на штурм ${o.lv===2?'шанця':'засіки'}.</p>`,['До бою'])}
+ const r=await battle(sideOf(h),{name:o.lv===2?'Шанець':'Засіка',fac:o.owner,hero:null,zas:o.lv===2?2:1,army:o.garr,ctrl:me?'p':'ai'},false);
+ if(r.win===0){o.gone=true;if(o.owner===G.pf)pvNews(`${h.name} узяв ${o.lv===2?'шанець':'засіку'} ${dirTxt(G.towns.find(t=>t.owner===G.pf)||o,o)} від Січі й спалив ${o.lv===2?'його':'її'}.`);await gainXp(h,r.xp[0])}
+ else{const rt=r.retreat&&heroRetreat(h);if(!rt){capOrKill(h,{fac:o.owner});await capDlg(h)}if(o.owner===G.pf)pvNews(`${o.lv===2?'Шанець відбив':'Засіка відбила'} штурм: ${h.name} ${rt?'відступив':'розбитий'}.`)}
  refresh();await checkOver()}
 /* щоночі: чамбули поруч із засікою б'ються з її залогою */
 async function zasNight(){for(const z of zasL()){if(z.gone||!z.garr||!z.garr.length)continue;
  for(const o of G.objs){if(o.gone||!o.roam||o.t!=='mon'||Math.max(Math.abs(o.x-z.x),Math.abs(o.y-z.y))>ZASR||z.gone)continue;
   const n=o.c>=10?3:o.c>=4?2:1,arm=[];let left=o.c;for(let i=0;i<n;i++){const c=i===n-1?left:Math.floor(o.c/n);left-=c;arm.push({u:o.u,c})}if(o.esc&&o.esc.c>0)arm.push({u:o.esc.u,c:o.esc.c});
-  const n0=pvN(z.garr);window.BTERR=terrAround(z.x,z.y);let r;const sim=window.DPSIM;window.DPSIM=1;try{r=await battle({name:'Ординський чамбул',fac:'neutral',hero:null,army:arm,ctrl:'ai'},{name:'Засіка',fac:z.owner,hero:null,zas:1,army:z.garr,ctrl:'ai'},false)}finally{window.DPSIM=sim}
+  const n0=pvN(z.garr);window.BTERR=terrAround(z.x,z.y);let r;const sim=window.DPSIM;window.DPSIM=1;try{r=await battle({name:'Ординський чамбул',fac:'neutral',hero:null,army:arm,ctrl:'ai'},{name:z.lv===2?'Шанець':'Засіка',fac:z.owner,hero:null,zas:z.lv===2?2:1,army:z.garr,ctrl:'ai'},false)}finally{window.DPSIM=sim}
   for(let i=z.garr.length-1;i>=0;i--)if(z.garr[i].c<=0)z.garr.splice(i,1);const lost=n0-pvN(z.garr),wh=dirTxt(G.towns.find(t=>t.owner===G.pf)||z,z);
-  if(r.win===1){o.gone=true;let t=`Засіка ${wh} від Січі відбила чамбул (${o.c} вершників)${lost?`, ${lost%10===1&&lost%100!==11?'поліг':lost%10>=2&&lost%10<=4&&(lost%100<12||lost%100>14)?'полягли':'полягло'} ${lost} ${plural(lost,'оборонець','оборонці','оборонців')}`:' без втрат'}.`;if(o.yasyr>0){addStack(z.garr,'siroma',o.yasyr);campSt().free=(campSt().free||0)+o.yasyr;t+=` Визволено ${o.yasyr} бранців, вони стали в засіку.`}if(z.owner===G.pf)pvNews(t)}
-  else{z.gone=true;o.c=Math.max(1,arm.filter(a=>a.u===o.u).reduce((t,a)=>t+a.c,0));if(z.owner===G.pf)pvNews(`Чамбул узяв засіку ${wh} від Січі й спалив її. Залога полягла.`)}}}}
+  if(r.win===1){o.gone=true;let t=`${z.lv===2?'Шанець':'Засіка'} ${wh} від Січі ${z.lv===2?'відбив':'відбила'} чамбул (${o.c} вершників)${lost?`, ${lost%10===1&&lost%100!==11?'поліг':lost%10>=2&&lost%10<=4&&(lost%100<12||lost%100>14)?'полягли':'полягло'} ${lost} ${plural(lost,'оборонець','оборонці','оборонців')}`:' без втрат'}.`;if(o.yasyr>0){addStack(z.garr,'siroma',o.yasyr);campSt().free=(campSt().free||0)+o.yasyr;t+=` Визволено ${o.yasyr} бранців, вони стали в ${z.lv===2?'шанець':'засіку'}.`}if(z.owner===G.pf)pvNews(t)}
+  else{z.gone=true;o.c=Math.max(1,arm.filter(a=>a.u===o.u).reduce((t,a)=>t+a.c,0));if(z.owner===G.pf)pvNews(`Чамбул узяв ${z.lv===2?'шанець':'засіку'} ${wh} від Січі й спалив ${z.lv===2?'його':'її'}. Залога полягла.`)}}}}
 /* малюнок засіки: вал, частокіл, вози й вежа з прапорцем */
 function zasDraw(c,cx,cy,s){const lw=Math.max(1.1,s*.025);c.save();c.lineJoin='round';c.lineCap='round';
  c.beginPath();c.ellipse(cx,cy-s*.05,s*.5,s*.15,0,0,7);c.fillStyle='#a8874e';c.fill();c.lineWidth=lw;c.strokeStyle=INK;c.stroke();
@@ -3931,7 +3932,7 @@ function zasDraw(c,cx,cy,s){const lw=Math.max(1.1,s*.025);c.save();c.lineJoin='r
  c.restore()}
 window.DP84={zasNight:()=>zasNight(),zasCan:h=>zasCan(h),zasBuild:h=>zasBuild(h),zasL:f=>zasL(f),foodWk:f=>foodWk(f),capWeek:()=>capWeek(),herdWeek:()=>herdWeek(),fightHero:(a,b)=>fightHero(a,b),wh:()=>[W,H],pvNight:()=>pvNight()};
 {const _thZ=thing;thing=function(c,k,cx,cy,s,o){if(k!=='zasika')return _thZ.apply(this,arguments);zasDraw(c,cx,cy,s)}}
-{const _deZ=describe;describe=function(x,y){const o=G&&G.objs&&G.objs.find(q=>!q.gone&&q.t==='zasika'&&q.x===x&&q.y===y);if(o)return `Засіка над ${zasCross(x,y)===9?(BRG()?'мостом':'перевозом'):'бродом'}${o.owner===G.pf?`: залога ${o.garr.length?pvArmyTxt(o.garr):'порожня'}. Чамбули, що підійдуть до неї, битимуться із залогою. Щоб поповнити залогу чи розібрати засіку, приведіть отамана.`:'.'}`;return _deZ.apply(this,arguments)}}
+{const _deZ=describe;describe=function(x,y){const o=G&&G.objs&&G.objs.find(q=>!q.gone&&q.t==='zasika'&&q.x===x&&q.y===y);if(o&&Z10()&&o.owner===G.pf)return zas10Desc(o);if(o)return `Засіка над ${zasCross(x,y)===9?(BRG()?'мостом':'перевозом'):'бродом'}${o.owner===G.pf?`: залога ${o.garr.length?pvArmyTxt(o.garr):'порожня'}. Чамбули, що підійдуть до неї, битимуться із залогою. Щоб поповнити залогу чи розібрати засіку, приведіть отамана.`:'.'}`;return _deZ.apply(this,arguments)}}
 async function visit(h,o){if(o&&o.t==='zasika'){await zasVisit(h,o);return}
  const P=h.fac===G.pf,R=G.res[h.fac],g0=o.gone,d0=o.dug,t0=o.taken;
  switch(o.t){
@@ -3943,7 +3944,7 @@ async function visit(h,o){if(o&&o.t==='zasika'){await zasVisit(h,o);return}
   case 'tower':if(o.owner!==h.fac){o.owner=h.fac;if(P){reveal(o.x,o.y,7);say('Вежу запалено — околиці розвідано.');refresh();await dlg('Сигнальна вежа','<p>Козаки запалили фігуру. З вежі видно далеко — околиці розвідано, а вогонь попередить Січ про набіг.</p>')}}else if(P)say('Ця вежа вже ваша.');break;
   case 'mine':if(o.owner!==h.fac){o.owner=h.fac;if(P)reveal(o.x,o.y,2);if(P)say(`${MINE[o.r].n} тепер під вашим прапором.`);if(P)await dlg(MINE[o.r].n,`<p>${MINE[o.r].d} Тепер він ваш.</p>`.replace('він ваш',o.r==='s'?'він ваш':'вона ваша'))}break;
   case 'mill':if(o.wk!==wk()){o.wk=wk();const g=Math.random()<.5?['w',5]:['g',500];R[g[0]]+=g[1];R.f=(R.f||0)+6;if(P)say(`Мірошник ділиться: ${fmt(g[1])} ${RN[g[0]]} і 6 мішків борошна (+6 їжі).`)}else if(P)say('Цього тижня мірошник уже допоміг. Приходьте наступного.');break;
-  case 'kurgan':case 'baba':if(!o.by.includes(h.id)){o.by.push(h.id);if(o.t==='kurgan'){h.at++;if(P)await dlg('Скіфський курган','<p>Отаман вклонився давнім воїнам. Напад +1.</p>')}else{h.df++;if(P)await dlg('Кам’яна баба','<p>Степовий ідол стоїть тут сотні років. Отаман став витривалішим: захист +1.</p>')}}else if(P)say('Ваш отаман тут уже був.');break;
+  case 'kurgan':case 'baba':if(!o.by.includes(h.id)){o.by.push(h.id);if(o.t==='kurgan'){h.at++;if(P)await mog10(h,o,'Скіфський курган','<p>Отаман вклонився давнім воїнам. Напад +1.</p>')}else{h.df++;if(P)await mog10(h,o,'Кам’яна баба','<p>Степовий ідол стоїть тут сотні років. Отаман став витривалішим: захист +1.</p>')}}else if(P)say('Ваш отаман тут уже був.');break;
   case 'fair':if(P){const q=(G.quests||[]).find(x=>x.k==='valka'&&x.h===h.id&&x.to===o.id);if(q)await questWin(h,q,'Валка дійшла до ярмарку! Чумаки розпрягли волів, продали сіль і рибу й щедро розплатилися з козаками.');await fairDlg(h,o)}break;
   case 'korchma':if(P)await korchmaDlg(h,o);break;
   case 'lots':if(P)await lotsDlg(h,o);break;
@@ -3956,8 +3957,8 @@ async function visit(h,o){if(o&&o.t==='zasika'){await zasVisit(h,o);return}
   case 'mamai':{if(!P)break;o.gone=true;await mamaiVisit(h,o);refresh();break}
   case 'nasr':{if(!P)break;o.gone=true;await nasrVisit(h,o);refresh();break}
   case 'kobzar':if(P&&G.pf==='sich'){await kob95(h,o);break}if(o.by.includes(h.id)){if(P)say('Кобзар уже співав вашому отаманові.');break}o.by.push(h.id);h.kobDay=G.day;if(P){await dlg('Кобзар','<p>Сліпий кобзар заграв думу про давні походи на Чорне море. Козаки слухали мовчки, а отаман збагнув чимало: +1 000 досвіду. Після думи військо повеселішало: тиждень бойовий дух буде вищим.</p>');const z=G.objs.find(q=>q.t==='mon'&&q.u==='zmii'&&!q.gone);if(z&&!G.zm95&&!(G.quests||[]).some(q=>q.k==='zmii')){G.zm95=1;await giveQuest('zmii',z,'Здолати Змія',{g:3000,xp:2000},0);await dlg('Дума про Змія',`<p>Наостанок кобзар заспівав про Змія, що живе ${dirTxt(h,z)} звідси, ${MAPK==='chsh2'?'у степу над Базавлуком, край Великого Лугу':MAPK==='chsh'?'у плавнях над Дніпром, нижче Кизикермена':MAPK==='mur'?'на Змієвій горі за Дінцем':MAPK==='kalm'?'на Бердянській косі':MAPK==='bug'?'за Траяновим валом':'за Змієвими валами'}. Хто його здолає, тому дістануться скарби Змієвої печери: 3 000 золота.</p><p>Місце позначено на мапі червоним прапорцем.</p>`)}}await gainXp(h,1000);if(P)say('Кобзар: +1 000 досвіду.');break;
-  case 'savur':if(o.by.includes(h.id)){if(P)say(MAPS[MAPK].nam?MAPS[MAPK].nam.savur.u:'Ваш отаман уже був на Савур-могилі.');break}o.by.push(h.id);h.at+=2;if(P){reveal(o.x,o.y,8);refresh();await dlg(MAPS[MAPK].nam?MAPS[MAPK].nam.savur.n:'Савур-могила',MAPS[MAPK].nam?'<p>'+MAPS[MAPK].nam.savur.p+'</p>':'<p>З вершини високої могили видно весь степ аж до моря. Тут, кажуть, спочивають козаки, що полягли в давніх битвах. Отаман набрався духу: напад +2.</p>')}break;
-  case 'kammoh':if(o.by.includes(h.id)){if(P)say(MAPS[MAPK].nam?MAPS[MAPK].nam.kammoh.u:'Ваш отаман уже бачив ці знаки.');break}o.by.push(h.id);if(P)await dlg(MAPS[MAPK].nam?MAPS[MAPK].nam.kammoh.n:'Кам’яна Могила',MAPS[MAPK].nam?'<p>'+MAPS[MAPK].nam.kammoh.p+'</p>':'<p>Серед піщаних брил видно давні знаки й малюнки — хтось вирізьбив їх тисячі років тому. Отаман довго їх роздивлявся й багато зрозумів: +1 500 досвіду.</p>');await gainXp(h,1500);break;
+  case 'savur':if(o.by.includes(h.id)){if(P)say(MAPS[MAPK].nam?MAPS[MAPK].nam.savur.u:'Ваш отаман уже був на Савур-могилі.');break}o.by.push(h.id);h.at+=2;if(P){reveal(o.x,o.y,8);refresh();await mog10(h,o,MAPS[MAPK].nam?MAPS[MAPK].nam.savur.n:'Савур-могила',MAPS[MAPK].nam?'<p>'+MAPS[MAPK].nam.savur.p+'</p>':'<p>З вершини високої могили видно весь степ аж до моря. Тут, кажуть, спочивають козаки, що полягли в давніх битвах. Отаман набрався духу: напад +2.</p>')}break;
+  case 'kammoh':if(o.by.includes(h.id)){if(P)say(MAPS[MAPK].nam?MAPS[MAPK].nam.kammoh.u:'Ваш отаман уже бачив ці знаки.');break}o.by.push(h.id);if(P)await mog10(h,o,MAPS[MAPK].nam?MAPS[MAPK].nam.kammoh.n:'Кам’яна Могила',MAPS[MAPK].nam?'<p>'+MAPS[MAPK].nam.kammoh.p+'</p>':'<p>Серед піщаних брил видно давні знаки й малюнки — хтось вирізьбив їх тисячі років тому. Отаман довго їх роздивлявся й багато зрозумів: +1 500 досвіду.</p>');await gainXp(h,1500);break;
   case 'viz':o.gone=true;if(P){const c2=await dlg('Чумацький віз','<p>Посеред степу стоїть покинутий чумацький віз. Воли кудись поділися, а мішки із сіллю й припаси лишилися.</p>',['Продати сіль (+800 золота)','Узяти дьоготь і колеса (+5 дерева, +2 заліза)','Узяти пшоно й сухарі (+10 їжі)']);if(c2===0){R.g+=800;say('Сіль продано: +800 золота.')}else if(c2===1){R.w+=5;R.i+=2;say('Узято: +5 дерева, +2 заліза.')}else{R.f=(R.f||0)+10;say('Узято харчі: +10 їжі.')}}else R.g+=800;break;
   case 'oboz':{o.gone=true;const g=600+Math.floor(Math.random()*5)*100;R.g+=g;R.w+=3;R.i+=2;let t=o.kh?`Харцизи пограбували тут чумаків і не встигли все забрати.`:`Тут ногайці розбили купецький обоз і погнали далі.`;t+=` Серед уламків — ${fmt(g)} золота, 3 дерева й 2 заліза.`;let aw='';if(o.a){aw=addArt(h,o.a);t+=' А ще серед уламків знайшлося дещо цінне.'}if(P){sfx('coin');await dlgA('Розбитий обоз',`<p>${t}</p>${o.a?artFoundHtml(o.a,aw):''}`);say('Обоз: '+fmt(g)+' золота, 3 дерева, 2 заліза.')}break}
   case 'yasyr':{o.gone=true;if(P){const n=8+Math.floor(Math.random()*5);campSt().free+=n;if(addStack(h.army,'siroma',n)){await dlg('Бранці',`<p>Козаки перерізали мотузки. ${n} визволених бранців беруть зброю й стають до війська.</p>`);say(`Визволено бранців: +${n} козаків.`)}else{await dlg('Бранці','<p>Бранців визволено. У війську вже шість загонів і нового не утворити, тож люди подалися додому, а слава про отамана пішла степом: +500 досвіду.</p>');await gainXp(h,500)}await khutirCheck(h);await questDone(h,o)}else{R.g+=800;if(G.pf!==h.fac&&(G.quests||[]).some(q=>q.id===o.id)&&!window.DPSIM)(G.tnews||(G.tnews=[])).push('Бранців, про яких співав кобзар, ординці встигли погнати далі. Доручення «Визволити бранців» знято.')}break}
@@ -4069,7 +4070,7 @@ function aiPick(h,D){
  const cand=(x,y,v)=>{if(!lsh(f,x,y)){const t0=townAt(x,y);if(!t0||t0.owner!==f)return}const d=D.dist[y*W+x];if(!isFinite(d)||d===0)return;const hq=hpA(x,y),m=zocMon(x,y);if(m&&hq<1.9*mpow(m))return;const eh=heroAt(x,y,h);if(eh&&hq<=1.3*apow(eh.army,eh))return;const s=v/(1+2*d/h.mpMax);if(s>bs){bs=s;best={x,y}}};
  for(const o of G.objs){if(o.gone)continue;let v=0;
   switch(o.t){case 'pile':v=o.r==='g'?o.a:o.r==='f'?o.a*40:o.a*120;break;case 'chest':v=1000+(o.a?1200:0);break;case 'mine':if(o.owner!==f){const R=G.res[f];v=o.r==='s'?3000:2000;if((o.r==='w'&&R.w<10)||(o.r==='i'&&R.i<10))v*=3}break;case 'mill':if(o.wk!==wk())v=800;break;
-   case 'kurgan':case 'baba':if(!o.by.includes(h.id))v=1500;break;case 'well':if(o.poison)v=0;break;case 'art':v=[0,1500,2500,4000][(ARTS[o.a]&&ARTS[o.a].t)||1];break;case 'tower':if(o.owner!==f)v=700;break;case 'savur':if(!o.by.includes(h.id))v=2000;break;case 'kammoh':if(!o.by.includes(h.id))v=1500;break;case 'mon':if(!o.hid&&!o.conv&&!(f==='orda'&&(o.roam||o.palM))&&hp>1.9*mpow(o))v=700;break;case 'kurganp':if(!o.dug&&hp>1.6*upow('kbaba',10))v=1200;break;case 'viz':v=800;break;case 'oboz':v=1000+(o.a?1500:0);break;case 'moh95s':case 'moh95o':if(o.fac===f&&!(o.by||[]).includes(h.id))v=600;break;case 'yasyr':v=800;break;case 'pasika':v=(o.by[h.id]!==wk()?250:0)+(o.owner!==f?300:0);break;case 'dzherelo':if(o.by[h.id]!==wk()&&!h.bless)v=400;break;case 'choven':v=900;break;case 'mohyla':if(!o.taken&&hp>1.6*upow('upyr',8))v=1800;break;case 'tabun':v=(o.wk!==wk()?300:0)+(o.owner!==f?600:0);break;case 'zym':if(o.owner!==f)v=600;break;case 'khutir':if(o.owner!==f)v=700;break;case 'tonya':if(o.owner!==f)v=400;break;case 'skarb':v=2500;break;case 'zasika':if(o.owner!==f&&o.garr&&hp>1.5*apow(o.garr))v=900;break;case 'durbe':if(h.fac==='orda'&&!o.by.includes(h.id)&&!h.bless)v=1500;break}
+   case 'kurgan':case 'baba':if(!o.by.includes(h.id))v=1500;break;case 'well':if(o.poison)v=0;break;case 'art':v=[0,1500,2500,4000][(ARTS[o.a]&&ARTS[o.a].t)||1];break;case 'tower':if(o.owner!==f)v=700;break;case 'savur':if(!o.by.includes(h.id))v=2000;break;case 'kammoh':if(!o.by.includes(h.id))v=1500;break;case 'mon':if(!o.hid&&!o.conv&&!(f==='orda'&&(o.roam||o.palM))&&hp>1.9*mpow(o))v=700;break;case 'kurganp':if(!o.dug&&hp>1.6*upow('kbaba',10))v=1200;break;case 'viz':v=800;break;case 'oboz':v=1000+(o.a?1500:0);break;case 'moh95s':case 'moh95o':if(o.fac===f&&!(o.by||[]).includes(h.id))v=600;break;case 'yasyr':v=800;break;case 'pasika':v=(o.by[h.id]!==wk()?250:0)+(o.owner!==f?300:0);break;case 'dzherelo':if(o.by[h.id]!==wk()&&!h.bless)v=400;break;case 'choven':v=900;break;case 'mohyla':if(!o.taken&&hp>1.6*upow('upyr',8))v=1800;break;case 'tabun':v=(o.wk!==wk()?300:0)+(o.owner!==f?600:0);break;case 'zym':if(o.owner!==f)v=600;break;case 'khutir':if(o.owner!==f)v=700;break;case 'tonya':if(o.owner!==f)v=400;break;case 'skarb':v=2500;break;case 'zasika':if(o.owner!==f&&o.garr&&hp>(o.lv===2?2.6:1.5)*apow(o.garr))v=900;break;case 'durbe':if(h.fac==='orda'&&!o.by.includes(h.id)&&!h.bless)v=1500;break}
   if(v&&!(o.owner&&dvPeaceFoe(f,o.owner)))cand(o.x,o.y,v)}
  const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y)),foes=G.heroes.filter(e=>e.alive&&e.fac!==f&&!dvPeaceFoe(f,e.fac)),home=G.towns.filter(t=>t.owner===f);
  for(const tw of home){if(foes.some(e=>cheb(e,tw)<=9&&hp<=1.3*apow(e.army,e))){if(h.x===tw.x&&h.y===tw.y)return null;if(isFinite(D.dist[tw.y*W+tw.x]))return{x:tw.x,y:tw.y}}}
@@ -5389,10 +5390,10 @@ function renderHero(){if(!HS)return;const S=HS,sa=hsGet(S.sel),fits=sa?fitSlots(
  if(sa){const A=ARTS[sa],src=S.hs[S.sel.h],o=two?S.hs[1-S.sel.h]:null;
   h+=`<div class="apanel hpanel">${artFoundHtml(sa)}<p class="hsl">${TIERN[A.t]} · комірка «${SLOTN[A.s]}» · ${S.sel.w==='eq'?'вдягнено':'у торбі'}${two?`: ${src.name}`:''}</p>${artSellHtml(src,sa)}<div class="acts">${S.sel.w==='bag'?'<button data-m="wear" class="pri">Вдягти</button>':'<button data-m="off">Зняти в торбу</button>'}${src.fac===G.pf&&ARTS[sa].t<3&&artSellWhere(src)?`<button data-m="sell">${S.sellAsk===sa?`Так, продати за ${fmt(artSellP(sa))}`:`Продати за ${fmt(artSellP(sa))}`}</button>`:''}${o?`<button data-m="give" class="pri">Передати → ${o.name}</button>`:''}<button data-m="cancel">Скасувати</button></div></div>`}
  else if(!two){const hr=S.hs[0];h+=`<div class="apanel hinfo"><p>Досвід ${fmt(hr.xp)} з ${fmt(need(hr.lvl))} · тиждень: ${WEEKS[WK()].n.toLowerCase()}</p><p><b>Вдача:</b> ${specTxt(hr)}.</p><p><b>Навички:</b> ${skList(hr)}.</p><p>${morTxt(hr)}</p><p><b>Військо:</b> ${hr.army.map(a=>`${UNITS[a.u].n} — ${a.c}`).join(', ')}</p>${(G.quests||[]).length?`<p><b>Доручення:</b> ${questList()}.</p>`:''}<p><b>Чари:</b> ${hr.spells&&hr.spells.length?(schOf(hr)?schOf(hr).n+'.':''):`ще не знає. Збудуйте ${hr.fac==='sich'?'Січову школу':'Текке дервішів'} і заведіть отамана в місто: там він обере одну з двох наук.`}</p>${hr.spells&&hr.spells.length?`<ul class="hspl">${hr.spells.filter(k=>SPELLS[k]).map(k=>`<li><b>${SPELLS[k].n}</b> (${SPELLS[k].cost}) — ${SPELLS[k].d}</li>`).join('')}</ul>`:''}</div>`}
- h+=`<p class="amsg">${S.msg||''}</p><div class="dbtn">${two?'<button data-m="armyx">Обмін військом</button>':'<button data-m="army">Військо</button><button data-m="chron">Літопис</button>'+(zasCan(S.hs[0])?'<button data-m="zas">Звести засіку</button>':'')+S.nb.map((o,i)=>`<button data-m="ex" data-i="${i}">Обмін з ${o.name}</button>`).join('')}<button data-m="done" class="pri">Готово</button></div></div>`;
+ h+=`<p class="amsg">${S.msg||''}</p><div class="dbtn">${two?'<button data-m="armyx">Обмін військом</button>':'<button data-m="army">Військо</button><button data-m="chron">Літопис</button>'+(zasCan(S.hs[0])?'<button data-m="zas">Звести засіку</button>':'')+(tw10Can(S.hs[0])?'<button data-m="tw10">Поставити вежу</button>':'')+S.nb.map((o,i)=>`<button data-m="ex" data-i="${i}">Обмін з ${o.name}</button>`).join('')}<button data-m="done" class="pri">Готово</button></div></div>`;
  const box=$('#scrHero');box.innerHTML=h;artCanvases(box);box.querySelectorAll('canvas.hp').forEach(cv=>{try{hfig5(cv,S.hs[+cv.dataset.h])}catch(e){try{portrait(cv,S.hs[+cv.dataset.h])}catch(e2){}}})}
 $('#scrHero').addEventListener('click',e=>{if(!HS)return;if(e.target.id==='scrHero'){closeHero();return}const b=e.target.closest('[data-m]');if(!b||b.disabled)return;const m=b.dataset.m,S=HS;S.msg='';
- if(m==='done'){closeHero();return}if(m==='army'||m==='armyx'||m==='chron'||m==='zas'||m==='psp'){closeHero(m);return}if(m==='ex'){closeHero({ex:+b.dataset.i});return}
+ if(m==='done'){closeHero();return}if(m==='army'||m==='armyx'||m==='chron'||m==='zas'||m==='tw10'||m==='psp'){closeHero(m);return}if(m==='ex'){closeHero({ex:+b.dataset.i});return}
  if(m==='slot')hsTap({h:+b.dataset.h,w:'eq',k:b.dataset.k});
  else if(m==='item')hsTap({h:+b.dataset.h,w:'bag',k:+b.dataset.k});
  else if(m==='sell'){const a=hsGet(S.sel),hr=S.sel&&S.hs[S.sel.h];if(a&&hr&&ARTS[a].t<3&&artSellWhere(hr)){if(S.sellAsk!==a){S.sellAsk=a;S.msg=`Торкніться ще раз, щоб продати «${ARTS[a].n}» за ${fmt(artSellP(a))} золота.`}else{S.sellAsk=null;const p=artSellP(a);hsTake(S.sel);S.sel=null;G.res[hr.fac].g+=p;sfx('coin');S.msg=`«${ARTS[a].n}» продано ${artSellWhere(hr)==='fair'?'на ярмарку':'купцям у місті'}: +${fmt(p)} золота.`;hsMpFix();refresh();save()}}}
@@ -5402,10 +5403,10 @@ $('#scrHero').addEventListener('click',e=>{if(!HS)return;if(e.target.id==='scrHe
  else if(m==='give'){const a=hsGet(S.sel),oi=1-S.sel.h,o=S.hs[oi];if(a&&o){const sl=fitSlots(a).find(s=>!o.eq[s]);hsMove(S.sel,sl?{h:oi,w:'eq',k:sl}:{h:oi,w:'bag'})}}
  else if(m==='cancel')S.sel=null;
  renderHero()});
-async function heroDlg(h){for(;;){const nb=nearMine(h),r=await heroScreen([h],h.name,nb);if(r==='army'){await armyOfHero(h);continue}if(r==='chron'){await dlg('Літопис походу',campHtml(null));continue}if(r==='zas'){await zasBuild(h);break}if(r==='psp'){await pspDlg(h);break}if(r&&r.ex!=null&&nb[r.ex]){await exchangeArts(h,nb[r.ex]);continue}break}refresh()}
+async function heroDlg(h){for(;;){const nb=nearMine(h),r=await heroScreen([h],h.name,nb);if(r==='army'){await armyOfHero(h);continue}if(r==='chron'){await dlg('Літопис походу',campHtml(null));continue}if(r==='zas'){await zasBuild(h);break}if(r==='tw10'){await tw10Ask(h,tw10Can(h));break}if(r==='psp'){await pspDlg(h);break}if(r&&r.ex!=null&&nb[r.ex]){await exchangeArts(h,nb[r.ex]);continue}break}refresh()}
 async function exchangeArts(a,b){for(;;){const r=await heroScreen([a,b],'Обмін скарбами');if(r==='armyx'){await exchangeHeroes(a,b);continue}break}refresh()}
 /* старі збереження: скарби були простим списком, а чари — спільні для всіх */
-function migrate(g){if(!g||!g.heroes)return g;setMap(g.map);if(Array.isArray(g.t)&&g.t.length===W*H)fixCross(g.t);
+function migrate(g){if(!g||!g.heroes)return g;setMap(g.map);lab10(g.z10);if(Array.isArray(g.t)&&g.t.length===W*H)fixCross(g.t);
  if(g.map!=='bug'&&g.map!=='kalm'&&g.map!=='mur'&&Array.isArray(g.t)&&g.t[13*W+24]===3&&g.t[13*W+25]===3){g.t[13*W+24]=9;g.t[13*W+25]=9;if(g.objs&&!g.objs.some(o=>!o.gone&&o.x===24&&o.y===13)){const id=g.nid||9000;g.nid=id+1;g.objs.push({id,t:'mon',u:'gaid',c:30,ford:1,x:24,y:13})}}
  for(const t of g.towns||[])if(t.name==='Самарська паланка'){t.name='Самарський городок';t.acc='Самарський городок';t.my='ваш'}
  for(const h of g.heroes){if(!h.eq){h.eq={};h.bag=[];const old=(h.arts||[]).filter(a=>ARTS[a]);
@@ -5912,9 +5913,9 @@ const pvN=A=>A.reduce((t,a)=>t+a.c,0);
 const pvDays=(L,A)=>Math.max(1,Math.ceil(L/pvSp(A)));
 function pvCost(A,days){let w=0;for(const a of A)w+=a.c*(UNITS[a.u].cav?2:1);return{f:w?Math.max(1,Math.ceil(w*days/20)):0,g:100*days*(G.diff==='hard'?2:1)}}
 const PVGEN={'Запорозька Січ':'Січі','Самарський городок':'Самарського городка','Ординський стан':'Ординського стану'};
-function pvGen(tw){if(!tw)return 'міста';const n=tw.name;if(PVGEN[n])return PVGEN[n];const m=/^(\S+)ська паланка$/.exec(n);if(m)return m[1]+'ської паланки';return `міста «${n}»`}
+function pvGen(tw){if(!tw)return 'міста';if(tw.sh10!=null)return tw.gen;const n=tw.name;if(PVGEN[n])return PVGEN[n];const m=/^(\S+)ська паланка$/.exec(n);if(m)return m[1]+'ської паланки';return `міста «${n}»`}
 const pvArmyTxt=A=>A.map(a=>`${UNITS[a.u].n.toLowerCase()} (${a.c})`).join(', ');
-const pvWhat=v=>v.tr?`Торгова валка ${pvGen(G.towns[v.fi])}`:`Валка з ${pvGen(G.towns[v.fi])} до ${pvGen(G.towns[v.ti])}`;
+const pvWhat=v=>v.tr?`Торгова валка ${pvGen(G.towns[v.fi])}`:`Валка з ${pvGen(G.towns[v.fi])} до ${pvGen(pvT10(v))}`;
 const pvPeace=(a,b)=>typeof dvPeaceFoe==='function'&&dvPeaceFoe(a,b);
 const pvCanBack=v=>!v.tr&&!v.back&&v.done*2<v.L;
 function pvNews(t){(G.tnews||(G.tnews=[])).push(t)}
@@ -5922,13 +5923,13 @@ function pvFake(x,y,f,v){return{id:-78,x,y,fac:f,army:[],lots:1e9,alive:true,_pv
 function pvRoute(x,y,f,tx,ty,v){const D=dijk(pvFake(x,y,f,v),false,o=>!!o.roam);return route(D,tx,ty)}
 function pvVia(P){const s=[];const add=w=>{if(!s.includes(w))s.push(w)};let rd=0;for(const st of P){const t=G.t[st.y*W+st.x];if(t===9)add(BRG()?'міст':MAPK==='bug'||MAPK==='kalm'?'перевіз':'пором');else if(t===4)add('брід');else if(t===5)add('пороги');else if(t===8)rd++}
  return (s.length?`через ${s.length>1?s.slice(0,-1).join(', ')+' і '+s[s.length-1]:s[0]}`:'')+(rd*2>P.length?(s.length?', здебільшого шляхом':'здебільшого шляхом'):'')}
-function pvState(tw){const k=G.towns.indexOf(tw),oth=G.towns.filter(t=>t!==tw&&t.owner===G.pf);
+function pvState(tw){const k=G.towns.indexOf(tw),oth=G.towns.filter(t=>t!==tw&&t.owner===G.pf).concat(shan10T());
  if(!oth.length)return{ok:0,why:'Пересилати нікуди: іншого міста у вас поки немає.'};
  if(G.pvW&&G.pvW[k]===wk())return{ok:0,why:'Цього тижня з міста вже вирушала валка. Наступну можна послати з понеділка.'};
  if(pvN(tw.garr)<2)return{ok:0,why:'У гарнізоні замало війська: хоч один загін мусить лишитися в місті.'};
  return{ok:1}}
 function pvTownHtml(tw){const st=pvState(tw),k=G.towns.indexOf(tw);
- let h=`<h3>Переслати військо</h3><p class="hint">Частину гарнізону можна послати валкою до іншого вашого міста. Валка йде сама, без отамана, по 8 клітинок на день, а суто кінна на третину швидше. Дорогою її можуть перехопити ординці.</p><p><button data-a="pvs" class="pvbtn" ${st.ok?'':'disabled'}>Переслати військо</button></p>${st.why?`<p class="hint">${st.why}</p>`:''}`;
+ let h=`<h3>Переслати військо</h3><p class="hint">Частину гарнізону можна послати валкою до іншого вашого міста${Z10()?' чи шанця':''}. Валка йде сама, без отамана, по 8 клітинок на день, а суто кінна на третину швидше. Дорогою її можуть перехопити ординці.</p><p><button data-a="pvs" class="pvbtn" ${st.ok?'':'disabled'}>Переслати військо</button></p>${st.why?`<p class="hint">${st.why}</p>`:''}`;
  for(const v of pvL()){if(v.f!==G.pf||(v.fi!==k&&v.ti!==k))continue;const left=v.p?v.p.length:0,dl=Math.max(1,Math.ceil(left/pvSp(v.army)));
   h+=`<div class="pvrow"><span><b>${pvWhat(v)}</b>${v.back?', повертається':''}: ${pvArmyTxt(v.army)}. ${v.wait?'Стоїть під містом, бо в гарнізоні немає місця.':v.blk?'Шлях перекрито, валка чекає.':`Ще ${dl} ${plural(dl,'день','дні','днів')} дороги.`}</span>${pvCanBack(v)?`<button data-a="pvb" data-i="${v.id}">Розвернути</button>`:''}</div>`}
  return h}
@@ -5941,7 +5942,7 @@ function pvMini(cv,P,S,T){const c=cv.getContext('2d');let x0=Math.min(S.x,T.x),x
  for(const t of G.towns){if(t.x<x0||t.x>x1||t.y<y0||t.y>y1||!seen(t.x,t.y))continue;const r=k*(t===S||t===T?1.1:.8);c.fillStyle=FC[t.owner];c.fillRect(X(t.x)-r,Y(t.y)-r,r*2,r*2);c.lineWidth=2;c.strokeStyle=INK;c.strokeRect(X(t.x)-r,Y(t.y)-r,r*2,r*2)}
  c.font=`bold ${Math.max(11,Math.min(16,k*1.3))}px Georgia,serif`;c.textBaseline='bottom';for(const t of [S,T]){const tx=X(t.x),lab=t.name;c.textAlign=tx<cv.width/2?'left':'right';const ox=tx+(tx<cv.width/2?-k:k),oy=Y(t.y)-k*1.3;c.lineWidth=3;c.strokeStyle='#efe3c6';c.strokeText(lab,ox,oy);c.fillStyle=INK;c.fillText(lab,ox,oy)}}
 async function pvSendDlg(tw){const st=pvState(tw);if(!st.ok){await dlg('Переслати військо',`<p>${st.why}</p>`);return}
- const R=G.res[G.pf],G0=tw.garr,dests=G.towns.filter(t=>t!==tw&&t.owner===G.pf).map(t=>({t,P:pvRoute(tw.x,tw.y,G.pf,t.x,t.y)}));let sel=dests.findIndex(d=>d.P);if(sel<0){await dlg('Переслати військо','<p>До жодного іншого вашого міста зараз не пройти: дорогу перекрито.</p>');return}
+ const R=G.res[G.pf],G0=tw.garr,dests=G.towns.filter(t=>t!==tw&&t.owner===G.pf).concat(shan10T()).map(t=>({t,P:pvRoute(tw.x,tw.y,G.pf,t.x,t.y)}));let sel=dests.findIndex(d=>d.P);if(sel<0){await dlg('Переслати військо','<p>До жодного іншого вашого міста зараз не пройти: дорогу перекрито.</p>');return}
  const n=G0.map(()=>0);
  const html=`<p>Звідки: <b>${tw.name}</b>. Пересилають лише гарнізон, отаман лишається там, де стоїть.</p><h3>Куди</h3><div class="pvd">${dests.map((d,i)=>`<label class="pvr${d.P?'':' off'}"><input type="radio" name="pvd" value="${i}" ${i===sel?'checked':''} ${d.P?'':'disabled'}><span>${d.t.name}</span><small>${d.P?`${d.P.length} ${plural(d.P.length,'клітинка','клітинки','клітинок')}`:'шляху нема'}</small></label>`).join('')}</div>
 <h3>Кого послати</h3>${G0.map((a,i)=>`<div class="pvu"><canvas class="uc" data-u="${a.u}" width="88" height="88"></canvas><span>${UNITS[a.u].n}${UNITS[a.u].cav&&!/кінн/i.test(UNITS[a.u].n)?' <small>(кінні)</small>':''}</span><b data-pvv="${i}">0 <i class="pvz">з</i> ${a.c}</b><input type="range" min="0" max="${a.c}" value="0" data-pv="${i}" aria-label="Скільки послати: ${UNITS[a.u].n}"></div>`).join('')}
@@ -5962,11 +5963,11 @@ async function pvSendDlg(tw){const st=pvState(tw);if(!st.ok){await dlg('Пере
  const {A,d,days,C}=cur;if(R.g<C.g||(R.f||0)<C.f)return;R.g-=C.g;R.f=(R.f||0)-C.f;
  G0.forEach((a,i)=>{a.c-=n[i]});for(let i=G0.length-1;i>=0;i--)if(G0[i].c<=0)G0.splice(i,1);
  const k=G.towns.indexOf(tw);(G.pvW||(G.pvW={}))[k]=wk();G.pvId=(G.pvId||0)+1;
- const v={id:G.pvId,f:G.pf,fi:k,ti:G.towns.indexOf(d.t),x:tw.x,y:tw.y,army:A,acc:0,L:d.P.length,done:0,back:0,d0:G.day,face:d.t.x>=tw.x?1:-1,p:d.P.map(s=>[s.x,s.y])};pvL().push(v);
+ const v={id:G.pvId,f:G.pf,fi:k,ti:d.t.sh10!=null?k:G.towns.indexOf(d.t),...(d.t.sh10!=null?{sh10:d.t.sh10}:{}),x:tw.x,y:tw.y,army:A,acc:0,L:d.P.length,done:0,back:0,d0:G.day,face:d.t.x>=tw.x?1:-1,p:d.P.map(s=>[s.x,s.y])};pvL().push(v);
  sfx('coin');say(`${pvWhat(v)} вирушить уночі: ${days} ${plural(days,'день','дні','днів')} дороги.`)}
-function pvBack(v){const a=v.fi;v.fi=v.ti;v.ti=a;v.back=1;v.acc=0;v.blk=0;v.wait=0;const T=G.towns[v.ti];const P=T&&pvRoute(v.x,v.y,v.f,T.x,T.y,v);v.p=P?P.map(s=>[s.x,s.y]):[];if(v.f===G.pf)say(`Валка повертає назад до ${pvGen(T)}.`)}
+function pvBack(v){delete v.sh10;const a=v.fi;v.fi=v.ti;v.ti=a;v.back=1;v.acc=0;v.blk=0;v.wait=0;const T=G.towns[v.ti];const P=T&&pvRoute(v.x,v.y,v.f,T.x,T.y,v);v.p=P?P.map(s=>[s.x,s.y]):[];if(v.f===G.pf)say(`Валка повертає назад до ${pvGen(T)}.`)}
 function pvDrop(v){const L=pvL(),i=L.indexOf(v);if(i>=0)L.splice(i,1)}
-async function pvInfo(v){for(;;){const T=G.towns[v.ti],left=v.p?v.p.length:0,dl=Math.max(1,Math.ceil(left/pvSp(v.army))),can=pvCanBack(v),esc=myHeroes().find(h=>chebD(h,v)<=1),btns=[];
+async function pvInfo(v){for(;;){const T=pvT10(v),left=v.p?v.p.length:0,dl=Math.max(1,Math.ceil(left/pvSp(v.army))),can=pvCanBack(v),esc=myHeroes().find(h=>chebD(h,v)<=1),btns=[];
  if(can)btns.push('Розвернути назад');if(esc)btns.push(`Віддати отаманові`);btns.push('Закрити');
  const c=await dlg('Валка',`<p><b>${pvWhat(v)}</b>${v.back?', повертається назад':''}.</p><p>Військо: ${pvArmyTxt(v.army)}. ${v.wait?`Валка вже біля ${pvGen(T)}, але в гарнізоні шість різних загонів, і стати нема куди. Звільніть місце у вкладці «Залога».`:v.blk?'Шлях перекрито, валка чекає, поки дорога звільниться.':`Ще ${dl} ${plural(dl,'день','дні','днів')} дороги.`}</p><p class="hint">${can?'Валка не пройшла й половини шляху, тож її ще можна розвернути. Харчі й золото за дорогу вже витрачено.':v.back?'':'Валка пройшла понад половину шляху, тож розвертати її пізно.'}${esc?` ${esc.name} стоїть поруч: може забрати військо з валки до себе, а поки стоїть поруч, захищатиме її в бою.`:''}</p>`,btns);
  const b=btns[c];if(b==='Розвернути назад'){pvBack(v);refresh();return}
@@ -5974,7 +5975,7 @@ async function pvInfo(v){for(;;){const T=G.towns[v.ti],left=v.p?v.p.length:0,dl=
  return}}
 /* бій валки: напасник (мурза чи загін) проти валки; отаман поруч б’ється разом із нею */
 async function pvFight(v,att){const L=pvL();if(!L.includes(v)||!v.army.length)return;
- const e=att.h,o=att.o,me=v.f===G.pf&&!window.DPSIM,esc=G.heroes.find(x=>x.alive&&x.fac===v.f&&chebD(x,v)<=1),S0=G.towns[v.fi],T0=G.towns[v.ti];
+ const e=att.h,o=att.o,me=v.f===G.pf&&!window.DPSIM,esc=G.heroes.find(x=>x.alive&&x.fac===v.f&&chebD(x,v)<=1),S0=G.towns[v.fi],T0=pvT10(v);
  const who=e?e.name:o.roam?'Ординський чамбул':UNITS[o.u].n;if(o&&o.hid)o.hid=0;
  if(v.f===G.pf)reveal(v.x,v.y,2);
  if(me){centerOn(v.x,v.y);refresh();sfx('hit');await dlg('Валку перехоплено!',`<p>${pvWhat(v)} потрапила в біду: ${e?`${e.name} зі своїм військом нападає на неї`:o.roam?'на неї налетів ординський чамбул':`на неї напали ${UNITS[o.u].n.toLowerCase()}`}.</p><p>${esc?`${esc.name} стоїть поруч і стає до бою разом із валкою.`:'Валка йде без отамана: бойовий дух і удача звичайні, без чар і без умінь отамана.'}</p>`,['До бою'])}
@@ -6010,15 +6011,15 @@ const pvOnScr=(x,y)=>typeof mc!=='undefined'&&mc&&x*ts-cam.x>-ts&&x*ts-cam.x<mc.
 async function pvStep(v,x,y){if(x!==v.x)v.face=x>v.x?1:-1;
  if(!window.DPSIM&&v.f===G.pf&&pvOnScr(v.x,v.y)&&!$('#scrMap').classList.contains('hide')){const x0=v.x,y0=v.y,t0=performance.now(),ms=170;for(;;){const t=Math.min(1,(performance.now()-t0)/ms);v.ax=x0+(x-x0)*t;v.ay=y0+(y-y0)*t;try{drawMap()}catch(e){}if(t>=1)break;await sleep(16)}delete v.ax;delete v.ay}
  v.x=x;v.y=y;if(v.f===G.pf)reveal(x,y,2)}
-async function pvArrive(v,T){const left=[],got=[],hh=heroAt(T.x,T.y);
+async function pvArrive(v,T){if(T.sh10!=null){pvArr10(v,T);return}const left=[],got=[],hh=heroAt(T.x,T.y);
  for(const a of v.army){if(addStack(T.garr,a.u,a.c)||(hh&&hh.fac===v.f&&addStack(hh.army,a.u,a.c)))got.push(a);else left.push(a)}
  const n=pvN(got),S=G.towns[v.fi];
  if(got.length&&v.f===G.pf)pvNews(`${v.back===1||S===T?'Валка повернулася до':v.back===2?`Валка з ${pvGen(S)} звернула з дороги й дійшла до`:`Валка з ${pvGen(S)} дійшла до`} ${pvGen(T)}: гарнізон поповнили ${pvArmyTxt(got)}.`);
  if(left.length){v.army=left;v.acc=0;if(!v.wait&&v.f===G.pf)pvNews(`Валка дійшла до ${pvGen(T)}, але в гарнізоні вже шість різних загонів, тож ${pvArmyTxt(left)} чекають під містом. Звільніть місце у вкладці «Залога», і валка ввійде в місто наступного ранку.`);v.wait=1;return}
  pvDrop(v)}
-async function pvMove(v){const L=pvL();let T=G.towns[v.ti];
- if(!T||T.owner!==v.f){const own=G.towns.filter(t=>t.owner===v.f);if(!own.length){pvDrop(v);if(v.f===G.pf)pvNews(`${pvWhat(v)} не має куди йти: усі міста втрачено, і люди розбрелися степом.`);return}
-  const alt=own.reduce((a,b)=>chebD(b,v)<chebD(a,v)?b:a);if(v.f===G.pf)pvNews(`${T?`Місто «${T.name}»`:'Місто'} уже не ваше, тож валка ${alt===G.towns[v.fi]?'вертається до':'звертає до'} ${pvGen(alt)}.`);v.ti=G.towns.indexOf(alt);v.back=2;T=alt}
+async function pvMove(v){const L=pvL();let T=pvT10(v);
+ if(!T||T.owner!==v.f){if(v.sh10!=null&&v.f===G.pf)pvNews('Шанця, до якого йшла валка, уже немає, тож вона вертає до міста.');const s10=v.sh10!=null;delete v.sh10;const own=G.towns.filter(t=>t.owner===v.f);if(!own.length){pvDrop(v);if(v.f===G.pf)pvNews(`${pvWhat(v)} не має куди йти: усі міста втрачено, і люди розбрелися степом.`);return}
+  const alt=own.reduce((a,b)=>chebD(b,v)<chebD(a,v)?b:a);if(v.f===G.pf&&!s10)pvNews(`${T?`Місто «${T.name}»`:'Місто'} уже не ваше, тож валка ${alt===G.towns[v.fi]?'вертається до':'звертає до'} ${pvGen(alt)}.`);v.ti=G.towns.indexOf(alt);v.back=2;T=alt}
  v.acc=(v.acc||0)+pvSp(v.army);const n=Math.floor(v.acc+1e-9);v.acc-=n;
  for(let k=0;k<n&&L.includes(v)&&!G.over;k++){const P=pvRoute(v.x,v.y,v.f,T.x,T.y,v);
   if(!P){if(!v.blk&&v.f===G.pf){let fl=false;if(floodOn()){window.__noFlood=1;try{fl=!!pvRoute(v.x,v.y,v.f,T.x,T.y,v)}finally{window.__noFlood=0}}pvNews(fl?`${pvWhat(v)} стоїть: повінь залила броди. Коли вода спаде, валка рушить далі сама.`:`${pvWhat(v)} стоїть: шлях перекрито. Розчистіть дорогу або розверніть валку.`)}v.blk=1;v.acc=0;break}v.blk=0;
@@ -6726,7 +6727,7 @@ const perform090=perform;perform=async function(u,a){if(B&&B.say90&&B.vis){bsay(
  if(B&&B.plan&&a&&a.t==='shoot'&&B.round===1&&B.plan[u.side]==='grad'&&(UNITS[u.u].bow||u.u==='nogai')&&u.c>0&&u.shots>0&&a.tg&&a.tg.c>0&&!u.grad90){u.grad90=1;u.shots--;const m0=u.dmM;u.dmM=(m0||1)*.4;try{if(B.vis)await sleep(180);await strike(u,a.tg,true)}finally{u.dmM=m0}}};
 /* 9.0: бій на переправі — посеред поля ріка, брід чи міст */
 function riv90Detect(ax,ay,dx,dy){if(!G||!G.t||window.RIV90OFF)return null;if(typeof iceOn==='function'&&iceOn())return null;const T=(x,y)=>(x>=0&&y>=0&&x<W&&y<H)?G.t[y*W+x]:-1,C=t=>t===4||t===9;
- for(const [x,y] of [[dx,dy],[ax,ay]]){const t=T(x,y);if(t===4)return 'ford';if(t===9&&BRG())return 'bridge'}return null}
+ for(const [x,y] of [[dx,dy],[ax,ay]]){const t=T(x,y);if(t===4||per10At(x,y))return 'ford';if(t===9&&BRG())return 'bridge'}return null}
 window.DP90={riv:riv90Detect};
 function riv90In(u){return !!(B&&B.riv90&&B.riv90.sh&&u&&B.riv90.sh.has(K(u.x,u.y)))}
 function riv90Init(){const R=window.BRIV90;window.BRIV90=null;B.riv90=null;if(!R||B.walls||B.drill)return;const br=R==='bridge';B.riv90={br,sh:new Set()};
@@ -7408,10 +7409,10 @@ window.DP97=Object.assign(window.DP97||{},{skak97:u=>skak97(u),lit97Html:()=>lit
 
 /* ===== 9.8: «Сторожова лінія», етап 1 — три землі (лише на мапі з прапорцем liniia) ===== */
 const LIN98=()=>!!(typeof G!=='undefined'&&G&&MAPS[MAPK]&&MAPS[MAPK].liniia&&!window.LIN98OFF);
-const LR98={town:8,tower:5,zas:6,kar:6};
+const LR98={town:8,tower:5,zas:6,kar:6,shan:7};
 let L98=null;
 function src98(f){const S=[];for(const t of G.towns)if(t.owner===f)S.push([t.x,t.y,LR98.town]);
- for(const o of G.objs){if(o.gone)continue;if(o.t==='tower'&&o.owner===f)S.push([o.x,o.y,f==='sich'?LR98.tower:LR98.kar]);else if(o.t==='zasika'&&o.owner===f&&o.garr&&o.garr.length)S.push([o.x,o.y,LR98.zas])}return S}
+ for(const o of G.objs){if(o.gone)continue;if(o.t==='tower'&&o.owner===f)S.push([o.x,o.y,f==='sich'?LR98.tower:LR98.kar]);else if(o.t==='zasika'&&o.owner===f&&o.garr&&o.garr.length&&!off10(o))S.push([o.x,o.y,o.lv===2?LR98.shan:LR98.zas])}return S}
 /* 1 — козацька земля, 2 — ординська, 0 — Дике Поле; порубіжжя належить тому, чиїх джерел над ним більше */
 function land98(){if(!LIN98())return null;const S=src98('sich'),O=src98('orda'),key=MAPK+'|'+S.map(q=>q.join(',')).join(';')+'|'+O.map(q=>q.join(',')).join(';');if(L98&&L98.key===key)return L98.a;
  const cs=new Uint8Array(W*H),co=new Uint8Array(W*H);
@@ -7531,14 +7532,14 @@ function lin981Mini(c,k){if(window.MEZ981OFF||!LIN98())return;const Z=z981();if(
 const PRY99=h=>!!(h&&LIN98()&&h.alive&&h.fac===G.pf&&G.diff!=='easy'&&(!window.DPSIM||window.PRY99SIM)&&!window.PRY99OFF);
 function pryMax(){return 4+(G.towns.some(t=>t.owner===G.pf&&t.built&&t.built.vozy)?1:0)}
 const pryRate=k=>k==='own'?0:k==='wild'?.5:1;
-function pryRefill(h){if(land98At(h.x,h.y,h.fac)==='own')return 'own';if(zasL(h.fac).some(o=>o.garr&&o.garr.length&&Math.max(Math.abs(o.x-h.x),Math.abs(o.y-h.y))<=1))return 'zas';
+function pryRefill(h){if(land98At(h.x,h.y,h.fac)==='own')return 'own';if(zasL(h.fac).some(o=>o.garr&&o.garr.length&&!off10(o)&&Math.max(Math.abs(o.x-h.x),Math.abs(o.y-h.y))<=1))return 'zas';
  const v=(typeof pvL==='function'?pvL():[]).find(q=>q.f===h.fac&&!q.tr&&Math.max(Math.abs(q.x-h.x),Math.abs(q.y-h.y))<=1);if(v)return 'valka';return null}
 /* скільки припасу треба, щоб із клітинки дійти до найближчого свого краю чи засіки */
 let RET99=null;
 function pryRet(h){const a=land98();if(!a)return null;const mp=Math.max(30,hMp(h)),key=L98.key+'|'+mp+'|'+zasL(h.fac).length+'|'+(floodOn()?1:0)+'|'+(iceOn()?1:0);if(RET99&&RET99.key===key)return RET99.R;
  const own=h.fac==='sich'?1:2,R=new Float32Array(W*H).fill(Infinity),Q=[];
  for(let i=0;i<W*H;i++)if(a[i]===own){R[i]=0;Q.push(i)}
- for(const o of zasL(h.fac))if(o.garr&&o.garr.length)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=o.x+dx,y=o.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(R[i]>0){R[i]=0;Q.push(i)}}
+ for(const o of zasL(h.fac))if(o.garr&&o.garr.length&&!off10(o))for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=o.x+dx,y=o.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const i=y*W+x;if(R[i]>0){R[i]=0;Q.push(i)}}
  /* Дейкстра простою чергою: клітинок мало */
  const done=new Uint8Array(W*H);const heap=[...Q];
  while(heap.length){let bi=0;for(let j=1;j<heap.length;j++)if(R[heap[j]]<R[heap[bi]])bi=j;const i=heap[bi];heap[bi]=heap[heap.length-1];heap.pop();if(done[i])continue;done[i]=1;const x=i%W,y=(i-x)/W;
@@ -7564,7 +7565,7 @@ function pryDay(h){if(!PRY99(h))return;const mx=pryMax();if(h.pry==null){h.pry=m
 {const _mh99=moveHero;moveHero=async function(h,path,P){try{if(P&&PRY99(h)&&path&&path.length&&!window.DPSIM){if(h.pry==null)h.pry=pryMax();const cur=pryNeed(h,h.x,h.y);
   if(cur<=h.pry+1e-6){const k=path.findIndex(st=>pryNeed(h,st.x,st.y)>h.pry+1e-6);
    if(k>=0&&h.pryAsk!==G.day+':'+path[path.length-1].x+','+path[path.length-1].y){const st=path[k],need=pryNeed(h,st.x,st.y);
-    const c=await dlg('Припасу не вистачить',`<p>Військо має припасу на ${pryFmt(h.pry)}. Далі шлях веде так глибоко, що на дорогу назад до свого краю чи засіки треба буде припасу на ${pryFmt(Math.ceil(need*2-1e-6)/2)}.</p><p>Без припасу військо щодня тратить десяту частину людей, і бойовий дух падає.</p><p><b>Що допоможе:</b> узяти спершу ближче місто, бо його околиці стануть вашим краєм; поставити засіку біля броду чи мосту на шляху${pryMax()<5?'; збудувати в місті Возовий табір, тоді припасу буде на 5 днів':''}.</p>`,['Іти далі','Зупинитися тут']);
+    const c=await dlg('Припасу не вистачить',`<p>Військо має припасу на ${pryFmt(h.pry)}. Далі шлях веде так глибоко, що на дорогу назад до свого краю чи засіки треба буде припасу на ${pryFmt(Math.ceil(need*2-1e-6)/2)}.</p><p>Без припасу військо щодня тратить десяту частину людей, і бойовий дух падає.</p><p><b>Що допоможе:</b> узяти спершу ближче місто, бо його околиці стануть вашим краєм; поставити засіку біля броду чи мосту на шляху${Z10()?' або укріпити її до шанця':''}${pryMax()<5?'; збудувати в місті Возовий табір, тоді припасу буде на 5 днів':''}.</p>`,['Іти далі','Зупинитися тут']);
     h.pryAsk=G.day+':'+path[path.length-1].x+','+path[path.length-1].y;
     if(c!==0){path=path.slice(0,k);if(!path.length){UI.path=null;UI.dest=null;refresh();return}}}}}}catch(e){console.error(e)}
  return _mh99(h,path,P)}}
@@ -10612,6 +10613,201 @@ function pry917(h){const s=pryRefill(h),own=s==='own',zas=s==='zas';
  if(!own&&!zas)return 'Припасу: '+pryFmt(h.pry);
  if(h.pry<pryMax()-.01)return `Припасу: ${pryFmt(h.pry)}, завтра ${pryFmt(pryMax())}`;
  return own?'Припас необмежений':'Припас дає засіка'}
+
+/* ===== 10.0: «Сторожова лінія», етап 3 — будуємо лінію (лише нові ігри на «Чорному шляху»; вимикач Z10OFF) ===== */
+function Z10(){return !!(typeof G!=='undefined'&&G&&G.z10&&MAPS[MAPK]&&MAPS[MAPK].liniia===2)}
+/* два броди прибрано: Верхньоінгулецький і Філонів. F10 — для замірів: повернути котрийсь */
+const CUT10={'26,14':'Верхньоінгулецький','27,37':'Філонів'};
+function cutL10(){return Object.keys(CUT10).filter(k=>!(window.F10||[]).includes(CUT10[k]))}
+function cut10(x,y){return !!G.z10&&cutL10().some(k=>{const [a,b]=k.split(',').map(Number);return Math.max(Math.abs(a-x),Math.abs(b-y))<=1})}
+function map10(){lab10(G.z10);if(!G.z10)return;for(const k of cutL10()){const [x,y]=k.split(',').map(Number);if(G.t[y*W+x]===4)G.t[y*W+x]=3}}
+/* перелази: клітинка річки, якою переходять лише чамбули й кінні загони без піхоти та гармат */
+const PER10=[[38,26,'Інгулецький'],[22,32,'Інгульський'],[39,3,'Базавлуцький']];
+let LAB10Z=null,LAB10S=null;
+function lab10(z){if(MAPK!=='chsh2'){LAB10Z=null;return}const L=MAPS.chsh2.LABELS;if(!LAB10S)LAB10S=[...L.filter(q=>!/^(Верхньоінгулецький|Філонів)\n/.test(q.t)),{t:'Інгулецький\nперелаз',x:35.7,y:25.6,s:.2,i:1},{t:'Інгульський\nперелаз',x:25.3,y:31.2,s:.2,i:1},{t:'Базавлуцький\nперелаз',x:41.4,y:3.2,s:.2,i:1}];
+ LABELS=z?LAB10S:L;if(LAB10Z!==!!z){LAB10Z=!!z;mapReset()}}
+function per10At(x,y){return Z10()&&!window.PER10OFF?PER10.find(p=>p[0]===x&&p[1]===y)||null:null}
+let PER10I=null,PER10N=0;
+function cavOnly10(A){return !!(A&&A.length&&A.every(a=>UNITS[a.u]&&UNITS[a.u].cav))}
+function per10Ok(h,nz){if(!h||h._pv||PER10N)return false;if(h.army)return cavOnly10(h.army);return h.fac==='neutral'&&nz===CH90}
+function per10Set(h,nz){if(!Z10()||window.PER10OFF||!per10Ok(h,nz))return null;return PER10I||(PER10I=new Set(PER10.map(p=>p[1]*64+p[0])))}
+function t10(h,x,y){return per10At(x,y)&&per10Ok(h)?4:G.t[y*W+x]}
+/* ясирний караван іде пішки, тож перелазом не може */
+{const _c=convTurn;convTurn=async function(){PER10N++;try{return await _c.apply(this,arguments)}finally{PER10N--}}}
+/* посеред ріки чамбул не ночує: виїздить на берег, ближчий до цілі */
+function per10Off(o){if(o.gone||!per10At(o.x,o.y))return;const q=o.tgt!=null&&G.objs.find(z=>z.id===o.tgt)||G.towns.find(t=>t.owner===G.pf)||o;let b=null,bd=1e9;
+ for(let r=1;r<3&&!b;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=o.x+i,y=o.y+j;if(x<0||y<0||x>=W||y>=H||isWater(G.t[y*W+x])||TCOST[G.t[y*W+x]]===Infinity||objAt(x,y)||townAt(x,y)||heroAt(x,y))continue;const d=Math.hypot(x-q.x,y-q.y);if(d<bd){bd=d;b=[x,y]}}
+ if(b){o.x=b[0];o.y=b[1]}}
+{const _r=roamTurn;roamTurn=async function(){await _r.apply(this,arguments);if(Z10())for(const o of G.objs)if(o.roam)per10Off(o)}}
+{const _p=palTurn;palTurn=async function(){await _p.apply(this,arguments);if(Z10())for(const o of G.objs)if(o.palM)per10Off(o)}}
+/* вежа, засіка чи шанець ближче 8 клітинок бачить, хто перейшов */
+const per10Eye=(x,y)=>G.objs.find(q=>!q.gone&&q.owner===G.pf&&(q.t==='tower'||q.t==='zasika'&&q.garr&&q.garr.length)&&Math.max(Math.abs(q.x-x),Math.abs(q.y-y))<=8);
+{const _s=ch90Step;ch90Step=async function(o){const p=o&&per10At(o.x,o.y);if(p&&o.pr10!==G.day){o.pr10=G.day;(window.PER10C||(window.PER10C={}))[p[2]]=(window.PER10C[p[2]]||0)+1;const e=per10Eye(o.x,o.y);if(e){reveal(o.x,o.y,1);news981(`Сторожа ${e.t==='tower'?'з вежі':e.lv===2?'шанця':'засіки'} бачила, як чамбул (${o.c} ${plural(o.c,'вершник','вершники','вершників')}) перейшов ріку ${p[2].replace(/ий$/,'им')} перелазом.`)}}return _s.apply(this,arguments)}}
+{const _d=describe;describe=function(x,y){const p=per10At(x,y);if(!p||!seen(x,y))return _d.apply(this,arguments);return `${p[2]} перелаз. ${floodOn()?'Повінь залила його: до четверга тут не перейти. ':'Тут ріку переходять лише чамбули й кінні загони без піхоти та гармат, поволі, як бродом. '}Ваша вежа, засіка чи шанець ближче 8 клітинок побачить, хто перейшов.`}}
+
+
+/* 10.0: вежа на кургані, біля кам'яної баби чи на високій могилі. Об'єкт стає вежею й пам'ятає, чим був (k10); надбавка могили лишається (by) */
+const TW10T=new Set(['kurgan','baba','savur','kammoh']),TW10C={g:500,w:5};let TW10Q=0;
+const tw10Pl=o=>({baba:'біля кам’яної баби',savur:'на могилі Павлюка',kammoh:'на Литій могилі'})[o.k10||o.t]||'на кургані';
+const gua10N=()=>6+4*wk();
+function tw10Can(h){if(!h||!Z10()||h.fac!==G.pf||G.pf!=='sich')return null;return G.objs.find(o=>!o.gone&&TW10T.has(o.t)&&o.x===h.x&&o.y===h.y)||null}
+const tw10Ok=()=>{const R=G.res[G.pf];return R.g>=TW10C.g&&(R.w||0)>=TW10C.w};
+const tw10Txt=()=>`<p><b>Сигнальна вежа.</b> Тут можна поставити вежу за ${TW10C.g} золота й ${TW10C.w} дерева, на це піде решта дня. Земля довкола на 5 клітинок стане вашим краєм, вартові здалека побачать чамбул, а малий, до ${gua10N()} вершників, відіб’ють самі.</p>${tw10Ok()?'':'<p class="bad">Поки що бракує золота чи дерева.</p>'}`;
+async function mog10(h,o,t,html){if(!Z10()||TW10Q||window.DPSIM||h.fac!==G.pf||G.pf!=='sich')return dlg(t,html);
+ const ok=tw10Ok(),c=await dlg(t,html+tw10Txt(),ok?['Поставити вежу','Іти далі']:['Добре']);if(ok&&c===0)await tw10Do(h,o);return 0}
+async function tw10Ask(h,o){if(!o)return;const ok=tw10Ok(),c=await dlg('Сигнальна вежа',tw10Txt(),ok?['Поставити вежу','Іти далі']:['Добре']);if(ok&&c===0)await tw10Do(h,o)}
+async function tw10Do(h,o){const R=G.res[h.fac];if(!TW10T.has(o.t)||R.g<TW10C.g||(R.w||0)<TW10C.w)return false;R.g-=TW10C.g;R.w-=TW10C.w;o.k10=o.t;o.t='tower';o.owner=h.fac;if(!o.by)o.by=[];h.mp=0;(G.st10||(G.st10={})).tw=(G.st10.tw||0)+1;
+ if(h.fac===G.pf){reveal(o.x,o.y,7);sfx('build');say(`Вежу поставлено ${tw10Pl(o)}. Довкола неї тепер ваш край.`);refresh();if(!window.DPSIM)save()}return true}
+/* спалено: могила лишається на місці */
+function tw10Burn(o){if(!o.k10)return;o.t=o.k10;delete o.k10;delete o.lit;o.owner=null}
+{const _v=visit;visit=async function(h,o){if(!o||!Z10())return _v.apply(this,arguments);const P=h.fac===G.pf;
+ if(o.t==='tower'&&o.k10){
+  if(o.owner!==h.fac){if(!P&&dvPeaceFoe(h.fac,o.owner))return;const w=dirTxt(G.towns.find(t=>t.owner===G.pf)||o,o),pl=tw10Pl(o);tw10Burn(o);if(!P)pvNews(`${h.name} спалив вашу вежу ${pl} ${w} від Січі. Могила лишилася, тож вежу можна поставити знову.`);refresh();return}
+  if(!o.by.includes(h.id)){o.t=o.k10;TW10Q++;try{await _v.apply(this,arguments)}finally{o.t='tower';TW10Q--}}else if(P)say(`Ваша вежа ${tw10Pl(o)}.`);return}
+ const old=P&&TW10T.has(o.t)&&o.by&&o.by.includes(h.id);await _v.apply(this,arguments);if(old&&!window.DPSIM&&G.pf==='sich'&&tw10Can(h)===o)await tw10Ask(h,o)}}
+/* сторожа вежі: малий чамбул відіб'є сама */
+function gua10(o,q){if(!Z10()||!q||q.t!=='tower'||q.owner!==G.pf||G.pf!=='sich'||chebD(o,q)>1||o.c>gua10N())return false;const n=o.c;q.figS=G.day+3;o.tgt=null;o.c=Math.floor(o.c*.7);if(o.c<6)o.gone=true;
+ (G.st10||(G.st10={})).gu=(G.st10.gu||0)+1;const quest=(G.quests||[]).find(x=>x.id===o.id);if(o.gone&&quest)G.quests.splice(G.quests.indexOf(quest),1);
+ news981(`Сторожа вежі ${dirTxt(G.towns.find(t=>t.owner===G.pf)||q,q)} від Січі відбила чамбул (${n} ${plural(n,'вершник','вершники','вершників')}). ${o.gone?'Решта розбіглася степом.':'Він утратив людей і відійшов.'}`);return true}
+{const _d=describe;describe=function(x,y){const t=_d.apply(this,arguments);try{if(!Z10()||!seen(x,y))return t;const o=objAt(x,y);if(!o)return t;
+ if(o.t==='tower'&&o.owner===G.pf)return t.replace('Сигнальна вежа (фігура) — належить: Січ.',o.k10?`Ваша сигнальна вежа ${tw10Pl(o)}.`:'Ваша сигнальна вежа.').replace('Запаліть її, і з неї видно далеко довкола, а вартові дадуть знати, коли поблизу з’явиться чамбул.',`Чамбул до ${gua10N()} вершників сторожа відіб’є сама, про більший дасть знати.`);
+ if(TW10T.has(o.t)&&G.pf==='sich')return t+` Отаман може поставити тут вежу: ${TW10C.g} золота й ${TW10C.w} дерева.`}catch(e){}return t}}
+
+
+/* 10.0: засіка на шляху, у проході чи біля своєї вежі; шанець; утримання */
+const UP10={zas:30,shan:80,...(window.UP10K||{})},SH10={g:1000,i:6};
+const PAS10=[[15,19,'Степових воріт'],[19,23,'Боківського обходу'],[28,1,'верхів’я Жовтої']];
+/* назви місць у родовому: «шанець біля …» */
+const PL10=[[30,12,'Жовтоводського броду'],[37,13,'Саксаганського броду'],[26,14,'Верхньоінгулецького броду'],[27,23,'Боківського броду'],[33,20,'Перевізького броду'],[47,37,'Давидового броду'],[27,37,'Філонового броду'],[9,5,'Чигиринського мосту'],[60,43,'Таванського перевозу'],...PAS10,...PER10.map(p=>[p[0],p[1],p[2].replace(/ий$/,'ого')+' перелазу'])];
+function zasMax(){return Z10()&&G.diff!=='hard'?4:ZASMAX}
+const off10=o=>!!(o&&o.un10&&o.un10>=G.day);
+let TR10=null;
+function road10(x,y){if(G.t[y*W+x]===8)return true;if(!TR10){TR10=new Set();for(const p of MAPS.chsh2.deco.tr)for(const [a,b] of p)TR10.add(a+','+b)}for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(TR10.has((x+i)+','+(y+j)))return true;return false}
+const pass10=(x,y)=>PAS10.some(p=>Math.max(Math.abs(p[0]-x),Math.abs(p[1]-y))<=1);
+const twr10=(x,y)=>G.objs.some(o=>!o.gone&&o.t==='tower'&&o.owner===G.pf&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<=2);
+const perN10=(x,y)=>!window.PER10OFF&&PER10.some(p=>Math.max(Math.abs(p[0]-x),Math.abs(p[1]-y))<=1);
+function zas10Spot(x,y){return Z10()&&(perN10(x,y)||pass10(x,y)||land98At(x,y,G.pf)==='own'&&(road10(x,y)||twr10(x,y)))}
+function zasPl(x,y){const t=zasCross(x,y);if(t||!Z10())return 'над '+(t===9?(BRG()?'мостом':'перевозом'):'бродом');return perN10(x,y)?'над перелазом':pass10(x,y)?'у проході між верхів’ями річок':road10(x,y)?'на шляху':'біля вашої вежі'}
+const near10=(x,y)=>{const p=PL10.find(q=>Math.max(Math.abs(q[0]-x),Math.abs(q[1]-y))<=2&&!cut10(q[0],q[1]));return p?p[2]:''};
+const nm10=o=>{const n=near10(o.x,o.y);return n?` біля ${n}`:` ${dirTxt(G.towns.find(t=>t.owner===G.pf)||o,o)} від Січі`};
+/* скільки людей треба, щоб відбити чамбул (за пробними боями) */
+const chN10=()=>`Цього тижня в чамбулі до ${Math.max(6,Math.round((8+4*wk())*CFG().mon))} вершників. Щоб відбитися, засіці треба приблизно стільки ж людей, а шанцю на чверть менше.`;
+/* шанці як ціль валки */
+const pseu10=o=>({sh10:o.id,name:'Шанець'+nm10(o),gen:'шанця'+nm10(o),x:o.x,y:o.y,owner:o.owner,garr:o.garr});
+function shan10T(){return Z10()?zasL(G.pf).filter(o=>o.lv===2).map(pseu10):[]}
+function pvT10(v){if(v.sh10==null)return G.towns[v.ti];const o=G.objs.find(q=>q.id===v.sh10&&!q.gone&&q.t==='zasika');return o?pseu10(o):null}
+function pvArr10(v,T){const o=G.objs.find(q=>q.id===T.sh10),left=[],got=[];for(const a of v.army)(addStack(o.garr,a.u,a.c)?got:left).push(a);
+ if(!v.wait){o.zp10=G.day+7;pvNews(`Валка дійшла до ${T.gen}${got.length?`: залогу поповнили ${pvArmyTxt(got)}`:''}. Вона привезла й харчі: тиждень ваші отамани беруть біля цього шанця припасу на день більше.`)}
+ if(left.length){v.army=left;v.acc=0;if(!v.wait)pvNews(`У шанці вже шість різних загонів, тож ${pvArmyTxt(left)} чекають під валом. Заведіть туди отамана й звільніть місце.`);v.wait=1;return}pvDrop(v)}
+/* харчі з валки: біля такого шанця припасу на день більше */
+{const _p=pryDay;pryDay=function(h){const was=h.pry;_p.apply(this,arguments);if(!Z10()||h.pry==null||!PRY99(h))return;const mx=pryMax();if(zasL(h.fac).some(o=>o.lv===2&&!off10(o)&&o.garr.length&&o.zp10>=G.day&&chebD(o,h)<=1))h.pry=mx+1;else if(was>mx&&pryRefill(h))h.pry=Math.min(was,mx+1)}}
+/* своя засіка: обмін, шанець, розібрати */
+async function zas10Own(h,o){const S=o.lv===2,n=S?'Шанець':'Засіка',R=G.res[G.pf],bs=['Обмін військом'];if(!S)bs.push('Укріпити до шанця');bs.push(S?'Розібрати шанець':'Розібрати засіку','Іти далі');
+ const c=await dlg(n,`<p>${n}${near10(o.x,o.y)?nm10(o):' '+zasPl(o.x,o.y)}. Залога: ${o.garr.length?pvArmyTxt(o.garr):'порожньо'}. Утримання: ${S?UP10.shan:UP10.zas} золота на день.</p>${off10(o)?`<p class="bad">За утримання не заплачено: до ${o.un10+1}-го дня ${S?'шанець':'засіка'} не тримає землі й не дає припасу${S?', і вороги біля нього не спиняються':''}.</p>`:''}${S?`<p>За валом залога дістає вдвічі менше шкоди. Ворожий отаман, що підійшов до шанця, далі цього дня не йде.${o.zp10>=G.day?' Є харчі з валки: біля шанця припасу на день більше.':''}</p>`:`<p><b>Шанець</b> коштує ще ${fmt(SH10.g)} золота й ${SH10.i} заліза, а утримання ${UP10.shan} золота на день. За його валом залога дістає вдвічі менше шкоди, а ворожий отаман, що підійшов, далі цього дня не йде. Ваш край довкола ширший, і з міста сюди можна слати валку з людьми й харчами.</p>`}<p>${chN10()}</p>`,bs);
+ const b=bs[c];
+ if(c===0){await armyMgr(n,[{lab:h.name,army:h.army,keep:true},{lab:S?'Залога шанця':'Залога засіки',army:o.garr,keep:false}],'Оберіть загін, потім торкніться порожнього місця чи такого самого загону в іншому ряду.');if(!o.garr.length&&await dlg(n,`<p>${S?'У шанці':'У засіці'} нікого не лишилося. Розібрати ${S?'його':'її'}?</p>`,['Розібрати','Лишити порожньою'.replace('порожньою',S?'порожнім':'порожньою')])===0)o.gone=true}
+ else if(b==='Укріпити до шанця'){if(!(await shan10Do(h,o)))await dlg('Шанець',`<p>${!o.garr.length?'У засіці порожньо. Спершу лишіть у ній залогу.':`Бракує золота чи заліза: треба ${fmt(SH10.g)} золота й ${SH10.i} заліза.`}</p>`)}
+ else if(b&&b.startsWith('Розібрати')){for(const a of o.garr.slice())if(addStack(h.army,a.u,a.c))o.garr.splice(o.garr.indexOf(a),1);o.gone=true;say(`${S?'Шанець':'Засіку'} розібрали${o.garr.length?'. Частина залоги не вмістилася у війську й пішла на Січ.':', залога пристала до війська.'}`)}
+ refresh()}
+async function shan10Do(h,o){const R=G.res[h.fac];if(!Z10()||o.lv===2||!o.garr.length||R.g<SH10.g||(R.i||0)<SH10.i)return false;R.g-=SH10.g;R.i-=SH10.i;o.lv=2;h.mp=0;(G.st10||(G.st10={})).sh=(G.st10.sh||0)+1;if(window.DPSIM)return true;
+ sfx('build');refresh();save();await dlg('Шанець насипано',`<p>Засіка стала шанцем: рів, вал із плетеними кошами й брама з містком. За ним залога дістає вдвічі менше шкоди. Ворожий отаман, що підійде до нього, далі цього дня не піде.</p><p>Залога: ${pvArmyTxt(o.garr)}. Поповнити її можна й без отамана: пошліть сюди валку з міста, вкладка «Залога».</p>`);return true}
+function zas10Desc(o){const S=o.lv===2;return `${S?'Шанець':'Засіка'} ${zasPl(o.x,o.y)}: залога ${o.garr.length?pvArmyTxt(o.garr):'порожня'}. ${S?'За валом залога дістає вдвічі менше шкоди. Ворожий отаман, що підійшов, далі цього дня не йде. ':''}Чамбули, що підійдуть, битимуться із залогою. Утримання: ${S?UP10.shan:UP10.zas} золота на день${off10(o)?', цього тижня не заплачено':''}.`}
+/* шанець: ворожий отаман, що став поруч, далі цього дня не йде */
+const shan10At=(x,y,f,no)=>G.objs.find(o=>!o.gone&&o.t==='zasika'&&o.lv===2&&o.owner!==f&&o!==no&&o.garr&&o.garr.length&&!off10(o)&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<=1)||null;
+{const _m=moveHero;moveHero=async function(h,path,P){if(!Z10()||!h||h.fac!=='orda'||h.fac===G.pf&&P||!path||!path.length||(typeof peaceOn==='function'&&peaceOn()))return _m.apply(this,arguments);
+ /* хто спинився тут учора, сьогодні може йти далі */
+ const no=h.sh10d!==G.day?shan10At(h.x,h.y,h.fac):null,i=path.findIndex(s=>shan10At(s.x,s.y,h.fac,no));if(i<0)return _m.apply(this,arguments);
+ const S=shan10At(path[i].x,path[i].y,h.fac,no),L=path[path.length-1];
+ /* на сам шанець іти можна: це штурм */
+ const p=L.x===S.x&&L.y===S.y?path:path.slice(0,i+1);await _m.call(this,h,p,P);
+ if(h.alive&&!S.gone&&Math.max(Math.abs(h.x-S.x),Math.abs(h.y-S.y))<=1&&h.mp>0){h.mp=0;if(h.sh10d!==G.day){h.sh10d=G.day;(G.st10||(G.st10={})).zu=(G.st10.zu||0)+1;pvNews(`${h.name} натрапив на ваш шанець${nm10(S)} і далі того дня не пішов.`)}}}}
+/* вал і плетені коші: залога шанця дістає менше шкоди */
+const SHK=()=>window.SHKK||.5;
+{const _m=mult;mult=function(a,d,r){const m=_m.apply(this,arguments);return B&&B.sides&&d&&B.sides[d.side]&&B.sides[d.side].zas===2?m*SHK():m}}
+/* утримання щоранку; на що не вистачило — тиждень не діє */
+function up10Sum(){return Z10()&&G.pf==='sich'?zasL('sich').filter(o=>!off10(o)).reduce((s,o)=>s+(o.lv===2?UP10.shan:UP10.zas),0):0}
+function up10Day(){if(!Z10()||G.pf!=='sich'||window.UP10OFF)return;const R=G.res.sich,bad=[];for(const o of zasL('sich').sort((a,b)=>(b.lv||1)-(a.lv||1))){if(off10(o))continue;const c=o.lv===2?UP10.shan:UP10.zas;if(R.g>=c){R.g-=c;(G.st10||(G.st10={})).up=(G.st10.up||0)+c}else{o.un10=G.day+6;bad.push(o)}}
+ for(const o of bad)pvNews(`${o.lv===2?'Шанцю':'Засіці'}${nm10(o)} нічим платити за утримання. Тиждень ${o.lv===2?'він не тримає землі й не спиняє ворожих отаманів':'вона не тримає землі'}, але залога стоїть.`)}
+{const _s=startDay;startDay=function(first){const res=_s.apply(this,arguments);try{if(!first&&!G.over)up10Day()}catch(e){console.error(e)}return res}}
+{const _g=gold991;gold991=function(f){return _g(f)-(f==='sich'?up10Sum():0)}}
+/* підказка на клітинці: тут можна звести засіку */
+{const _d=describe;describe=function(x,y){const t=_d.apply(this,arguments);try{if(Z10()&&G.pf==='sich'&&seen(x,y)&&!objAt(x,y)&&!townAt(x,y)&&!heroAt(x,y)&&zasCan({fac:'sich',x,y}))return t+' Тут можна звести засіку.'}catch(e){}return t}}
+window.DP100={Z10,tw10Can:h=>tw10Can(h),tw10Do:(h,o)=>tw10Do(h,o),shan10Do:(h,o)=>shan10Do(h,o),up10Day,up10Sum,zas10Spot,per10At,shan10At,PER10,PAS10};
+
+/* ===== 10.0: малюнки лінії — засіка на шляху, шанець, вежі на могилах, перелази ===== */
+{const {P,E,L,S,snow,hut,grass,wheel,sea,SN,setZ,reeds}=T6H,{ik,lt,K,rng}=G6,T=T6,LV=T6L,W6=()=>sea()===3;
+ /* вежа на підвищенні: та сама фігура, менша */
+ const put=(c,x,y,q,f)=>{c.save();c.translate(x,y);c.scale(q,q);f(c);c.restore()};
+ const flag=(c,x,y,h,w,o)=>{S(c,[x,y,x,y-h],'#7a5230',.016);if(o)wflag(c,x,y-h+.005,w,w*.6,FC[o]||FC.sich,.012)};
+ const stake=(c,x,y,h,i,w=.024)=>{P(c,[[x-w,y],[x-w,y-h+.03],[x,y-h-.012],[x+w,y-h+.03],[x+w,y]],['#a5713c','#94632f','#b07a40','#8a5a2b'][i&3],{sh:.5,dx:1,dy:0,lw:.03,tx:c=>L(c,[[x-w*.2,y,x-w*.2,y-h*.8]],ik(.45),.008)});if(W6())L(c,[[x-w*.7,y-h+.03,x,y-h-.006,x+w*.7,y-h+.03]],SN,.016)};
+ const SOIL=()=>W6()?'#d9dde0':sea()===2?'#c49a56':'#c9a562',TURF=()=>W6()?'#f4f7f9':sea()===2?'#b9a052':'#8fa04a';
+ /* повалене дерево: комель у глядача, гілля загострене й обернене до ворога */
+ const tree=(c,x0,y0,x1,y1,w,sd,n=3)=>{const r=rng(sd),dx=x1-x0,dy=y1-y0,ln=Math.hypot(dx,dy),a=Math.atan2(dy,dx),B=[];
+  for(const s of [-1,1])for(let i=0;i<n;i++){const t=.5+i*.5/n+(s>0?.08:0),b=a+s*(.75-.1*i+r()*.2),l=ln*(.42-.07*i);B.push([x0+dx*t,y0+dy*t,x0+dx*t+Math.cos(b)*l,y0+dy*t+Math.sin(b)*l*.95,b])}
+  for(const q of B)if(q[3]<q[1])br(c,q);const nx=-Math.sin(a)*w,ny=Math.cos(a)*w;
+  P(c,[[x0+nx,y0+ny],[x0-nx,y0-ny],[x1-nx*.45,y1-ny*.45],[x1+Math.cos(a)*.07,y1+Math.sin(a)*.07],[x1+nx*.45,y1+ny*.45]],'#946a3c',{sh:.4,hl:.5,lw:.042,tx:c=>L(c,[[x0+dx*.12,y0+dy*.12+ny*.2,x0+dx*.5,y0+dy*.5+ny*.2],[x0+dx*.35,y0+dy*.35-ny*.35,x0+dx*.75,y0+dy*.75-ny*.25]],ik(.5),.012)});L(c,[[x1+Math.cos(a)*.03,y1+Math.sin(a)*.03,x1+Math.cos(a)*.065,y1+Math.sin(a)*.065]],'#f0d8a2',.026);
+  E(c,x0,y0,w*.8,w*1.05,'#e6c084',{sh:0,lw:.036});c.beginPath();c.ellipse(x0,y0,w*.4,w*.55,0,0,7);c.lineWidth=.01;c.strokeStyle='rgba(120,74,32,.9)';c.stroke();for(const q of B)if(q[3]>=q[1])br(c,q);if(W6())L(c,[[x0+dx*.12,y0+dy*.12-w*.8,x0+dx*.8,y0+dy*.8-w*.5]],SN,.028)};
+ const br=(c,[x,y,X,Y,b])=>{S(c,[x,y,X,Y],'#8a6238',.03,.036);L(c,[[X-Math.cos(b)*.05,Y-Math.sin(b)*.05,X,Y]],'#f0d8a2',.026)};
+ const leaf=(c,l)=>{if(W6())return;const k=sea()===2?['#b5702e','#c98a36']:['#5f8038','#7c9a44'];l.forEach(([x,y,a],i)=>{c.save();c.translate(x,y);c.rotate(a);E(c,.035,0,.045,.021,k[i&1],{sh:.3,lw:.024});c.restore()})};
+ /* засіка на шляху: рубані дерева гіллям до ворога, за ними частокіл, поміст із прапорцем */
+ T.zas10=c=>{
+  /* поміст вартового */S(c,[-.26,-.14,-.22,-.62],'#6b4826',.026);S(c,[.0,-.14,-.04,-.62],'#6b4826',.026);S(c,[-.25,-.24,-.02,-.46],'#7a5230',.014);S(c,[-.01,-.24,-.24,-.46],'#7a5230',.014);P(c,[[-.3,-.6],[-.3,-.645],[.04,-.645],[.04,-.6]],'#8a5a2b',{sh:.3,lw:.036});for(const x of [-.28,-.13,.02])S(c,[x,-.645,x,-.75],'#7a5230',.013);S(c,[-.29,-.745,.03,-.745],'#a5713c',.013);
+  P(c,[[-.32,-.8],[-.13,-.95],[.06,-.8]],W6()?SN:'#c9a35a',{sh:.3,lw:.04,tx:c=>L(c,[[-.2,-.8,-.14,-.93],[-.08,-.8,-.12,-.93]],ik(.4),.01)});for(const x of [-.27,.01])S(c,[x,-.745,x,-.8],'#7a5230',.013);
+  /* частокіл */let i=0;for(let x=-.5;x<.36;x+=.05,i++)stake(c,x,-.1+Math.abs(x+.06)*.06,.24+((i*5)%4)*.013,i);S(c,[-.5,-.2,.33,-.2],'#6b4826',.016);
+/* рубані дерева */tree(c,-.42,-.07,-.02,-.03,.05,3);tree(c,.0,-.08,.38,-.12,.046,8);tree(c,-.5,.06,-.1,.1,.056,5);tree(c,-.08,.05,.36,.05,.056,12);leaf(c,[[-.13,-.02,.6],[.3,-.05,.5],[-.2,.15,.9],[.2,.14,.5],[.33,-.2,-.8],[-.02,.01,-.4],[.42,.0,.2]]);
+  if(!W6())grass(c,[[-.58,.1,.11],[.02,.17,.08],[.5,.1,.1]])};
+ LV.zas10=(c,o)=>flag(c,-.13,-.94,.24,.24,o||'sich');
+ /* шанець: рів, земляний вал із дерном, плетені коші, брама з містком, курінь і вежа */
+ T.shan10=c=>{const so=SOIL(),tu=TURF(),rv=W6()?'#a9b2ba':'#5a4530';
+  /* рів і гласис */P(c,[[-.68,-.16],[-.5,-.4],[-.2,-.48],[.2,-.48],[.5,-.4],[.68,-.16],[.48,.14],[.17,.2],[-.17,.2],[-.48,.14]],W6()?'#dfe5e8':'#c9b07a',{sh:.1,lw:.028});P(c,[[-.61,-.15],[-.46,-.38],[-.2,-.45],[.2,-.45],[.46,-.38],[.61,-.15],[.43,.1],[.16,.155],[-.16,.155],[-.43,.1]],rv,{sh:0,lw:.03,tx:c=>L(c,[[-.56,-.13,-.4,.075,-.15,.125],[.56,-.13,.4,.075,.15,.125]],W6()?ik(.2):'rgba(30,20,12,.5)',.03)});
+  /* майдан */P(c,[[-.52,-.2],[-.4,-.36],[.4,-.36],[.52,-.2],[.36,.02],[-.36,.02]],W6()?'#e4e8ea':'#c7a970',{sh:0,lw:.03});
+  /* дальній вал із частоколом */P(c,[[-.52,-.18],[-.43,-.42],[-.18,-.46],[.18,-.46],[.43,-.42],[.52,-.18],[.42,-.26],[.17,-.33],[-.17,-.33],[-.42,-.26]],so,{sh:.3,lw:.034});let i=0;for(let x=-.42;x<.43;x+=.052,i++)stake(c,x,-.4+Math.abs(x)*Math.abs(x)*.25,.15+((i*3)%4)*.008,i,.021);
+  /* вежа */S(c,[.14,-.18,.18,-.76],'#6b4826',.028);S(c,[.38,-.18,.34,-.76],'#6b4826',.028);for(const [a,b] of [[-.3,-.52],[-.52,-.72]]){S(c,[.16,a,.35,b],'#7a5230',.014);S(c,[.36,a,.17,b],'#7a5230',.014)}P(c,[[.1,-.74],[.1,-.79],[.42,-.79],[.42,-.74]],'#8a5a2b',{sh:.3,hl:.4,lw:.036});for(const x of [.12,.2,.32,.4])S(c,[x,-.79,x,-.88],'#7a5230',.013);S(c,[.11,-.88,.41,-.88],'#a5713c',.013);for(const x of [.13,.39])S(c,[x,-.88,x,-.95],'#7a5230',.015);P(c,[[.07,-.94],[.26,-1.1],[.45,-.94]],W6()?SN:'#c9a35a',{sh:.3,lw:.042,tx:c=>L(c,[[.16,-.94,.25,-1.08],[.26,-.94,.26,-1.08],[.36,-.94,.27,-1.08]],ik(.4),.01)});
+  /* курінь */setZ(.8);hut(c,-.34,-.12,.3,.17,.12,.19,{log:1,nl:4,wall:'#a5713c',side:'#7a5230',door:-.19,dw:.045,dh:.13,roof:'#c2a058',in:.14});setZ(1);
+  /* ближній вал: бічні й чільні схили з дерном угорі */
+  const face=(a,b,h0,o={})=>{const [x0,y0]=a,[x1,y1]=b,t=.055;P(c,[[x0,y0-h0],[x1,y1-h0],[x1+(o.e||0),y1],[x0+(o.s||0),y0]],so,{sh:o.sh===undefined?.24:o.sh,lw:.038,tx:c=>{const n=5;for(let j=1;j<n;j++){const u=j/n;L(c,[[x0+(x1-x0)*u,y0+(y1-y0)*u-h0*.75,x0+(x1-x0)*u-.012,y0+(y1-y0)*u-h0*.25]],ik(.38),.01)}}});P(c,[[x0,y0-h0+.012],[x0+.015,y0-h0-t],[x1-.015,y1-h0-t],[x1,y1-h0+.012]],tu,{sh:.2,lw:.034,tx:c=>{const n=9;for(let j=1;j<n;j++){const u=j/n,X=x0+(x1-x0)*u,Y=y0+(y1-y0)*u-h0;L(c,[[X,Y-.004,X+.008,Y-.034]],W6()?ik(.15):'rgba(70,86,34,.8)',.009)}}})};
+  face([-.55,-.14],[-.37,.05],.15,{s:-.03,sh:.1});face([.37,.05],[.55,-.14],.15,{e:.03,sh:.5});face([-.37,.05],[-.09,.095],.15,{sh:.14});face([.09,.095],[.37,.05],.15,{sh:.3});
+  /* плетені коші з землею */for(const [x,y] of [[-.46,-.2],[-.26,-.075],[-.16,-.055],[.16,-.055],[.26,-.075],[.46,-.2]]){P(c,[[x-.045,y],[x-.05,y-.1],[x+.05,y-.1],[x+.045,y]],'#c08f4e',{sh:.44,dx:1,dy:0,lw:.03,tx:c=>{for(let j=1;j<4;j++)L(c,[[x-.05,y-j*.025,x+.05,y-j*.025]],ik(.5),.009);L(c,[[x-.02,y,x-.02,y-.1],[x+.015,y,x+.015,y-.1]],ik(.4),.008)}});E(c,x,y-.1,.05,.017,W6()?SN:'#7d6440',{sh:0,lw:.026})}
+  /* брама й місток */P(c,[[-.075,.09],[-.075,-.07],[.075,-.07],[.075,.09]],'#4a3420',{sh:0,lw:.03});for(let j=0;j<4;j++)P(c,[[-.07+j*.035,.08],[-.07+j*.035,-.045],[-.035+j*.035,-.045],[-.035+j*.035,.08]],['#8a5a2b','#7a4e26'][j&1],{sh:.3,lw:.022});L(c,[[-.065,-.0,.065,.045]],'#4a443c',.014);for(const x of [-.09,.09])S(c,[x,.1,x,-.14],'#8a5a2b',.034);S(c,[-.13,-.135,.13,-.135],'#a5713c',.034);
+  P(c,[[-.08,.085],[.08,.085],[.11,.225],[-.11,.225]],'#b07c44',{sh:.2,lw:.034,tx:c=>L(c,[[-.09,.115,.09,.115],[-.095,.15,.095,.15],[-.1,.185,.1,.185]],ik(.6),.012)});
+  if(W6())for(const l of [[-.13,-.155,.13,-.155],[-.3,-.105,-.1,-.08],[.1,-.08,.3,-.105]])L(c,[l],SN,.022);
+  /* загострені палі назовні */for(const [x,y,q] of [[-.52,-.03,-1],[-.43,.06,-1],[-.29,.1,-1],[.29,.1,1],[.43,.06,1],[.52,-.03,1]]){S(c,[x-q*.02,y,x+q*.05,y+.055],'#a5713c',.017);L(c,[[x+q*.035,y+.043,x+q*.052,y+.057]],'#f0d8a2',.016)}
+  if(!W6())grass(c,[[-.65,.02,.1],[.65,.02,.11],[-.36,.21,.09],[.33,.21,.1]])};
+ LV.shan10=(c,o)=>flag(c,.26,-1.09,.22,.25,o||'sich');
+ /* кам'яна баба, як на мапі */
+ const baba=(c,x,y,h,tl)=>{c.save();c.translate(x,y);c.rotate(tl||0);c.scale(h,h);const st='#aaa395',u={u:.5/h>1.2?1.2:.5/h};P(c,[[-.2,0],[-.22,-.42],[-.19,-.6],[-.11,-.66],[.11,-.66],[.19,-.6],[.22,-.42],[.2,0]],st,{sh:.24,...u});P(c,[[-.11,-.64],[-.13,-.78],[-.08,-.88],[.08,-.88],[.13,-.78],[.11,-.64]],st,{sm:1,sh:.24,...u});P(c,[[-.12,-.84],[-.1,-.94],[0,-.99],[.1,-.94],[.12,-.84]],W6()?SN:'#9d968a',{sh:.2,...u});
+  L(c,[[-.18,-.56,-.12,-.4,-.03,-.34],[.18,-.56,.12,-.4,.03,-.34]],K,.02);P(c,[[-.05,-.37],[.05,-.37],[.04,-.29],[-.04,-.29]],'#c3bba9',{sh:0,...u});L(c,[[-.06,-.775,-.025,-.775],[.025,-.775,.06,-.775],[-.03,-.72,0,-.73,.03,-.72]],K,.016);c.restore()};
+ const hill=(c,w,h,y=.02)=>{const f=c=>{c.beginPath();c.moveTo(-w,y);c.bezierCurveTo(-w*.74,y-h*.55,-w*.5,y-h*1.02,-.02,y-h*1.02);c.bezierCurveTo(w*.5,y-h*1.02,w*.74,y-h*.55,w,y);c.quadraticCurveTo(0,y+.07,-w,y);c.closePath()};E(c,.05,y+.01,w*1.04,.07,ik(.2),{sh:0,lw:0});P(c,f,W6()?'#e9eef1':sea()===2?'#b99a55':'#b39a58',{bb:[-w,y-h,w,y+.04],sh:.13,hl:.5,lw:.042,tx:c=>{const r=rng(17);for(let i=0;i<34;i++){const x=(r()-.5)*w*1.8,m=h*(1-(x/w)**2),z=y-m*r()*.92;L(c,[[x,z,x+.012,z-.032]],W6()?ik(.16):r()<.5?'rgba(80,96,40,.85)':'rgba(210,190,110,.9)',.009)}}})};
+ const live=(x,y,q)=>(c,o)=>{c.save();c.translate(x,y);c.scale(q,q);LV.tower(c,o);c.restore()};
+ /* на кургані */T.tw10k=(c,o)=>{hill(c,.52,.25);put(c,.05,-.17,.76,c=>T.tower(c,o));baba(c,-.31,-.09,.3,-.05);grass(c,[[-.5,.05,.1],[.46,.05,.11],[.3,-.05,.08]])};LV.tw10k=live(.05,-.17,.76);
+ /* біля кам'яної баби */T.tw10b=(c,o)=>{hill(c,.5,.1);put(c,.15,-.05,.84,c=>T.tower(c,o));baba(c,-.29,-.0,.6);grass(c,[[-.47,.05,.11],[-.08,.06,.09],[.46,.05,.1]])};LV.tw10b=live(.15,-.05,.84);
+ /* на високій могилі */T.tw10s=(c,o)=>{hill(c,.54,.42);{c.beginPath();c.moveTo(.36,-.0);c.bezierCurveTo(.1,-.04,.12,-.12,.24,-.15);c.bezierCurveTo(.34,-.2,.12,-.22,.07,-.32);c.lineWidth=.03;c.lineCap='round';c.strokeStyle=W6()?ik(.18):'rgba(236,218,164,.95)';c.stroke()}put(c,.05,-.33,.62,c=>T.tower(c,o));baba(c,-.25,-.27,.24,-.04);S(c,[.32,-.24,.32,-.46],'#6b4423',.02);S(c,[.255,-.395,.385,-.395],'#6b4423',.02);grass(c,[[-.52,.05,.11],[.5,.05,.1],[-.12,.06,.08]])};LV.tw10s=live(.05,-.33,.62);
+ /* розміри на мапі */
+ const SZ={zas10:1.45,shan10:1.75,tw10k:1.5,tw10b:1.4,tw10s:1.75};
+ const KT={kurgan:'tw10k',kammoh:'tw10k',baba:'tw10b',savur:'tw10s'};
+ const kind=o=>!Z10()?null:o.t==='tower'?KT[o.k10]||null:o.t==='zasika'?(o.lv===2?'shan10':'zas10'):null;
+ {const _d=drawObjRaw0;drawObjRaw0=function(c,o,cx,cy){const k=kind(o);if(k){thing(c,k,cx,cy,ts*SZ[k],o.owner);return}return _d.apply(this,arguments)}}
+ {const _k=objKey;objKey=function(o){return kind(o)?null:_k.apply(this,arguments)}}
+ /* T6 кешує вигляд вежі за власником; нові вежі так само */
+ window.SZ10=SZ;
+ /* ---------- перелаз: стоптаний спуск з обох берегів, збита вода, похила гілка-мітка ---------- */
+ const GEO=new Map();
+ const geo=(x,y)=>{const q=GEO.get(x+','+y);if(q)return q;const wet=(a,b)=>sampF(TD.fw,a*TT,b*TT)>.5;let bst=null;const X=x+.5,Y=y+.5;for(let i=0;i<24;i++){const a=i*Math.PI/24,cs=Math.cos(a),sn=Math.sin(a);let p=0,m=0;while(p<2.4&&wet(X+cs*p,Y+sn*p))p+=.03;while(m<2.4&&wet(X-cs*m,Y-sn*m))m+=.03;if(p<2.4&&m<2.4&&(!bst||p+m<bst.w))bst={a,w:p+m,cx:X+cs*(p-m)/2,cy:Y+sn*(p-m)/2}}GEO.set(x+','+y,bst);return bst};
+ const pere=(c,x,y)=>{const g=geo(x,y);if(!g)return;const wn=W6(),r=rng(x*91+y*17),h=g.w/2,cs=Math.cos(g.a),sn=Math.sin(g.a),Q=(u,v)=>[(g.cx+cs*u-sn*v)*TT,(g.cy+sn*u+cs*v)*TT];
+  const blob=(q,k)=>{const m=i=>[(q[i%q.length][0]+q[(i+1)%q.length][0])/2,(q[i%q.length][1]+q[(i+1)%q.length][1])/2],s=m(q.length-1);c.beginPath();c.moveTo(s[0],s[1]);q.forEach((p,i)=>{const t=m(i);c.quadraticCurveTo(p[0],p[1],t[0],t[1])});c.closePath();c.fillStyle=k;c.fill()};
+  const ln=(l,k,w)=>L(c,l,k,w);c.lineCap=c.lineJoin='round';
+  /* мілкіша смуга навскоси, вужча за брід */if(!wn){const A=[],B=[];for(let i=0;i<=8;i++){const u=-h-.05+(2*h+.1)*i/8,o=Math.sin(i*.9+1)*.07;A.push(Q(u,o-.15-r()*.04));B.push(Q(u,o+.15+r()*.04))}blob([...A,...B.reverse()],'rgba(176,196,178,.5)')}
+  /* спуск: збита копитами глина, без колій; далі від води сходить на стежку */for(const s of [-1,1]){const e=s*h,F=(k,al,w0,w1,ln0)=>{const A=[],B=[];for(let i=0;i<=7;i++){const t=i/7,u=e+s*(-.17+t*ln0),w=w0+(w1-w0)*Math.pow(t,.7),m=Math.sin(t*3)*.07*s;A.push(Q(u,m-w-(r()-.3)*.05));B.push(Q(u,m+w+(r()-.3)*.05))}blob([...A,...B.reverse()],`rgba(${k},${al})`)};
+   F(wn?'188,180,170':'172,130,74',.5,.24,.05,1.05);F(wn?'170,162,152':'152,110,60',.6,.17,.03,.8);F(wn?'150,140,130':'120,82,42',.55,.1,.02,.5);
+   for(let i=0;i<13;i++){const [X,Y]=Q(e+s*(.02+r()*.78),(r()-.5)*.36);c.beginPath();c.arc(X,Y,2.3,.5,5.2);c.lineWidth=1.35;c.strokeStyle='rgba(52,32,14,.8)';c.stroke()}}
+  /* хвилі від копит */if(!wn){for(let i=0;i<16;i++){const u=-h+.12+r()*(2*h-.24),v=(r()-.5)*.52,[X,Y]=Q(u,v),w=4+r()*4.5;c.beginPath();c.moveTo(X-w,Y+1);c.quadraticCurveTo(X,Y-4,X+w,Y+1);c.lineWidth=i%3?1.4:1.1;c.strokeStyle=i%3?'rgba(252,254,250,.85)':'rgba(24,58,76,.55)';c.stroke()}
+   for(const [u,v,k] of [[-h*.45,.1,1],[h*.1,-.08,1.2],[h*.55,.07,.9]]){const [X,Y]=Q(u,v);for(const z of [1,1.7]){c.beginPath();c.ellipse(X,Y,7*k*z,2.8*k*z,0,.2,5.6);c.lineWidth=1.3;c.strokeStyle=`rgba(250,253,250,${z>1?.5:.9})`;c.stroke()}}}
+  /* мітка: похила суха гілка з жмутом конопель, по одній на березі */for(const s of [-1,1]){const [X,Y]=Q(s*(h+.16),s*.34),H=TT*.42,t=s*.24;c.save();c.translate(X,Y);c.rotate(t);ln([[0,2,0,-H],[0,-H*.62,7,-H*.86],[0,-H*.45,-6,-H*.68]],K,4);ln([[0,2,0,-H],[0,-H*.62,7,-H*.86],[0,-H*.45,-6,-H*.68]],'#8d7a5c',2);ln([[0,-H+3,-3,-H+13],[0,-H+3,1,-H+15],[0,-H+3,4,-H+12]],K,3.6);ln([[0,-H+3,-3,-H+13],[0,-H+3,1,-H+15],[0,-H+3,4,-H+12]],'#e6dfc8',1.8);c.restore()}};
+ const SP=new Map();
+ {const _l=lin98Draw;lin98Draw=function(c){const r=_l.apply(this,arguments);if(Z10()&&!window.PER10OFF&&TD&&TD.fw)for(const [x,y] of PER10){if(!seen(x,y))continue;const X=(x+.5)*ts-cam.x,Y=(y+.5)*ts-cam.y;if(X<-ts*2.5||Y<-ts*2.5||X>mc.width/dpr+ts*2.5||Y>mc.height/dpr+ts*2.5)continue;
+  const kk=x+','+y+'@'+ts+'@'+dpr+'@'+sea();let v=SP.get(kk);if(!v){const n=Math.ceil(5*ts*dpr);v=document.createElement('canvas');v.width=v.height=n;const q=v.getContext('2d'),z=ts*dpr/TT;q.setTransform(z,0,0,z,0,0);q.translate((2-x)*TT,(2-y)*TT);pere(q,x,y);if(SP.size>12)SP.clear();SP.set(kk,v)}c.drawImage(v,(x-2)*ts-cam.x,(y-2)*ts-cam.y,5*ts,5*ts)}return r}}
+}
+
 window.DP={khanTurn:()=>khanTurn(),campScore:w=>campScore(w),campHtml:w=>campHtml(w),palTurn:()=>palTurn(),chambulQuest:()=>chambulQuest(),pMaps:()=>pMaps(),seasRender(day,sc,x0,y0,tw,th){G.day=day;seasSet();if(!TD)prepTerrain();return runGen(chunkGen(x0,y0,tw,th,sc))},iceCross,iceDay,fireDay,seasDay,seasDesc,seasonHtml,iceOn,floodOn,fireSt,drawSeasUnder,drawSeasOver,campScore,campHtml,campSt,valkaQuest,branQuest,rozvQuest,moreQuests,convTurn,questTick,rozvCheck,checkOver,enterTown,aiPick,moveHero,route,get B(){return B},hc,UNITS,fig,thing,battle,paintFog,reveal,get mini(){return mini},async simDay(){for(const f of ['sich','orda']){if(G.over)return;G.af=f;G.pf=f==='sich'?'orda':'sich';await aiTurn()}G.af='orda';G.pf='sich';if(!G.over){G.day++;startDay(false)}},get G(){return G},drillBattle,get CO(){return CO},coachOn,get cam(){return cam},get ts(){return ts},route,dijk,fightMon,objAt,myHero,endDay,openTown,aiTurn};window.DPT={slotSave,slotLoad,slotInfo,saveMenu,loadDlg,mamaiWeek,MAMQ,figChain,figSafe,beket,roamTurnT:roamTurn,lykhoWeek,calEvent,calHtml,lyFood,lyBlock,dayEventsT:dayEvents,khutirCheck,khN,TV,foodInc,upCost,AIORD,capFree,capPrice,heroRetreat,capOrKill,fightHeroT:fightHero,capWeekT:capWeek,get B(){return B},armyMgr,bSize,bRotToggle,get bgeo(){return bgeo},setB(b,o){B=b;bOpen=o}};Object.assign(window,{migrate,addArt,autoEquip,artSum,artHas,allArts,hMp,ARTS,SPELLS,SPELLS_OF,castSpell,aiCast,heroScreen,exchangeArts,fairArt,scatterLoot,learnSpells,mpow,apow,threat,upow,BLD,renderTown,closeTown,OBJC,OBJNC,uPos,SND,sfx,gainXp,sk,mMax,visionOf,musTick,visit,fightMon,meetMon,korchmaDlg,describe,startDay,illDraw,trapAt,springTrap,roamTurn,weekStart,dayEvents,chumakQuest,weekQuests,spawnChambul,questDone});
 }
 </script>
