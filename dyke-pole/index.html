@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
     <button id="bInst" hidden>Встановити</button>
-    <small>Прототип · версія 9.15<span id="bestR"></span></small>
+    <small>Прототип · версія 9.16<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -3490,7 +3490,12 @@ function lsWeek(){lsCheck();if(!G.ls||G.over)return;const tw=lsTown();if(!tw)ret
  if(f!==G.pf&&!window.DPSIM)(G.tnews||(G.tnews=[])).push(`${f==='orda'?'З Криму':'З паланок'} до міста «${tw.name}» прийшла підмога: ${army.map(s=>`${UNITS[s.u].n.toLowerCase()} (${s.c})`).join(', ')}${nh?`. Її веде ${nh.name}`:''}.${radaOn()&&G.pf===RF&&f!==RF?' На Січі нарікають, що стан досі стоїть: слава коша −3.':''}`)}
 
 /* 7.5: ханський похід — відповідь Орди на те, що Січ набрала сили */
-function khanCfg(){return ({normal:{d0:18,tw:3,pk:2,max:2,cd:14,ak:.6,w:5},hard:{d0:12,tw:3,pk:1.6,max:2,cd:12,ak:.7,w:4}})[G.diff]||null}
+/* 9.16: на новій мапі «Чорний шлях» на «Важко» дармові походи Орди (ханський і той, що йде, коли Орда давно не нападала) приходять не раніше 30-го дня й ведуть 45% сили найсильнішого отамана, а не 70%: інакше вони накладалися на перший великий похід. KH916K — для замірів, KH916OFF вимикає */
+const KH916=()=>MAPK==='chsh2'&&!!G&&G.diff==='hard'&&!window.KH916OFF?Object.assign({d0:30,ak:.45},window.KH916K||{}):null;
+function khanCfg(){const C=khanCfg0(),K=KH916();return C&&K?{...C,d0:K.d0,ak:K.ak}:C}
+/* похід, про який розвідка вже оповістила в розпочатій грі, відбувається, як обіцяно */
+function opCfg(){const C=OPC[G.diff],K=KH916();if(!C||!K)return C;const S=opS(),pend=S.wn&&S.wn<K.d0&&(S.at||0)<S.wn&&G.day<=S.wn+3;return{...C,d0:pend?C.d0:K.d0,ak:K.ak}}
+function khanCfg0(){return ({normal:{d0:18,tw:3,pk:2,max:2,cd:14,ak:.6,w:5},hard:{d0:12,tw:3,pk:1.6,max:2,cd:12,ak:.7,w:4}})[G.diff]||null}
 function khanArmy(pw){const out=[];for(const [u,q] of [['batyr',.12],['oglan',.18],['luch',.3],['nuker',.4]]){if(!UNITS[u])continue;const c=Math.round(pw*q/upow(u,1));if(c>0)out.push({u,c})}return out}
 const sidePw=f=>G.heroes.filter(h=>h.alive&&h.fac===f).reduce((a,h)=>a+apow(h.army,h),0);
 const armyLow=L=>L.map(x=>`${UNITS[x.u].n.toLowerCase()} (${x.c})`).join(', ');
@@ -6472,11 +6477,11 @@ function opCham(C,T){const S=opS();if(G.day<8||G.day<(S.ch||0))return;
  const cap=Math.max(6,Math.round(.5*opPow(null)/upow('nogai',1)));if(o.c>cap)o.c=cap;o.opc=1;o.pvH=1;
  if(mines.length){const m=mines.slice().sort((a,b)=>chebD(a,o)-chebD(b,o))[0];o.tgt=m.id}
  if(T)T.push(`${o.fw?'З Криму, від Перекопу, прийшов':'З '+CAPG+' вийшов'} чамбул: ногайці (${o.c}). Він шукає ваші промисли${vs.length?' й валки':''}, щоб їх пограбувати. Бекети на сигнальних вежах помітять його здалеку, а перестріти його може ваш отаман.`)}
-async function opTurn(){if(G.over||G.pf!=='sich'||G.af!=='orda')return;const C=OPC[G.diff];if(!C||peaceOn()||G.ls)return;if(typeof tutOn==='function'&&tutOn())return;
+async function opTurn(){if(G.over||G.pf!=='sich'||G.af!=='orda')return;const C=opCfg();if(!C||peaceOn()||G.ls)return;if(typeof tutOn==='function'&&tutOn())return;
  const T=window.DPSIM?null:(G.tnews||(G.tnews=[])),S=opS();kAulDay(T);
  for(const h of G.heroes)if(h.alive&&h.fac==='orda'&&h.khan&&!h.push&&!h.pushed){h.push=G.day;h.pushed=1;S.at=G.day}
  opCham(C,T);
- if(G.heroes.some(h=>h.alive&&h.fac==='orda'&&h.push))return;if(G.kh&&G.kh.at&&G.day<G.kh.at)return;
+ if(G.heroes.some(h=>h.alive&&h.fac==='orda'&&h.push))return;if(G.kh&&G.kh.at&&G.day<G.kh.at){if(T&&KH916()&&S.wn&&(S.at||0)<S.wn&&G.day<=S.wn+3&&S.jn!==S.wn){S.jn=S.wn;T.push('Мурзи, що сідлали коней, зосталися чекати на ханське військо: рушать уже разом із ним.')}return}
  const last=Math.max(S.hit||0,S.at||0),due=Math.max(C.d0,last?last+C.per:0);if(G.day<due-2)return;
  let tg=opTown();if(!tg)return;{const B=kAul();if(B&&B.owner==='sich'&&(S.wn!==due?((S.kn||0)+1)%2===1:S.fw))tg=B}
  if(S.wn!==due){S.wn=due;S.wd=G.day;S.tg=G.towns.indexOf(tg);if(MAPK==='kalm'){S.kn=(S.kn||0)+1;S.fw=S.kn%2===1}if(T)T.push(`Розвідка доносить: Орда давно не ходила на Січ, і мурзи вже сідлають коней. За два дні загін рушить на ${opAcc(tg)}${MAPK==='kalm'?(S.fw?' з Криму, Перекопським шляхом':' з-за Міусу, від '+CAPG):''}. Зустріньте його в степу або тримайте в місті сильну залогу.`);return}

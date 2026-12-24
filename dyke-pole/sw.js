@@ -1,7 +1,7 @@
 /* «Дике Поле» без інтернету (створює make_app.py — руками не правити).
    Гра (index.html): спершу мережа, щоб нова версія підтягувалась сама; без мережі — збережена копія.
    Шрифти й іконки: спершу збережені. */
-const VER = '9.15-438e931d';
+const VER = '9.16-628c44ef';
 const FILES = ["", "app.webmanifest", "fonts.css", "fonts/alegreyasans-400-cyrillic-ext.woff2", "fonts/alegreyasans-400-cyrillic.woff2", "fonts/alegreyasans-400-latin-ext.woff2", "fonts/alegreyasans-400-latin.woff2", "fonts/alegreyasans-700-cyrillic-ext.woff2", "fonts/alegreyasans-700-cyrillic.woff2", "fonts/alegreyasans-700-latin-ext.woff2", "fonts/alegreyasans-700-latin.woff2", "fonts/kurale-400-cyrillic-ext.woff2", "fonts/kurale-400-cyrillic.woff2", "fonts/kurale-400-latin-ext.woff2", "fonts/kurale-400-latin.woff2", "icons/apple-180.png", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 const CACHE = 'dp-' + VER;
 const BASE = new URL('./', self.location).href;
