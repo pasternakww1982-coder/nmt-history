@@ -4036,7 +4036,7 @@ function startDay(first){
  if(h&&UI.pend){const p=route(dijk(h,true),UI.pend.x,UI.pend.y);if(p){UI.path=p;UI.dest={x:UI.pend.x,y:UI.pend.y};say(`${describe(UI.pend.x,UI.pend.y)} Шлях збережено — натисніть «Іти», щоб рушати далі.`);refresh()}UI.pend=null}
  return week;
 }
-let NIGHT=0;function nightTo(v,ms){return new Promise(res=>{if(window.DPSIM){NIGHT=v;return res()}const a=NIGHT,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/ms);NIGHT=a+(v-a)*k*k*(3-2*k);if(G&&!$('#scrMap').classList.contains('hide'))drawMap(true);if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)})}
+let NIGHT=0;function nightTo(v,ms){return new Promise(res=>{if(window.DPSIM){NIGHT=v;return res()}const a=NIGHT,t0=performance.now();const st=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms));NIGHT=a+(v-a)*k*k*(3-2*k);if(G&&!$('#scrMap').classList.contains('hide'))drawMap(true);if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)})}
 async function endDay(){
  if(!G||G.busy||G.over)return;if(!(await askEndDay()))return;if(G.busy||G.over)return;G.busy=true;UI.path=null;UI.dest=null;say('Ніч. Орда робить свій хід…');await nightTo(1,650);
  try{await aiTurn()}catch(e){console.error(e)}
