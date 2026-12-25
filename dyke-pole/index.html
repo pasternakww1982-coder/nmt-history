@@ -11253,6 +11253,9 @@ function kart11(id){AR11='kart';TTAB='bud';TSEL=id;TDOPEN.add('b-'+id);renderTow
 function tap11(ht){if(ht&&!(AR11==='kart'&&TSEL===ht.id)){kart11(ht.id);return}if(AR11){AR11='';renderTown()}}
 {const f=renderTown;renderTown=function(){const S=$('#scrTown'),o=S.querySelector('.tin'),k0=o&&o.dataset.k,y=o?o.scrollTop:0;S.classList.toggle('m11',misto11());if(misto11())S.classList.toggle('st11',rozm11().st);const r=f.apply(this,arguments);if(!misto11())return r;const n=S.querySelector('.tin');if(n){n.dataset.k=AR11+TTAB+(TW&&TW.name)+(AR11==='kart'?TSEL:'');if(n.dataset.k===k0)n.scrollTop=y}
   if(AR11==='kart'&&!rozm11().st){const a=TV[TW.fac].find(a=>a[0]===TSEL);if(n&&a)n.classList.add(a[1]<.5?'pr':'lv')}return r}}
+/* стрілки гортання зникають біля краю краєвиду */
+function strl11(){const S=$('#scrTown'),pn=S.querySelector('.pano'),l=S.querySelector('.gr11.l'),r=S.querySelector('.gr11.r');if(!pn||!l||!r)return;const m=pn.scrollWidth-pn.clientWidth;l.hidden=pn.scrollLeft<12;r.hidden=pn.scrollLeft>m-12}
+{const f=renderTown;renderTown=function(){const r=f.apply(this,arguments);if(misto11()){const pn=document.querySelector('#scrTown .pano');if(pn){pn.addEventListener('scroll',strl11,{passive:true});strl11()}}return r}}
 {const f=openTown;openTown=function(tw){if(misto11()){AR11='';PID11++}const r=f.apply(this,arguments);if(misto11()&&TTAB==='zal'&&!AR11){AR11='ark';renderTown();const b=$('#scrTown [data-a="hire"]');if(b)b.scrollIntoView({block:'center'})}else if(misto11()&&tw.owner===G.pf&&rozm11().st){const id=tutOn()&&bRecom(tw,G.res[G.pf]);if(id)hort11(id)}return r}}
 {const f=townAct6;townAct6=async function(a,b,tw,R){if(misto11()){
   if(a==='misce'){tap11({id:b.dataset.id});return true}
@@ -11337,8 +11340,9 @@ window.DP={khanTurn:()=>khanTurn(),campScore:w=>campScore(w),campHtml:w=>campHtm
 .m11 .thead .hint2{position:absolute;left:0;right:0;bottom:78px;margin:0 auto;width:max-content;max-width:88%;text-align:center;z-index:2;pointer-events:none}
 .m11 .gr11{position:absolute;top:56%;z-index:2;width:44px;height:64px;padding:0;background:none;border:0;box-shadow:none;color:#fbf3e2;font-size:44px;line-height:1;text-shadow:0 0 5px rgba(27,20,16,.9),0 1px 2px rgba(27,20,16,.9);opacity:.9}
 .m11 .thead>.gr11.l{left:0;right:auto;top:56%}.m11 .thead>.gr11.r{right:0;top:56%}
-.pl11{position:absolute;transform:translate(-50%,-22px);width:44px;height:44px;min-height:0;padding:0;background:none;border:0;box-shadow:none;display:block;overflow:visible}
+.pl11,.pl11:active:not(:disabled){transform:none;box-shadow:none}.pl11{position:absolute;z-index:3;margin:-22px 0 0 -22px;width:44px;height:44px;min-height:0;padding:0;background:none;border:0;box-shadow:none;display:block;overflow:visible}
 .pl11 i{position:absolute;left:7px;top:7px;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#e6d9b6;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;opacity:.88}
+.pl11:active i{filter:brightness(.9)}.m11 .gr11[hidden]{display:none}.m11 .gr11:active:not(:disabled){box-shadow:none}
 .pl11 svg{width:19px;height:19px;display:block}
 .pl11.ok i{left:1px;top:1px;width:42px;height:42px;background:#f2c94c;opacity:1;box-shadow:0 2px 0 rgba(27,20,16,.5),inset 0 0 0 2px #ffe9a3}
 .pl11.ok svg{width:27px;height:27px}
