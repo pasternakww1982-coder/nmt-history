@@ -3,280 +3,7 @@
 <title>Історія України. Підготовка до НМТ. Повний курс</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root {
-  /* єдина темна тема, як у презентаціях: вугільне тло, помаранчевий акцент */
-  --bg: #161616;
-  --panel: #232323;
-  --panel2: #2e2e2e;
-  --acc: #e97132;
-  --acc2: #f5a25d;
-  --txt: #f2f2f2;
-  --muted: #a8a39e;
-  --ok: #5fb878;
-  --bad: #e0604a;
-  --font: "Golos Text", "Segoe UI", Roboto, Arial, sans-serif;
-  /* макет: одна колонка до 560 px, вертикальна стрічка карток */
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--font); font-size: 17px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
-body { min-height: 100%; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 48px; }
-h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; }
-p { margin: 0; }
-b.a { color: var(--acc); font-weight: 700; }
-b.a2 { color: var(--acc2); font-weight: 700; }
-button { font-family: inherit; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
-img { max-width: 100%; display: block; }
-
-/* ---------- верхня панель ---------- */
-.bar { position: sticky; top: 0; z-index: 20; background: rgba(22,22,22,.96); backdrop-filter: blur(6px); border-bottom: 1px solid #2a2a2a; }
-.bar-in { max-width: 560px; margin: 0 auto; padding: 10px 16px 8px; display: flex; align-items: center; gap: 12px; }
-.bar .back { background: var(--panel2); color: var(--acc2); border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap; }
-.bar .ttl { font-weight: 700; font-size: 15px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.prog { height: 4px; background: #2a2a2a; }
-.prog i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .15s; }
-
-/* ---------- головна ---------- */
-.hero { margin: 0 -16px; background: #0f0f0f; }
-.hero img { width: 100%; height: auto; }
-.hero-cap, .cap { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
-.hero-cap { padding: 6px 16px 0; }
-.kick { color: var(--acc); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.home-head { padding: 20px 0 8px; display: grid; gap: 8px; }
-.home-head h1 { font-size: 32px; font-weight: 800; }
-.home-head .part { color: var(--acc2); font-weight: 700; font-size: 19px; }
-.home-head .sub { color: var(--muted); }
-.proto { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed #4a4a4a; border-radius: 12px; color: var(--muted); font-size: 14px; }
-.h2 { font-size: 21px; font-weight: 800; margin: 26px 0 12px; }
-.sec-list { display: grid; gap: 12px; }
-.sec-btn { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; text-align: left; width: 100%; background: var(--panel); color: var(--txt); border: 0; border-radius: 16px; padding: 14px; cursor: pointer; }
-.sec-btn .num { width: 56px; height: 56px; border-radius: 14px; background: var(--panel2); color: var(--acc); font-size: 22px; font-weight: 800; display: grid; place-items: center; }
-.sec-btn.done .num { background: var(--acc); color: #161616; }
-.sec-btn h3 { font-size: 18px; font-weight: 700; }
-.sec-btn .st { font-size: 14px; color: var(--muted); margin-top: 4px; }
-.sec-btn .st b { color: var(--acc2); }
-.sec-btn.soon { opacity: .45; cursor: default; }
-.prog-mini { height: 4px; background: #333; border-radius: 4px; margin-top: 8px; overflow: hidden; }
-.prog-mini i { display: block; height: 100%; background: var(--acc); }
-.prg { display: grid; gap: 10px; }
-.prg .box { background: var(--panel); border-radius: 14px; padding: 12px 14px; }
-.prg h3 { color: var(--acc); font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-.prg ul { margin: 0; padding-left: 18px; font-size: 15.5px; }
-
-/* ---------- розділ ---------- */
-.sec-head { padding: 18px 0 6px; display: grid; gap: 8px; }
-.sec-head h1 { font-size: 28px; font-weight: 800; }
-.sec-head .sub { color: var(--muted); }
-.cards { display: grid; gap: 16px; margin-top: 16px; }
-.card { background: var(--panel); border-radius: 18px; padding: 18px 16px; display: grid; gap: 12px; }
-.card h2 { font-size: 22px; font-weight: 800; }
-.card .date { color: var(--acc2); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; margin-top: -6px; }
-.card .txt { display: grid; gap: 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { background: var(--acc); color: #161616; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
-.tip { background: var(--panel2); border-left: 4px solid var(--acc2); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; font-size: 16px; }
-.tip .lbl { color: var(--acc2); font-weight: 700; font-size: 14px; }
-.fig { margin: 0; display: grid; gap: 6px; }
-.fig .pic { background: #0f0f0f; border-radius: 12px; overflow: hidden; cursor: zoom-in; position: relative; display: grid; place-items: center; }
-.fig .pic img { width: auto; height: auto; max-width: 100%; max-height: 62vh; }
-.fig .pic.boxed { height: 180px; }
-.fig .pic.boxed img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
-.zoom-hint { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; border-radius: 8px; padding: 2px 7px; pointer-events: none; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-/* карусель */
-.car { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
-.car::-webkit-scrollbar { display: none; }
-.car .it { flex: 0 0 84%; scroll-snap-align: center; background: var(--panel2); border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; }
-.car .it .pic { height: 210px; }
-.car .it h3 { font-size: 18px; font-weight: 700; color: var(--acc2); }
-.car .it .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: #161616; font-size: 14px; font-weight: 800; margin-right: 6px; }
-.car .it p { font-size: 15.5px; }
-.dots { display: flex; justify-content: center; gap: 6px; }
-.dots i { width: 7px; height: 7px; border-radius: 50%; background: #4a4a4a; }
-.dots i.on { background: var(--acc); }
-.swipe { color: var(--muted); font-size: 13.5px; text-align: center; }
-
-/* визначення */
-.defs { display: grid; gap: 14px; }
-.def { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid #333; }
-.def:first-child { border-top: 0; padding-top: 0; }
-.def h3 { font-size: 19px; color: var(--acc2); }
-
-/* хронологія */
-.scale { position: relative; padding: 34px 4px 8px; }
-.scale .line { position: absolute; left: 4px; right: 4px; top: 48px; height: 3px; background: var(--txt); border-radius: 2px; }
-.scale .marks { position: relative; display: flex; justify-content: space-between; }
-.scale .m { display: grid; justify-items: center; gap: 6px; width: 20%; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
-.scale .m i { width: 13px; height: 13px; border-radius: 50%; background: var(--acc); margin-top: 8px; }
-.scale .m .up { position: absolute; top: 0; color: var(--acc2); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
-.scale .m { position: relative; }
-
-/* періоди */
-.pgroup { color: var(--acc2); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-top: 4px; }
-.per { display: grid; grid-template-columns: 8px 1fr; gap: 12px; background: var(--panel2); border-radius: 12px; padding: 12px 12px 12px 0; overflow: hidden; }
-.per .c { border-radius: 0 6px 6px 0; }
-.per h3 { font-size: 18px; }
-.per .s { color: var(--muted); font-size: 14px; }
-.per .d { color: var(--acc2); font-weight: 700; font-size: 15px; margin: 4px 0; }
-.per .r { font-size: 15px; }
-.per .r span { color: var(--muted); }
-
-/* карта */
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.steps button { background: var(--panel2); color: var(--txt); border: 0; border-radius: 10px; padding: 9px 4px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.steps button.on { background: var(--acc); color: #161616; }
-.rot { color: var(--muted); font-size: 13.5px; }
-
-/* пам'ятка */
-.mon .pic { cursor: zoom-in; }
-.how { background: var(--acc); color: #161616; border-radius: 12px; padding: 12px 14px; font-weight: 600; }
-.how .lbl { font-weight: 800; display: block; font-size: 14px; }
-
-/* самоперевірка */
-.quiz h2 { display: flex; gap: 10px; align-items: center; }
-.qq { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid #333; }
-.qq:first-of-type { border-top: 0; padding-top: 0; }
-.qq .q { font-weight: 700; }
-.qq .qn { color: var(--acc2); margin-right: 4px; }
-.opt { text-align: left; width: 100%; background: var(--panel2); color: var(--txt); border: 2px solid transparent; border-radius: 12px; padding: 11px 14px; font-size: 16px; cursor: pointer; }
-.opt[disabled] { cursor: default; }
-.opt.right { border-color: var(--ok); background: #203826; }
-.opt.wrong { border-color: var(--bad); background: #3a221d; }
-.why { font-size: 15px; color: #ddd; background: #1b1b1b; border-radius: 10px; padding: 10px 12px; }
-.score { background: var(--panel2); border-radius: 12px; padding: 14px; text-align: center; display: grid; gap: 8px; }
-.score .big { font-size: 28px; font-weight: 800; color: var(--acc); font-variant-numeric: tabular-nums; }
-.btn { background: var(--acc); color: #161616; border: 0; border-radius: 12px; padding: 13px 16px; font-size: 17px; font-weight: 800; cursor: pointer; width: 100%; }
-.btn.ghost { background: var(--panel2); color: var(--acc2); }
-.end { display: grid; gap: 10px; margin-top: 20px; }
-
-/* перегляд зображення */
-.lb { position: fixed; inset: 0; z-index: 50; background: #000; display: none; flex-direction: column; }
-.lb.open { display: flex; }
-.lb-top { display: flex; gap: 8px; padding: 10px; justify-content: flex-end; }
-.lb-top button { background: #2a2a2a; color: #fff; border: 0; border-radius: 10px; min-width: 44px; height: 40px; font-size: 18px; font-weight: 700; cursor: pointer; }
-.lb-view { flex: 1; position: relative; overflow: hidden; touch-action: none; }
-.lb-view img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; max-height: none; user-select: none; -webkit-user-drag: none; will-change: transform; }
-.pic { touch-action: pan-x pan-y; }   /* щипок на зображенні не збільшує всю сторінку — відкриває перегляд */
-.lb-cap { color: #ccc; font-size: 13.5px; padding: 8px 14px 14px; }
-
-
-.brand { margin: 28px 0 6px; text-align: center; font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
-
-/* «← Усі теми» — повернення на полицю тем спільної оболонки */
-.tback { display: inline-block; margin: 14px 0 0; font-weight: 700; font-size: 15px; color: var(--acc2); text-decoration: underline; }
-/* курс: вхід, бліци, тести */
-.tback + .who { margin-top: 8px; }
-.who { display: flex; align-items: center; gap: 10px; justify-content: space-between; background: var(--panel); border-radius: 12px; padding: 10px 14px; margin: 14px 0 0; font-weight: 700; font-size: 15px; }
-.lnk { background: none; border: 0; color: var(--acc2); font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0; }
-.login { display: grid; gap: 14px; margin-top: 18px; }
-.login label { display: grid; gap: 6px; font-weight: 700; font-size: 15px; }
-.login input { font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--panel2); background: var(--bg); color: var(--txt); }
-.login input:focus { outline: none; border-color: var(--acc); }
-.err { color: var(--bad); font-weight: 700; }
-.locked { opacity: .55; }
-.shake { animation: shk .4s; } @keyframes shk { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-.okc { color: var(--ok); } .badc { color: var(--bad); }
-.sync { font-size: 14.5px; color: var(--muted); margin-top: 16px; text-align: center; }
-.bz-card .meta { color: var(--muted); font-size: 15px; }
-.bz-card .best { background: var(--panel2); border-radius: 12px; padding: 10px 14px; font-size: 15px; }
-.bz-card .best b { color: var(--acc2); }
-.bz-card .btn { margin-top: 4px; }
-.bz-in { display: grid; gap: 14px; padding-top: 14px; }
-.bz-top { display: flex; align-items: center; gap: 10px; }
-.bz-top .cnt { font-weight: 700; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
-.bz-top .pts { margin-left: auto; background: var(--panel2); border-radius: 10px; padding: 6px 10px; font-weight: 800; color: var(--acc2); font-variant-numeric: tabular-nums; }
-.bz-top .x { background: var(--panel2); color: var(--txt); border: 0; border-radius: 10px; width: 40px; height: 36px; font-size: 17px; cursor: pointer; }
-.qtype { font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--acc2); }
-.qtext { font-size: 19px; font-weight: 700; line-height: 1.38; }
-.pic.qi { border-radius: 12px; overflow: hidden; position: relative; background: #0f0f0f; }
-.pic.qi img { width: 100%; height: auto; max-height: 62vh; object-fit: contain; display: block; }
-.tiles { display: grid; gap: 10px; }
-.tile { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; text-align: left; border: 3px solid transparent; border-radius: 14px; padding: 12px; font: inherit; font-size: 16.5px; font-weight: 600; color: #fff; cursor: pointer; min-height: 58px; }
-.tile .l { width: 34px; height: 34px; border-radius: 9px; background: rgba(0,0,0,.25); display: grid; place-items: center; font-weight: 800; }
-.tile.c0 { background: #b8463a; } .tile.c1 { background: #2f6fa8; } .tile.c2 { background: #b38419; } .tile.c3 { background: #3f8a55; }
-.tile.n { background: var(--panel2); }
-.tile.sel { border-color: var(--acc2); background: #4a3524; }
-.tile[disabled] { cursor: default; }
-.tile.dim { opacity: .38; }
-.tile.right { border-color: #9ff0b4; opacity: 1; }
-.tile.wrong { border-color: #ffb3a6; opacity: 1; }
-.tile .ord { width: 34px; height: 34px; border-radius: 50%; background: var(--acc); color: #161616; display: grid; place-items: center; font-weight: 800; }
-.tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tile.wi { grid-template-columns: 1fr; padding: 8px; position: relative; align-content: start; }
-.tile.wi .l, .tile.wi .ord { position: absolute; top: 12px; left: 12px; z-index: 2; background: rgba(0,0,0,.65); }
-.tile.wi .ord { background: var(--acc); }
-.oi { position: relative; display: block; border-radius: 10px; overflow: hidden; background: #0f0f0f; }
-.oi img { width: 100%; height: 150px; object-fit: contain; display: block; }
-.oi .zoom-hint { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; border-radius: 9px; background: rgba(0,0,0,.65); display: grid; place-items: center; font-size: 18px; color: #fff; }
-.mlist { background: var(--panel); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; font-size: 15.5px; }
-.mo { display: grid; grid-template-columns: 24px 1fr; gap: 6px; align-items: start; }
-.mo .oi img { height: 120px; }
-.mrow { display: grid; gap: 6px; }
-.ml { font-weight: 600; }
-.ml .pic.ri { margin-top: 6px; }
-.pic.ri { border-radius: 10px; overflow: hidden; background: #0f0f0f; position: relative; }
-.pic.ri img { width: 100%; height: 170px; object-fit: contain; display: block; }
-.mbtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.mb { background: var(--panel2); color: var(--txt); border: 2px solid transparent; border-radius: 10px; height: 44px; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
-.mb.on { background: var(--acc); color: #161616; }
-.mb.right { border-color: #9ff0b4; }
-.mb.wrong { border-color: #ffb3a6; }
-.bz-act { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-.fb { border-radius: 14px; padding: 14px; display: grid; gap: 6px; }
-.fb.good { background: #1f3a27; } .fb.bad { background: #3a231e; } .fb.part { background: #3a311c; }
-.fb .h { font-weight: 800; font-size: 18px; }
-.res { text-align: center; display: grid; gap: 6px; background: var(--panel); border-radius: 18px; padding: 22px 16px; }
-.res .big { font-size: 46px; font-weight: 800; color: var(--acc); font-variant-numeric: tabular-nums; line-height: 1.1; }
-.res .gr { font-size: 18px; font-weight: 800; }
-.tintro p { margin: 0 0 8px; }
-.tnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
-.tnav.stk { flex-wrap: nowrap; overflow-x: auto; position: sticky; top: 53px; z-index: 5; background: var(--bg); padding: 8px 0; scrollbar-width: none; }
-.tnav.stk::-webkit-scrollbar { display: none; }
-.tnav.stk .nv { flex: 0 0 auto; }
-.nv { min-width: 38px; height: 38px; border-radius: 10px; background: var(--panel2); color: var(--txt); display: grid; place-items: center; font-weight: 800; font-size: 15px; text-decoration: none; position: relative; }
-.nv.on { background: #2c5a3a; } .nv.pt { background: #5a4a22; } .nv.no { background: #5a2c24; }
-.nv i { position: absolute; right: 2px; bottom: 0; font-size: 10px; font-style: normal; opacity: .8; }
-.task { display: grid; gap: 12px; scroll-margin-top: 110px; }
-.rst { justify-self: start; }
-.tsend { display: grid; gap: 8px; margin-top: 18px; text-align: center; }
-.dlg { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 50; display: grid; place-items: center; padding: 16px; }
-.dlg[hidden] { display: none; }
-.dlg-in { background: var(--panel); border-radius: 18px; padding: 20px; display: grid; gap: 10px; max-width: 420px; }
-.dlg-in h3 { margin: 0; }
-
-/* автор і ліцензія під фото — дрібно й приглушено */
-.cap .cr, .hero-cap .cr { display: block; margin-top: 2px; font-size: 10px; line-height: 1.3; opacity: .6; letter-spacing: .01em; }
-
-/* уривок джерела в умові завдання: підпис джерела — дрібніше */
-.qtext .a2 { display: inline-block; font-size: 14px; font-weight: 600; color: var(--muted); }
-
-.fb .ex { font-size: 15px; line-height: 1.45; color: #e8e8e8; border-top: 1px solid rgba(255,255,255,.15); padding-top: 8px; margin-top: 2px; }
-.mini-card { margin-top: 18px; }
-.mini-card .h { font-weight: 800; font-size: 18px; margin-bottom: 4px; }
-.bz-top .tm { background: var(--panel2); border-radius: 10px; padding: 6px 10px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f2f2f2; }
-.bz-top .tm.warn, .bar .tm.warn { background: #7a2b20; color: #fff; }
-.bar .tm { margin-left: auto; background: var(--panel2); border-radius: 10px; padding: 5px 10px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bz-top .tm { margin-left: auto; } .bz-top .tm + .pts { margin-left: 0; }
-
-/* розбір бліцу після проходження (суворий режим) */
-.rv { display: grid; gap: 10px; margin: 10px 0; }
-.rv .fb .h { font-size: 16px; }
-details.rvok { margin-top: 14px; }
-details.rvok > summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 12px 14px; background: var(--panel); border-radius: 14px; list-style: none; }
-details.rvok > summary::after { content: ' ▾'; color: var(--muted); }
-details.rvok[open] > summary::after { content: ' ▴'; }
-.btn[data-pause] { background: var(--panel2); color: var(--muted); opacity: 1; cursor: default; }
-.btn[data-pause] b { color: var(--acc2); }
-/* результат бліцу за розділами */
-.sst .sbar { height: 6px; border-radius: 3px; background: var(--panel2); margin-top: 6px; overflow: hidden; }
-.sst .sbar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
-.sst.weak .sbar i { background: var(--bad); }
-.sst.weak .st b { color: var(--bad); }
-
+<link rel="stylesheet" href="../app/engine.css?v=401b5f4d"><style>
 .off-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:16px;padding:13px 16px;border:1px solid var(--line,#3a3a3a);border-radius:14px;text-decoration:none;color:inherit}
 .off-row b{font-size:15.5px}.off-row span{grid-column:1;font-size:13px;color:var(--muted)}.off-row span.new{color:var(--accent,#ee7733);font-weight:600}.off-row i{grid-column:2;grid-row:1/3;font-style:normal;font-size:22px;color:var(--accent,#ee7733)}
 .topic{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;text-decoration:none;color:inherit}
@@ -287,11 +14,13 @@ details.rvok[open] > summary::after { content: ' ▴'; }
 <script>
 const SHELL_API = "https://script.google.com/macros/s/AKfycbw1HCKDIXiDpw-oFhu213Qorb2I6yZCVGQs8BJ8hJf2HZy0ojV3UGrt_vFS-K4CpyxXLw/exec";
 const SHELL_TITLE = "Історія України. Підготовка до НМТ. Повний курс";
-const SHELL_SUB = "Для самостійного навчання з телефона: уроки, перевірки, бліци й тести. Теми відкриваються по черзі.";
+const SHELL_SUB = "Для самостійного навчання з телефона: уроки, перевірки, бліци й тести.";
 const SHELL_BRAND = "Володимир Пастернак і Claude · Ліцей № 177 · 2026";
 const SHELL_OFFLINE = "offline.html";
-const SHELL_TOPICS = [{"id": "starodavnia", "title": "Стародавня історія України", "sub": "Від перших людей до давніх слов’ян · 3 частини", "url": "../starodavnia/", "prefix": "s7_", "parts": 3, "cover": "img/starodavnia.jpg", "only": false}, {"id": "rus", "title": "Русь-Україна (Київська держава)", "sub": "Від союзів племен до роздробленості й культури Русі · 4 частини", "url": "../rus/", "prefix": "r7_", "parts": 4, "cover": "img/rus.jpg", "only": false}, {"id": "galych", "title": "Галицько-Волинська держава (Королівство Руське)", "sub": "Від Романа Мстиславича до 1340 р., монгольська навала · 2 частини", "url": "../galych/", "prefix": "g7_", "parts": 2, "cover": "img/galych.jpg", "only": false}, {"id": "udilni", "title": "Руські удільні князівства у складі іноземних держав", "sub": "Литва, Польща й сусіди, Кримське ханство, суспільство й культура (1340 – 1569) · 3 частини", "url": "../udilni/", "prefix": "u7_", "parts": 3, "cover": "img/udilni.jpg", "only": false}, {"id": "rpsp", "title": "Українські землі у складі Речі Посполитої (друга половина XVI ст.)", "sub": "Люблінська унія, козацтво й Січ, Берестейська унія, культура (1569 – кінець XVI ст.) · 3 частини", "url": "../rpsp/", "prefix": "p7_", "parts": 3, "cover": "img/rpsp.jpg", "only": false}, {"id": "rpxvii", "title": "Українські землі у складі Речі Посполитої (перша половина XVII ст.)", "sub": "Морські походи й Сагайдачний, козацькі повстання, церква й культура (1600 – 1648) · 3 частини", "url": "../rpxvii/", "prefix": "x7_", "parts": 3, "cover": "img/rpxvii.jpg", "only": false}, {"id": "hm", "title": "Національно-визвольна війна українського народу середини XVII ст.", "sub": "Від Жовтих Вод до Зборова, Берестечко й Батіг, Переяслав, пошук союзників (1648 – 1657) · 3 частини", "url": "../hm/", "prefix": "h7_", "parts": 3, "cover": "img/hm.jpg", "only": false}, {"id": "ruina", "title": "Козацька Україна в добу Руїни (1657 – 1687)", "sub": "Гадяч і Конотоп, поділ по Дніпру, Дорошенко, Бучач і Чигирин, «Вічний мир», Січ і Слобожанщина · 3 частини", "url": "../ruina/", "prefix": "n7_", "parts": 3, "cover": "img/ruina.jpg", "only": false}, {"id": "mazepa", "title": "Гетьманщина за Івана Мазепи та після Полтави (1687 – 1734)", "sub": "Кримські походи й Азов, повстання Палія, союз зі Швецією, Полтава, Конституція Орлика, козацьке бароко · 3 частини", "url": "../mazepa/", "prefix": "m7_", "parts": 3, "cover": "img/mazepa.jpg", "only": false}, {"id": "kolon", "title": "Ліквідація Гетьманщини та Запорозької Січі (1708 – 1795)", "sub": "Останні гетьмани й Малоросійські колегії, Нова Січ, Коліївщина, поділи Речі Посполитої, Сковорода · 4 частини", "url": "../kolon/", "prefix": "o7_", "parts": 4, "cover": "img/kolon.jpg", "only": false}, {"id": "nadd", "title": "Наддніпрянська Україна в першій половині ХІХ ст.", "sub": "Губернії замість полків, війна 1812 р., криза кріпацтва, декабристи, «Енеїда», «Кобзар», Кирило-Мефодіївське братство · 3 частини", "url": "../nadd/", "prefix": "d7_", "parts": 3, "cover": "img/nadd.jpg", "only": false}, {"id": "zakhid", "title": "Західна Україна в першій половині ХІХ ст.", "sub": "Галичина, Буковина й Закарпаття під владою Габсбургів, «Руська трійця», «Весна народів», Головна Руська Рада, Кобилиця, Духнович · 2 частини", "url": "../zakhid/", "prefix": "w7_", "parts": 2, "cover": "img/zakhid.jpg", "only": false}, {"id": "kultura", "title": "Культура України кінця XVIII – першої половини ХІХ століття", "sub": "Харківський і Київський університети, «Історія русів», скасування унії 1839 р., нова література, Шевченко-художник, класицизм · 2 частини", "url": "../kultura/", "prefix": "k7_", "parts": 2, "cover": "img/kultura.jpg", "only": false}];
-const SHELL_SEQ = true;
+const SHELL_TOPICS = [{"short": "Стародавня історія України", "yrs": "від перших людей до давніх слов’ян", "thumb": "img/starodavnia_s.jpg", "id": "starodavnia", "title": "Стародавня історія України", "sub": "Від перших людей до давніх слов’ян · 3 частини", "url": "../starodavnia/", "prefix": "s7_", "parts": 3, "cover": "img/starodavnia.jpg", "only": false}, {"short": "Русь-Україна", "yrs": "від союзів племен до роздробленості", "thumb": "img/rus_s.jpg", "id": "rus", "title": "Русь-Україна (Київська держава)", "sub": "Від союзів племен до роздробленості й культури Русі · 4 частини", "url": "../rus/", "prefix": "r7_", "parts": 4, "cover": "img/rus.jpg", "only": false}, {"short": "Галицько-Волинська держава", "yrs": "від Романа Мстиславича до 1340 р.", "thumb": "img/galych_s.jpg", "id": "galych", "title": "Галицько-Волинська держава (Королівство Руське)", "sub": "Від Романа Мстиславича до 1340 р., монгольська навала · 2 частини", "url": "../galych/", "prefix": "g7_", "parts": 2, "cover": "img/galych.jpg", "only": false}, {"short": "Удільні князівства в складі Литви й Польщі", "yrs": "1340 – 1569 рр.", "thumb": "img/udilni_s.jpg", "id": "udilni", "title": "Руські удільні князівства у складі іноземних держав", "sub": "Литва, Польща й сусіди, Кримське ханство, суспільство й культура (1340 – 1569) · 3 частини", "url": "../udilni/", "prefix": "u7_", "parts": 3, "cover": "img/udilni.jpg", "only": false}, {"short": "Річ Посполита, друга половина XVI ст.", "yrs": "1569 р. – кінець XVI ст.", "thumb": "img/rpsp_s.jpg", "id": "rpsp", "title": "Українські землі у складі Речі Посполитої (друга половина XVI ст.)", "sub": "Люблінська унія, козацтво й Січ, Берестейська унія, культура (1569 – кінець XVI ст.) · 3 частини", "url": "../rpsp/", "prefix": "p7_", "parts": 3, "cover": "img/rpsp.jpg", "only": false}, {"short": "Річ Посполита, перша половина XVII ст.", "yrs": "1600 – 1648 рр.", "thumb": "img/rpxvii_s.jpg", "id": "rpxvii", "title": "Українські землі у складі Речі Посполитої (перша половина XVII ст.)", "sub": "Морські походи й Сагайдачний, козацькі повстання, церква й культура (1600 – 1648) · 3 частини", "url": "../rpxvii/", "prefix": "x7_", "parts": 3, "cover": "img/rpxvii.jpg", "only": false}, {"short": "Національно-визвольна війна", "yrs": "1648 – 1657 рр.", "thumb": "img/hm_s.jpg", "id": "hm", "title": "Національно-визвольна війна українського народу середини XVII ст.", "sub": "Від Жовтих Вод до Зборова, Берестечко й Батіг, Переяслав, пошук союзників (1648 – 1657) · 3 частини", "url": "../hm/", "prefix": "h7_", "parts": 3, "cover": "img/hm.jpg", "only": false}, {"short": "Доба Руїни", "yrs": "1657 – 1687 рр.", "thumb": "img/ruina_s.jpg", "id": "ruina", "title": "Козацька Україна в добу Руїни (1657 – 1687)", "sub": "Гадяч і Конотоп, поділ по Дніпру, Дорошенко, Бучач і Чигирин, «Вічний мир», Січ і Слобожанщина · 3 частини", "url": "../ruina/", "prefix": "n7_", "parts": 3, "cover": "img/ruina.jpg", "only": false}, {"short": "Гетьманщина за Мазепи й після Полтави", "yrs": "1687 – 1734 рр.", "thumb": "img/mazepa_s.jpg", "id": "mazepa", "title": "Гетьманщина за Івана Мазепи та після Полтави (1687 – 1734)", "sub": "Кримські походи й Азов, повстання Палія, союз зі Швецією, Полтава, Конституція Орлика, козацьке бароко · 3 частини", "url": "../mazepa/", "prefix": "m7_", "parts": 3, "cover": "img/mazepa.jpg", "only": false}, {"short": "Ліквідація Гетьманщини й Січі", "yrs": "1708 – 1795 рр.", "thumb": "img/kolon_s.jpg", "id": "kolon", "title": "Ліквідація Гетьманщини та Запорозької Січі (1708 – 1795)", "sub": "Останні гетьмани й Малоросійські колегії, Нова Січ, Коліївщина, поділи Речі Посполитої, Сковорода · 4 частини", "url": "../kolon/", "prefix": "o7_", "parts": 4, "cover": "img/kolon.jpg", "only": false}, {"short": "Наддніпрянщина в першій половині ХІХ ст.", "yrs": "кінець XVIII – перша половина ХІХ ст.", "thumb": "img/nadd_s.jpg", "id": "nadd", "title": "Наддніпрянська Україна в першій половині ХІХ ст.", "sub": "Губернії замість полків, війна 1812 р., криза кріпацтва, декабристи, «Енеїда», «Кобзар», Кирило-Мефодіївське братство · 3 частини", "url": "../nadd/", "prefix": "d7_", "parts": 3, "cover": "img/nadd.jpg", "only": false}, {"short": "Західна Україна в першій половині ХІХ ст.", "yrs": "від поділів Польщі до «Весни народів»", "thumb": "img/zakhid_s.jpg", "id": "zakhid", "title": "Західна Україна в першій половині ХІХ ст.", "sub": "Галичина, Буковина й Закарпаття під владою Габсбургів, «Руська трійця», «Весна народів», Головна Руська Рада, Кобилиця, Духнович · 2 частини", "url": "../zakhid/", "prefix": "w7_", "parts": 2, "cover": "img/zakhid.jpg", "only": false}, {"short": "Культура першої половини ХІХ ст.", "yrs": "кінець XVIII – перша половина ХІХ ст.", "thumb": "img/kultura_s.jpg", "id": "kultura", "title": "Культура України кінця XVIII – першої половини ХІХ століття", "sub": "Харківський і Київський університети, «Історія русів», скасування унії 1839 р., нова література, Шевченко-художник, класицизм · 2 частини", "url": "../kultura/", "prefix": "k7_", "parts": 2, "cover": "img/kultura.jpg", "only": false}];
+const SHELL_SEQ = false;
+const SHELL_EPOCHS = [{"title": "Від давнини до Люблінської унії", "years": "до 1569 р.", "topics": ["starodavnia", "rus", "galych", "udilni"]}, {"title": "Козацька доба", "years": "1569 – 1795 рр.", "topics": ["rpsp", "rpxvii", "hm", "ruina", "mazepa", "kolon"]}, {"title": "Довге ХІХ століття", "years": "1795 – 1914 рр.", "topics": ["nadd", "zakhid", "kultura"]}];
+const SHELL_HOME = {"title": "Історія України", "sub": "Повний курс підготовки до НМТ"};
 
 const API = SHELL_API;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -351,7 +80,7 @@ function login() {
     try {
       const r = await call({ op: 'login', name, cls, pin });
       const u = { name: r.name || name, cls: r.cls || cls, pin };
-      G.set('user', u); G.set('needPin', false);
+      G.set('user', u); G.set('needPin', false); G.set('seq', !!r.seq);
       SHELL_TOPICS.forEach(T => { own(T, u); merge(T, (r.prog || {})[T.id]); });
       shelf();
     } catch (err) {
@@ -394,7 +123,7 @@ function topicDone(T) {
   const p = LS.get(T.prefix + 'prog', {});
   return !!p.t2 || LS.get(T.prefix + 'queue', []).some(x => x && x.op === 'test' && x.test === 't2');
 }
-const seqLock = i => SHELL_SEQ && i > 0 && SHELL_TOPICS.slice(0, i).some(T => !topicDone(T));
+function seqLock(i) { return SHELL_SEQ && i > 0 && SHELL_TOPICS.slice(0, i).some(T => !topicDone(T)); }
 function shelf() {
   const u = G.get('user', null);
   if (!u || !u.pin || G.get('needPin', false)) return login();
@@ -421,13 +150,13 @@ function paint() {
 /* черги результатів усіх тем (теми самі теж їх надсилають) */
 let busy = false;
 async function flush() {
-  if (busy || !API) return; busy = true;
+  if (busy || !API) return; busy = true; let sent = 0;
   try {
     for (const T of SHELL_TOPICS) {
       let q = LS.get(T.prefix + 'queue', []);
       while (q.length) {
         const it = q[0], res = await call({ topic: T.id, ...it });
-        q = LS.get(T.prefix + 'queue', []); q.shift(); LS.set(T.prefix + 'queue', q);
+        q = LS.get(T.prefix + 'queue', []); q.shift(); LS.set(T.prefix + 'queue', q); sent++;
         if (it.op === 'test') { const p = LS.get(T.prefix + 'prog', {}); p[it.test] = { ...res, at: it.at }; LS.set(T.prefix + 'prog', p); LS.set(T.prefix + 'draft_' + it.test, null); }
       }
     }
@@ -436,10 +165,71 @@ async function flush() {
     if (e.message === 'pin' && u) { G.set('needPin', true); busy = false; return login(); }
   }
   busy = false;
-  if (document.getElementById('sync')) { paint(); const u = G.get('user', null); if (u) document.querySelectorAll('.topic').forEach((a, i) => { if (!a.classList.contains('locked')) a.querySelectorAll('.st')[1].innerHTML = status(SHELL_TOPICS[i]); }); }
+  if (document.getElementById('sync')) { paint(); if (sent && G.get('user', null)) repaint(); }
 }
+function repaint() { document.querySelectorAll('.topic').forEach((a, i) => { if (!a.classList.contains('locked')) a.querySelectorAll('.st')[1].innerHTML = status(SHELL_TOPICS[i]); }); }
 window.addEventListener('online', flush);
 setInterval(flush, 60000);
+/* ---------- головна сторінка повного курсу (27.12.2026; shell.json → "epochs"): «Продовжити», теми за епохами ----------
+   Доповнює скрипт build_shell.py: однойменні функції нижче заступають його shelf, repaint і seqLock.
+   Усі теми відкриті (рішення вчителя 27.12.2026); порядок по черзі — лише для учня, у якого в аркуші «Списки», стовпець C, стоїть «по черзі». */
+const TIX = Object.fromEntries(SHELL_TOPICS.map((T, i) => [T.id, i]));
+function seqLock(i) { return (SHELL_SEQ || G.get('seq', false)) && i > 0 && SHELL_TOPICS.slice(0, i).some(T => !topicDone(T)); }
+const started = T => Object.keys(LS.get(T.prefix + 'prog', {}) || {}).length > 0 || !!LS.get(T.prefix + 'last', null);
+function tState(T, i) {
+  const p = LS.get(T.prefix + 'prog', {}) || {}, q = (LS.get(T.prefix + 'queue', []) || []).length, w = q ? ' · ⏳ не надіслано: ' + q : '';
+  if (seqLock(i)) return { k: 'lock', m: '🔒', t: `Відкриється після Тесту 2 теми «${esc(SHELL_TOPICS[i - 1].short)}»` };
+  if (topicDone(T) && !T.only) return { k: 'done', m: '✓', t: (p.t2 && p.t2.pts != null ? `Тест 2: ${p.t2.pts} з ${p.t2.max}${p.t2.scale ? ` · ${esc(p.t2.scale)}${/^\d/.test(p.t2.scale) ? ' за шкалою НМТ' : ''}` : ''}` : 'Тест 2 чекає на надсилання') + w };
+  if (T.only) return { k: '', m: '›', t: esc(T.yrs) + ' · поки лише уроки' };
+  if (!started(T)) return { k: '', m: '›', t: esc(T.yrs) };
+  const nb = Array.from({ length: T.parts }, (_, j) => p['b' + (j + 1)]).filter(r => r && (r.pass || r.pct >= 60)).length;
+  return { k: 'now', m: '›', t: `Бліців пройдено: ${nb} з ${T.parts}${p.t1 && p.t1.pts != null ? ` · Тест 1: ${p.t1.pts} з ${p.t1.max}` : ''}` + w };
+}
+/* куди вести кнопкою: місце, де зупинилися; далі — перша незавершена тема */
+function nextStep() {
+  const u = ukey(G.get('user', null)), L = G.get('last', null), ok = L && L.u === u && L.t in TIX;
+  if (ok && L.go && !seqLock(TIX[L.t]) && !(L.go === 't2' && topicDone(SHELL_TOPICS[TIX[L.t]]))) {
+    const T = SHELL_TOPICS[TIX[L.t]]; return { T, k: 'Ви зупинилися тут', h: L.title, s: T.short + (L.sub ? ' · ' + L.sub.charAt(0).toLowerCase() + L.sub.slice(1) : ''), href: T.url + '#' + L.go, b: 'Продовжити' };
+  }
+  const open = SHELL_TOPICS.filter((T, i) => !topicDone(T) && !seqLock(i));
+  if (!open.length) return null;
+  const from = ok ? TIX[L.t] : -1, T = open.find(started) || open.find(x => TIX[x.id] > from) || open[0], any = SHELL_TOPICS.some(started);
+  return { T, k: started(T) ? 'Незавершена тема' : any ? 'Наступна тема' : 'Перша тема', h: T.title, s: T.yrs, href: T.url, b: started(T) ? 'Продовжити' : 'Почати' };
+}
+function shelf() {
+  const u = G.get('user', null);
+  if (!u || !u.pin || G.get('needPin', false)) return login();
+  document.title = SHELL_TITLE;
+  const N = nextStep(), done = SHELL_TOPICS.filter(T => !T.only && topicDone(T)).length, all = SHELL_TOPICS.length;
+  const nowEp = N ? N.T.id : null, was = [...document.querySelectorAll('.ep')].map(d => d.open);
+  const eps = SHELL_EPOCHS.map((E, k) => {
+    const L = E.topics.filter(id => id in TIX), d = L.filter(id => topicDone(SHELL_TOPICS[TIX[id]])).length;
+    return `<details class="ep"${(was.length ? was[k] : L.includes(nowEp)) ? ' open' : ''}><summary><span><h2>${esc(E.title)}</h2><div class="y">${esc(E.years)}</div></span>
+      <span class="n${d === L.length ? ' ok' : ''}">${d === L.length ? '✓ ' : ''}${d} з ${L.length}</span></summary>
+      <div class="lst">${L.map(id => { const i = TIX[id], T = SHELL_TOPICS[i], S = tState(T, i), tag = S.k === 'lock' ? 'div' : 'a';
+        return `<${tag} class="topic tr2 ${S.k === 'lock' ? 'locked' : S.k}"${tag === 'a' ? ` href="${T.url}"` : ''}><img src="${T.thumb}" alt="" loading="lazy"><span><h3>${esc(T.short)}</h3><div class="st">${S.t}</div></span><span class="m ${S.k === 'done' ? 'ok' : ''}">${S.m}</span></${tag}>`; }).join('')}</div></details>`;
+  }).join('');
+  app.innerHTML = `<div class="wrap"><div class="hm-top"><h1>${esc(SHELL_HOME.title)}</h1><div class="sub">${esc(SHELL_HOME.sub)}</div></div>
+    ${N ? `<a class="hm-c" href="${N.href}"><img src="${N.T.cover}" alt=""><div class="in"><span class="k">${N.k}</span><b>${esc(N.h)}</b><span class="s">${esc(N.s)}</span><span class="btn">${N.b}</span></div></a>`
+      : '<div class="hm-c"><div class="in"><b>Усі теми пройдено</b><span class="s">Будь-яку тему можна відкрити й повторити.</span></div></div>'}
+    <div class="hm-p"><span>Пройдено тем: ${done} з ${all}</span><div class="prog-mini"><i style="width:${Math.round(100 * done / all)}%"></i></div></div>
+    <div class="eps">${eps}</div>
+    ${SHELL_OFFLINE ? `<a class="off-row" href="${SHELL_OFFLINE}">${offOn() ? '<b>Офлайн-режим</b>' + offNote()
+      : '<b>Курс без інтернету</b><span>Поставити на телефон як застосунок і зберегти теми</span>'}<i>›</i></a>` : ''}
+    <div class="sync" id="sync"></div>
+    <div class="who">${esc(u.name)} · ${esc(u.cls)} <button class="lnk" id="out">це не я</button></div>${brand()}</div>`;
+  document.getElementById('out').onclick = () => { G.set('user', null); login(); };
+  paint(); flush(); askMode();
+}
+function repaint() { if (document.querySelector('.eps')) { const y = scrollY; asked = true; shelf(); window.scrollTo(0, y); } }
+/* порядок тем для цього учня задає вчитель у таблиці; старий сервер на це питання не відповідає — тоді все лишається, як є */
+let asked = false;
+async function askMode() {
+  if (asked || !API) return; asked = true;
+  const u = G.get('user', null);
+  try { const r = await call({ op: 'mode', name: u.name, cls: u.cls, pin: u.pin }); if (typeof r.seq === 'boolean' && r.seq !== G.get('seq', false)) { G.set('seq', r.seq); shelf(); } } catch (e) {}
+}
+window.addEventListener('pageshow', e => { if (e.persisted && document.querySelector('.eps')) shelf(); });
 shelf();
 
 </script></body></html>

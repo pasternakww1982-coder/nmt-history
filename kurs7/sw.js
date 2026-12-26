@@ -1,9 +1,10 @@
 /* Офлайн-режим мобільних курсів (створює mobile-course/tools/make_pwa.py — руками не правити).
    Теми й перелік їхніх файлів комірник і сторінка offline.html беруть із самих сторінок курсу, тож після нової теми
    чи правки уроків нічого перегенеровувати не треба. */
-const VER = '4f992a37ef';
+const VER = 'ee0cb2b135';
 const SHELL = 'kurs';
-const CORE = ["", "offline.html", "app.webmanifest", "icons/icon-192.png", "img/galych.jpg", "img/hm.jpg", "img/kolon.jpg", "img/kultura.jpg", "img/mazepa.jpg", "img/nadd.jpg", "img/rpsp.jpg", "img/rpxvii.jpg", "img/ruina.jpg", "img/rus.jpg", "img/starodavnia.jpg", "img/udilni.jpg", "img/zakhid.jpg"];
+const CORE = ["", "offline.html", "app.webmanifest", "icons/icon-192.png", "img/galych.jpg", "img/galych_s.jpg", "img/hm.jpg", "img/hm_s.jpg", "img/kolon.jpg", "img/kolon_s.jpg", "img/kultura.jpg", "img/kultura_s.jpg", "img/mazepa.jpg", "img/mazepa_s.jpg", "img/nadd.jpg", "img/nadd_s.jpg", "img/rpsp.jpg", "img/rpsp_s.jpg", "img/rpxvii.jpg", "img/rpxvii_s.jpg", "img/ruina.jpg", "img/ruina_s.jpg", "img/rus.jpg", "img/rus_s.jpg", "img/starodavnia.jpg", "img/starodavnia_s.jpg", "img/udilni.jpg", "img/udilni_s.jpg", "img/zakhid.jpg", "img/zakhid_s.jpg"];
+const SHARED = ["app/engine.css", "app/engine.js"];      // спільний рушій тем (шляхи від теки комірника): спершу мережа, без мережі — збережене
 const BASE = new URL('./', self.location).pathname;      // /nmt-history/
 const ORIGIN = self.location.origin, META = 'mk-meta';
 const cacheOf = d => 'mk-' + d;
@@ -32,6 +33,7 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(cacheOf(SHELL));
     await Promise.all(CORE.map(async f => { try { const u = ORIGIN + BASE + SHELL + '/' + f; const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) { if (f === '') await learn(r.clone()); await c.put(u, r); } } catch (err) {} }));
+    await Promise.all(SHARED.map(async f => { try { const u = ORIGIN + BASE + f; const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) await c.put(u, r); } catch (err) {} }));
     await self.skipWaiting();
   })());
 });
@@ -39,6 +41,11 @@ self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 const timeout = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('timeout')), ms); p.then(v => { clearTimeout(t); ok(v); }, err => { clearTimeout(t); no(err); }); });
 
 async function handle(req, url) {
+  if (SHARED.includes(url.pathname.slice(BASE.length))) {
+    const c = await caches.open(cacheOf(SHELL)), key = keyOf(url);
+    try { const r = await timeout(fetch(req, { cache: 'no-cache' }), 4000); if (r.ok) await c.put(key, r.clone()); return r; }
+    catch (err) { const hit = await c.match(key); if (hit) return hit; throw err; }
+  }
   const d = url.pathname.slice(BASE.length).split('/')[0];
   if (!(await dirs()).includes(d)) return fetch(req);            // решта сайту — як без комірника
   const key = keyOf(url), page = req.mode === 'navigate' || key.endsWith('/') || key.endsWith('.html');
