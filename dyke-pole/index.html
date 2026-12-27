@@ -8645,7 +8645,7 @@ function figQ6(c,u,p,kind,y,S,face,col){const P=FIGPOSE||{};if(P.walk!=null||P.a
  c.drawImage(b.cv,dx,dy,b.cv.width/dpr,b.cv.height/dpr)}
 
 /* титул міг намалюватися ще старою церквою, до цього коду: перемалювати, щойно все завантажилось */
-setTimeout(()=>{try{if(!$('#scrTitle').classList.contains('hide'))drawTitle()}catch(e){}},0);
+setTimeout(()=>{try{TA.key='';if(!$('#scrTitle').classList.contains('hide'))drawTitle()}catch(e){}},0);
 
 /* ===== графіка-7: люди й коні зі скелетом (спільні для картинок подій і кінноти). Одиниця — зріст, 0,0 під ногами, дивляться праворуч ===== */
 const A7=(()=>{
