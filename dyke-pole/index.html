@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
     <button id="bInst" hidden>Встановити</button>
-    <small>Прототип · версія 11.2<span id="bestR"></span></small>
+    <small>Прототип · версія 11.2.1<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -1866,7 +1866,7 @@ function dlg(title,html,btns=['Добре']){if(window.DPSIM)return Promise.reso
  const ik=ilk12(title)||ILL[title]||(/^Тиждень \d+$/.test(title)?'@week':null)||(/проси?ться на службу$/.test(title)?'@join':null);dlgSnd(title);negD12(title,html);$('#dlg h2').textContent=title;$('#dlg .dbody').innerHTML=(ik?'<canvas class="ill" aria-hidden="true"></canvas>':'')+html;const bx=$('#dlg .dbtn');bx.innerHTML='';
  const many=btns.length>1,col=btns.length>2||btns.some(b=>String(b).length>22);bx.classList.toggle('col',many&&col);
  btns.forEach((b,i)=>{const e=document.createElement('button');e.textContent=b;if(!many)e.className='pri';else e.className=/^(Скасувати|Не треба|Не зараз|Не чіпати|Ще ні|Більше не питати|Більше не підказувати|Закрити|Ні)$/.test(b)?'opt q':'opt';e.onclick=()=>{$('#dlg').classList.add('hide');res(i)};bx.appendChild(e)});
- {const p12=!!ik&&!window.GR12OFF&&!/class="mrh"/.test(html);$('#dlg').classList.toggle('s12',p12);if(!p12)podZ12()}$('#dlg').classList.remove('hide');bx.className='dbtn'+(many&&col?' col':'');if(window.CARD9){const C9=window.CARD9;window.CARD9=null;if(C9.t===title)try{cards9(C9.L,C9.c)}catch(e){console.error(e)}}if(ik&&$('#dlg').classList.contains('s12'))podia12(ik);else if(ik)illDraw($('#dlg canvas.ill'),ik);setTimeout(()=>{const f=bx.querySelector('button');if(f)f.focus()},30)})}
+ {const g12=!!ik&&!window.GR12OFF&&!/class="mrh"/.test(html),r12=g12&&ram12(),p12=g12&&!r12;$('#dlg').classList.toggle('r12',r12);$('#dlg').classList.toggle('s12',p12);if(!p12)podZ12()}$('#dlg').classList.remove('hide');bx.className='dbtn'+(many&&col?' col':'');if(window.CARD9){const C9=window.CARD9;window.CARD9=null;if(C9.t===title)try{cards9(C9.L,C9.c)}catch(e){console.error(e)}}if(ik&&$('#dlg').classList.contains('s12'))podia12(ik);else if(ik&&$('#dlg').classList.contains('r12'))ramka12($('#dlg canvas.ill'),ik);else if(ik)illDraw($('#dlg canvas.ill'),ik);setTimeout(()=>{const f=bx.querySelector('button');if(f)f.focus()},30)})}
 /* 7.3: ранкові вісті — дрібні вікна з однією кнопкою «Добре» збираються в одне */
 let MREP=null;const DLG0=dlg;
 function mrepTxt(h){return String(h).replace(/<[^>]*>/g,'').length}
@@ -11391,19 +11391,29 @@ const rec12=D=>{const b=D.querySelector('.dbox');return{top:b.offsetTop,left:b.o
 const PD12={k:null,W:0,H:0};
 function podZ12(){PD12.k=null;const c=document.getElementById('dlgC');if(c&&c.width>1){c.width=1;c.height=1}}
 function podC12(){let c=document.getElementById('dlgC');if(!c){c=document.createElement('canvas');c.id='dlgC';c.setAttribute('aria-hidden','true');$('#dlg').prepend(c)}return c}
+/* 11.2.1: на планшеті сцена в рамці. Розтягнута на весь екран, вона грубіє: лінії товщають утричі, а навколо лишається порожнє */
+/* високі сцени: додати неба, щоб вогонь на вежі й шаблю не зрізало */
+const VR12={tower:17,'@spoloh':17,'@rk5':12,'@win':13,'@winz':9,'@intro':3};
+function ram12(){return Math.min(innerWidth,innerHeight)>=560&&!window.RAMOFF}
+/* перо: чим більша картинка, тим відносно тонша лінія */
+function pero12(c,q){const p=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(c),'lineWidth');if(!p||!p.set||q>=1)return;Object.defineProperty(c,'lineWidth',{configurable:true,get(){return p.get.call(c)/q},set(v){p.set.call(c,v*q)}})}
+function kl12(k){if(k==='@win'&&RK5!=null)return '@rk'+Math.max(0,Math.min(10,RK5));if(k==='@rk')try{return '@rk'+Math.max(0,Math.min(10,campScore(null).r))}catch(e){}return k}
+function ramka12(cv,k){k=kl12(k);if(!cv)return;if(!S7.DD[k])return illDraw(cv,k);cv.r12k=k;cv.width=2;cv.height=1;const go=()=>{if(!cv.isConnected||cv.r12k!==k)return;const [w,h]=window.RT12||[cv.clientWidth,cv.clientHeight];if(!w||!h)return;cv.r12w=w;try{podD12(cv,k,{w,h})}catch(e){console.error(e);illDraw(cv,k)}};if(window.ILLSYNC)go();else requestAnimationFrame(()=>setTimeout(go,0))}
+addEventListener('resize',()=>{const D=$('#dlg'),cv=D&&D.querySelector('canvas.ill');if(cv&&cv.r12k&&!D.classList.contains('hide')&&D.classList.contains('r12')){clearTimeout(PD12.t2);PD12.t2=setTimeout(()=>{if(cv.isConnected&&cv.clientWidth!==cv.r12w)ramka12(cv,cv.r12k)},160)}});
 function podia12(k){if(k==='@win'&&RK5!=null)k='@rk'+Math.max(0,Math.min(10,RK5));else if(k==='@rk')try{k='@rk'+Math.max(0,Math.min(10,campScore(null).r))}catch(e){}const D=$('#dlg'),cv=podC12();PD12.k=k;
  if(!S7.DD[k]){D.classList.remove('s12');podZ12();illDraw($('#dlg canvas.ill'),k);return}
  const side=()=>{D.classList.remove('bik');const r=rec12(D),W=innerWidth,H=innerHeight;if(W>=700&&W>H*1.25&&(H<520||r.height>H*.5))D.classList.add('bik')};
  side();cv.classList.remove('ye');const go=()=>{if(PD12.k!==k||D.classList.contains('hide'))return;try{side();podD12(cv,k)}catch(e){console.error(e)}cv.classList.add('ye')};
  if(window.ILLSYNC)go();else requestAnimationFrame(()=>setTimeout(go,0))}
-function podD12(cv,k){const D=$('#dlg'),W=innerWidth,H=innerHeight,dd=Math.min(2,window.devicePixelRatio||1,Math.sqrt(2.3e6/(W*H))),r=window.LT12||rec12(D),L=lay12(W,H,r);cv.width=Math.round(W*dd);cv.height=Math.round(H*dd);PD12.W=W;PD12.H=H;const c=cv.getContext('2d');c.setTransform(dd,0,0,dd,0,0);window.LIVE_T=performance.now();
+function podD12(cv,k,R){const D=$('#dlg'),W=R?R.w:innerWidth,H=R?R.h:innerHeight,dd=R?Math.min(3,window.devicePixelRatio||1):Math.min(2,window.devicePixelRatio||1,Math.sqrt(2.3e6/(W*H))),L=R?{u:H/(100+(VR12[k]||0)),cx:W/2,y0:H*(VR12[k]||0)/(100+(VR12[k]||0)),side:0}:lay12(W,H,window.LT12||rec12(D));cv.width=Math.round(W*dd);cv.height=Math.round(H*dd);PD12.W=W;PD12.H=H;const c=cv.getContext('2d');c.setTransform(dd,0,0,dd,0,0);window.LIVE_T=performance.now();if(R)pero12(c,Math.pow(1.5/L.u,.8));
  const wx=weather(),f=Math.max(.06,Math.min(.95,dayPart())),{u,cx,y0}=L,T=/^@(week|win|rk|town|honets|mapa|intro|hero|chutky)/.test(k)?null:far12();
  const o9={u,cx,y0,f,wx,sd:[...k].reduce((a,q)=>a*31+q.charCodeAt(0)|0,G?G.day|0:0)>>>0&1023,w0:cx/u,w1:(L.side?cx:W-cx)/u,far:T&&((s,hy)=>{c.save();c.setTransform(dd,0,0,dd,0,0);const z=Math.max(26,Math.min(120,u*(19-T.d*1.2)*1.5)),x=cx+T.s*Math.min(cx*.62,u*64),y=y0+(hy+4)*u,o=ts;c.globalAlpha=.92;try{townMap(c,T.t,x,y-z*.35,z)}catch(e){}c.restore()})};
  const s=S7.DD.__stage(c,W,H,k,o9),t0=TS91,n0=NIGHT;try{S7.DD[k](s)}finally{TS91=t0;s.end()}
  c.setTransform(dd,0,0,dd,0,0);const hy=y0+(s.hy||66)*u;
  if(!s.inn&&s.real){const col=wxLight(f,wx);c.globalCompositeOperation='multiply';let g=c.createLinearGradient(0,hy-4,0,hy+60);g.addColorStop(0,rg11(mx11(col,[255,255,255],.7)));g.addColorStop(1,rg11(col));c.fillStyle=g;c.fillRect(0,hy-4,W,H-hy+4);c.globalCompositeOperation='source-over';
   if(wx==='clear'&&f>.6){const a=(f-.6)/.4*.32;g=c.createRadialGradient(cx*.4,hy-40,0,cx*.4,hy-40,Math.hypot(W,H)*.7);g.addColorStop(0,`rgba(255,196,110,${a})`);g.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
-  if(wx==='rain'||wx==='snow'){WXY9=hy;wxParticles(c,W,H,3e3,wx,Math.max(1,Math.min(2,u/2.6)))}else if(wx==='fog'){g=c.createLinearGradient(0,hy-30*u,0,hy+34*u);g.addColorStop(0,'rgba(236,234,226,.1)');g.addColorStop(.45,'rgba(236,234,226,.72)');g.addColorStop(1,'rgba(236,234,226,.08)');c.fillStyle=g;c.fillRect(0,0,W,H)}}
+  if(wx==='rain'||wx==='snow'){WXY9=hy;wxParticles(c,W,H,3e3,wx,R?.8:Math.max(1,Math.min(2,u/2.6)))}else if(wx==='fog'){g=c.createLinearGradient(0,hy-30*u,0,hy+34*u);g.addColorStop(0,'rgba(236,234,226,.1)');g.addColorStop(.45,'rgba(236,234,226,.72)');g.addColorStop(1,'rgba(236,234,226,.08)');c.fillStyle=g;c.fillRect(0,0,W,H)}}
+ if(R){delete c.lineWidth;return L}
  let g=c.createLinearGradient(0,0,0,90);g.addColorStop(0,'rgba(27,18,12,.32)');g.addColorStop(1,'rgba(27,18,12,0)');c.fillStyle=g;c.fillRect(0,0,W,90);g=c.createLinearGradient(0,H*.66,0,H);g.addColorStop(0,'rgba(24,16,10,0)');g.addColorStop(1,'rgba(24,16,10,.6)');c.fillStyle=g;c.fillRect(0,H*.66,W,H*.34);return L}
 addEventListener('resize',()=>{const D=$('#dlg');if(PD12.k&&!D.classList.contains('hide')&&D.classList.contains('s12')){clearTimeout(PD12.t);PD12.t=setTimeout(()=>{if(PD12.k&&(PD12.W!==innerWidth||PD12.H!==innerHeight))podia12(PD12.k)},160)}});
 
@@ -11892,7 +11902,13 @@ window.DP={khanTurn:()=>khanTurn(),campScore:w=>campScore(w),campHtml:w=>campHtm
 
 #scrTown.m12 .pl11.can:not(.ok) i{background:#f2c94c;opacity:.95;box-shadow:0 1px 0 rgba(27,20,16,.5)}
 </style>
-<style>/* застосунок: кнопка «Встановити» ділить рядок зі «Звуком» */
+<style>/* 11.2.1: картинка події в рамці на планшеті й комп'ютері */
+#dlg.r12 .dbox{max-width:700px}
+#dlg.r12 .dbox canvas.ill{height:clamp(150px,26vh,208px);margin:6px 0 12px}
+#dlg.r12 .dbox:has(.c9) canvas.ill{height:150px}
+@media(min-width:720px){#dlg.r12 .dbox:has(.kgrid){max-width:760px}}
+@media(min-width:680px){#dlg.r12 .dbtn.col:not(.c9){flex-direction:row}#dlg.r12 .dbtn.col:not(.c9) button{flex:1 1 40%}}
+</style><style>/* застосунок: кнопка «Встановити» ділить рядок зі «Звуком» */
 .tmenu.inst #bSnd{grid-column:auto}#bInst[hidden]{display:none!important}</style>
 <script>/* офлайн-застосунок: комірник sw.js; збереження гри просимо не стирати */
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script>
