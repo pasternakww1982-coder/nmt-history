@@ -1,9 +1,9 @@
 /* Офлайн-режим мобільних курсів (створює mobile-course/tools/make_pwa.py — руками не правити).
    Теми й перелік їхніх файлів комірник і сторінка offline.html беруть із самих сторінок курсу, тож після нової теми
    чи правки уроків нічого перегенеровувати не треба. */
-const VER = 'a11cf7ef42';
+const VER = '31b4fcaf43';
 const SHELL = 'kurs';
-const CORE = ["", "offline.html", "app.webmanifest", "icons/icon-192.png", "img/galych.jpg", "img/galych_s.jpg", "img/hm.jpg", "img/hm_s.jpg", "img/kolon.jpg", "img/kolon_s.jpg", "img/kultura.jpg", "img/kultura_s.jpg", "img/mazepa.jpg", "img/mazepa_s.jpg", "img/nadd.jpg", "img/nadd2.jpg", "img/nadd2_s.jpg", "img/nadd3.jpg", "img/nadd3_s.jpg", "img/nadd_s.jpg", "img/rpsp.jpg", "img/rpsp_s.jpg", "img/rpxvii.jpg", "img/rpxvii_s.jpg", "img/ruina.jpg", "img/ruina_s.jpg", "img/rus.jpg", "img/rus_s.jpg", "img/starodavnia.jpg", "img/starodavnia_s.jpg", "img/udilni.jpg", "img/udilni_s.jpg", "img/zakhid.jpg", "img/zakhid2.jpg", "img/zakhid2_s.jpg", "img/zakhid3.jpg", "img/zakhid3_s.jpg", "img/zakhid_s.jpg"];
+const CORE = ["", "offline.html", "app.webmanifest", "icons/icon-192.png", "img/galych.jpg", "img/galych_s.jpg", "img/hm.jpg", "img/hm_s.jpg", "img/kolon.jpg", "img/kolon_s.jpg", "img/kultura.jpg", "img/kultura2.jpg", "img/kultura2_s.jpg", "img/kultura_s.jpg", "img/mazepa.jpg", "img/mazepa_s.jpg", "img/nadd.jpg", "img/nadd2.jpg", "img/nadd2_s.jpg", "img/nadd3.jpg", "img/nadd3_s.jpg", "img/nadd_s.jpg", "img/rpsp.jpg", "img/rpsp_s.jpg", "img/rpxvii.jpg", "img/rpxvii_s.jpg", "img/ruina.jpg", "img/ruina_s.jpg", "img/rus.jpg", "img/rus_s.jpg", "img/starodavnia.jpg", "img/starodavnia_s.jpg", "img/udilni.jpg", "img/udilni_s.jpg", "img/zakhid.jpg", "img/zakhid2.jpg", "img/zakhid2_s.jpg", "img/zakhid3.jpg", "img/zakhid3_s.jpg", "img/zakhid_s.jpg"];
 const SHARED = ["app/engine.css", "app/engine.js"];      // спільний рушій тем (шляхи від теки комірника): спершу мережа, без мережі — збережене
 const BASE = new URL('./', self.location).pathname;      // /nmt-history/
 const ORIGIN = self.location.origin, META = 'mk-meta';
