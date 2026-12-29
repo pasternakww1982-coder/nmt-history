@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
     <button id="bInst" hidden>Встановити</button>
-    <small>Прототип · версія 12.4<span id="bestR"></span></small>
+    <small>Прототип · версія 12.5<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -429,6 +429,17 @@ canvas.por91{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px sol
 var TUL97SP=1,KHY97SP=2,RMAX97=1400;
 {
 const $=s=>document.querySelector(s);
+/* 12.5: дрібні готові малюнки (дерева, предмети, постаті) тримаємо простими картинками: на телефоні кожне окреме прискорене полотно в кадрі коштує близько 0,1 мс. pro: 1 дерева, 2 усі дрібні; ark: дерева на спільних аркушах. Лише на телефоні (менша сторона до 600): заміряно на Pixel 7 */
+var LS125=(()=>{const f=String(window.SHVOFF||'').includes('lis')||Math.min(innerWidth||9e3,innerHeight||9e3)>=600;return{pro:f?0:2,ark:f?0:1,t:0}})();
+/* бій і вікно міста малюються, як у 12.4 */
+function map125(){try{return !bOpen&&$('#scrTown').classList.contains('hide')}catch(e){return false}}
+{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){if(t==='2d'&&!o&&(LS125.t?LS125.pro>0:LS125.pro>1)&&!this.isConnected&&map125()){const w=this.width,h=this.height;if(w*h<=360000&&w*h>1&&!(w===300&&h===150))return f.call(this,t,{willReadFrequently:true})}return f.apply(this,arguments)}}
+const ARK125={L:[],c:null};
+function ark125(w,h){const S=1024;let p=ARK125.c;w+=4;h+=4;if(w>S||h>S)return null;if(p){if(p.x+w>S){p.x=0;p.y+=p.h;p.h=0}if(p.y+h>S)p=null}
+ if(!p){const cv=document.createElement('canvas');cv.width=cv.height=S;const c=LS125.pro?cv.getContext('2d',{willReadFrequently:true}):cv.getContext('2d');p=ARK125.c={cv,c,x:0,y:0,h:0,n:0};ARK125.L.push(p);if(ARK125.L.length>8){/* старі аркуші з кількома далекими деревами звільняємо */const old=new Set(ARK125.L.slice(0,-4));for(const [k,v] of SPT.m)if(old.has(v.p125)&&v.fr!==SPT.fr&&v.fr!==SPT.fr-1){SPT.px-=v.cw*v.ch;v.p125.n--;SPT.m.delete(k)}}for(let i=ARK125.L.length-1;i>=0;i--){const q=ARK125.L[i];if(!q.n&&q!==p){cvFree(q.cv);ARK125.L.splice(i,1)}}}
+ const e={p,x:p.x+2,y:p.y+2};p.x+=w;p.h=Math.max(p.h,h);p.n++;return e}
+function vid125(e){if(e.p125){const p=e.p125;p.n--;if(!p.n&&p!==ARK125.c){const i=ARK125.L.indexOf(p);if(i>=0)ARK125.L.splice(i,1);cvFree(p.cv)}return}cvFree(e.cv)}
+function mal125(c,g,x,y,w,h){if(g.p125)c.drawImage(g.cv,g.ax,g.ay,g.cw,g.ch,x,y,w,h);else c.drawImage(g.cv,x,y,w,h)}
 let W=50,H=36;const TT=64,INK='#1b1410',PAPER='#efe3c6',GOLD='#d2a23c',SQ=Math.sqrt(3);
 const FC={sich:'#b3342b',orda:'#3d8a78',neutral:'#8a6a2a'};
 const FNAME={sich:'Січ',orda:'Орда',neutral:'нічиє'};
@@ -2238,7 +2249,7 @@ function hill13(c,o){const {x,y,w,h,pk,hv}=o,L=x-w,R=x+w,s=pk<0?-1:1;
  if(hv===4){const cl=SV===3?['#d9dfd8','#c3cbc4','#eef2f0']:SV===2?['#b0702e','#8f7a34','#9a5128']:SV===0?['#7d9c46','#94ab52','#668840']:['#5f8240','#739347','#4c7038'],q=w*.2;G6.crown(c,[[x-w*.34,y-h*.62,q*.6],[x-w*.18,y-h*.72,q*.7],[x-w*.02,y-h*.66,q*.52]],cl,(x|0)%50+3,{u:w*.24,lf:2,lw:.06,hs:.1})}
  c.strokeStyle=SC('rgba(70,55,25,.6)');c.lineWidth=1.3;const tt=hv===2?[[.34,.93],[.52,.97],[.66,.95]]:[[.2,0],[.75,0]];for(const [a,b] of tt){const gx=L+w*2*a+o.tf[0]*4,gy=y-h*b+(b?0:3);c.beginPath();c.moveTo(gx-3,gy-5);c.lineTo(gx,gy);c.lineTo(gx+3,gy-6);c.stroke()}}
 function* chunkGen(x0,y0,tw,th,sc){const cw=Math.ceil(tw*TT*sc),ch=Math.ceil(th*TT*sc),PD=3;let nT=0;const tick=()=>(++nT&7)===0&&performance.now()>PJD;
- const cv=document.createElement('canvas');cv.width=cw+PD*2;cv.height=ch+PD*2;cv.pw=cw;cv.ph=ch;cv.pd=PD;const c=cv.getContext('2d');
+ const cv=document.createElement('canvas');cv.width=cw+PD*2;cv.height=ch+PD*2;cv.pw=cw;cv.ph=ch;cv.pd=PD;const c=cv.getContext('2d',{});
  const bx0=x0*TT-PD/sc,by0=y0*TT-PD/sc,bx1=x0*TT+tw*TT+PD/sc,by1=y0*TT+th*TT+PD/sc,inP=(x,y,e)=>x+e>bx0&&x-e<bx1&&y+e*.7>by0&&y-e*1.7<by1,inB=b=>b[2]+12>bx0&&b[0]-12<bx1&&b[3]+12>by0&&b[1]-12<by1;
  c.setTransform(sc,0,0,sc,-bx0*sc,-by0*sc);
  c.fillStyle=SC('#e7d5a2');c.fillRect(bx0,by0,bx1-bx0,by1-by0);
@@ -2270,7 +2281,7 @@ let TBK=null;const TBS=5/64;
 /* графіка-10: проста мапа ділянки: вода й ліс із контуром, дороги, крони одним мазком. Живе, доки не готова повна */
 const QKS=.5;let TQK=new Map();const tqOk=v=>v&&v.td===TD&&v.sk===SKEY;
 function tqDrop(){TQK.forEach(v=>{v.width=v.height=0});TQK.clear()}
-function* quickGen(x0,y0,tw,th,sc){const w=Math.ceil(tw*TT*sc),h=Math.ceil(th*TT*sc),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d'),bx=x0*TT,by=y0*TT,ex=bx+tw*TT,ey=by+th*TT,inB=b=>b[2]+12>bx&&b[0]-12<ex&&b[3]+12>by&&b[1]-12<ey;c.setTransform(sc,0,0,sc,-bx*sc,-by*sc);c.fillStyle=SC('#e7d5a2');c.fillRect(bx,by,ex-bx,ey-by);
+function* quickGen(x0,y0,tw,th,sc){const w=Math.ceil(tw*TT*sc),h=Math.ceil(th*TT*sc),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d',{}),bx=x0*TT,by=y0*TT,ex=bx+tw*TT,ey=by+th*TT,inB=b=>b[2]+12>bx&&b[0]-12<ex&&b[3]+12>by&&b[1]-12<ey;c.setTransform(sc,0,0,sc,-bx*sc,-by*sc);c.fillStyle=SC('#e7d5a2');c.fillRect(bx,by,ex-bx,ey-by);
  {const img=new ImageData(w,h);let y=0;while(y<h){y=fieldRows(img,bx,by,sc,y,h,PJD);if(y<h)yield}const f=document.createElement('canvas');f.width=w;f.height=h;f.getContext('2d').putImageData(img,0,0);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(f,0,0);c.restore();f.width=f.height=0}yield;
  tDrawRoads(c);yield;if(!window.GR11OFF)return cv;
  const L=TD.tall.filter(o=>o.x+o.s>bx&&o.x-o.s<ex&&o.y+o.s*.4>by&&o.y-o.s*1.4<ey),tr=o=>o.k!=='hill'&&o.k!=='kurgan'&&o.k!=='reed',wn=SV===3;c.lineJoin='round';
@@ -2279,7 +2290,7 @@ function* quickGen(x0,y0,tw,th,sc){const w=Math.ceil(tw*TT*sc),h=Math.ceil(th*TT
  const K0=wn?['#b9b1a4','#cfd6d6']:SV===2?['#b0702e','#8f7a34']:SV===0?['#7d9c46','#94ab52']:['#5f8240','#4c7038'];for(const o of L)if(tr(o)){const p=o.k==='pine'||o.k==='poplar';c.beginPath();if(p)c.ellipse(o.x,o.y-o.s*.56,o.s*.19,o.s*.42,0,0,7);else c.ellipse(o.x,o.y-o.s*.58,o.s*.36,o.s*.3,0,0,7);c.fillStyle=p&&!wn?'#4a6a40':K0[(o.x|0)&1];c.fill();c.lineWidth=1.7;c.strokeStyle=INK;c.stroke()}
  tDrawLabels(c);return cv}
 function tqNext(ord){if(window.GR10OFF||TOV&&TOV.sk===SKEY)return null;for(const [d,k] of ord)if(!TCH[k]&&!(TOLD&&TOLD[k])&&visChunk(k)&&!tqOk(TQK.get(k))){const i=k%CI,j=(k/CI)|0;return{qk:1,k,td:TD,sc:QKS,sk:SKEY,g:quickGen(i*CHW,j*CHH,Math.min(CHW,W-i*CHW),Math.min(CHH,H-j*CHH),QKS)}}return null}
-function terrBack(){if(TBK&&TBK.td===TD&&TBK.sk===SKEY)return TBK.cv;const w=Math.ceil(W*TT*TBS),h=Math.ceil(H*TT*TBS),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d'),img=new ImageData(w,h);c.fillStyle=SC('#e7d5a2');c.fillRect(0,0,w,h);fieldRows(img,0,0,TBS,0,h,0);const f=document.createElement('canvas');f.width=w;f.height=h;f.getContext('2d').putImageData(img,0,0);c.drawImage(f,0,0);
+function terrBack(){if(TBK&&TBK.td===TD&&TBK.sk===SKEY)return TBK.cv;const w=Math.ceil(W*TT*TBS),h=Math.ceil(H*TT*TBS),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d',{}),img=new ImageData(w,h);c.fillStyle=SC('#e7d5a2');c.fillRect(0,0,w,h);fieldRows(img,0,0,TBS,0,h,0);const f=document.createElement('canvas');f.width=w;f.height=h;f.getContext('2d').putImageData(img,0,0);c.drawImage(f,0,0);
  for(const o of TD.tall){if(o.k==='hill'||o.k==='kurgan'||o.k==='reed')continue;c.beginPath();c.arc(o.x*TBS,(o.y-o.s*.45)*TBS,Math.max(.8,o.s*.34*TBS),0,7);c.fillStyle=SC(SV===3?'#c3cbc4':'#5a7440');c.fill()}
  f.width=0;TBK={td:TD,sk:SKEY,cv};return cv}
 /* 6.2: скільки шматків тримати: до ~64 МБ малюнків (на великому планшеті менше шматків, на телефоні вся мапа) */
@@ -10876,7 +10887,7 @@ function* relief14(c,bx0,by0,bx1,by1){hmBuild14();const M=HM14,R=RC14[SV]||RC14[
 const UP14=o=>o.k!=='l7'&&!o.d7;
 {const G0=chunkGen;chunkGen=function(x0,y0,tw,th,sc){return window.GR11OFF?G0(x0,y0,tw,th,sc):chunkGen14(x0,y0,tw,th,sc)}}
 function* chunkGen14(x0,y0,tw,th,sc){const cw=Math.ceil(tw*TT*sc),ch=Math.ceil(th*TT*sc),PD=3;let nT=0;const tick=()=>(++nT&7)===0&&performance.now()>PJD;
- const cv=document.createElement('canvas');cv.width=cw+PD*2;cv.height=ch+PD*2;cv.pw=cw;cv.ph=ch;cv.pd=PD;const c=cv.getContext('2d');
+ const cv=document.createElement('canvas');cv.width=cw+PD*2;cv.height=ch+PD*2;cv.pw=cw;cv.ph=ch;cv.pd=PD;const c=cv.getContext('2d',{});
  const bx0=x0*TT-PD/sc,by0=y0*TT-PD/sc,bx1=x0*TT+tw*TT+PD/sc,by1=y0*TT+th*TT+PD/sc,inP=(x,y,e)=>x+e>bx0&&x-e<bx1&&y+e*.7>by0&&y-e*1.7<by1,inB=b=>b[2]+12>bx0&&b[0]-12<bx1&&b[3]+12>by0&&b[1]-12<by1;
  c.setTransform(sc,0,0,sc,-bx0*sc,-by0*sc);c.fillStyle=SC('#e7d5a2');c.fillRect(bx0,by0,bx1-bx0,by1-by0);
  yield;{const FW=cw+PD*2,FH=ch+PD*2,img=new ImageData(FW,FH);let y=0;while(y<FH){y=fieldRows(img,bx0,by0,sc,y,FH,PJD);if(y<FH)yield}const fc=document.createElement('canvas');fc.width=FW;fc.height=FH;fc.getContext('2d').putImageData(img,0,0);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(fc,0,0);c.restore();fc.width=fc.height=0}yield;
@@ -10922,10 +10933,10 @@ const SPT={m:new Map(),px:0,z:0,k:'',bt:0,need:0};
 function sprK11(o,i){return o.t7?'t'+o.t7+(o.v7|0)+'|'+Math.round(o.s7/3):'i'+i}
 function spr11(o,i){const key=sprK11(o,i);let e=SPT.m.get(key);if(e&&Math.abs(e.z-SPT.z)/SPT.z<.13)return e;if(performance.now()>SPT.bt){SPT.need++;return e||null}
  const z=SPT.z,w=o.w||0,s=o.s||0;let hw,up,dn;if(o.t7){const q=Math.round(o.s7/3)*3;hw=q*.6;up=q*1.3;dn=q*.1}else if(o.k==='hill'||o.k==='kurgan'){hw=w*1.5+6;up=(o.h||w*.5)*1.25+(o.baba?w:0)+6;dn=(o.h||w*.5)*.4+6}else{hw=Math.max(o.e||0,s*.75,20)+4;up=Math.max(s*1.35,34)+4;dn=Math.max(8,s*.14)}
- const cv=document.createElement('canvas');cv.width=Math.ceil(hw*2*z);cv.height=Math.ceil((up+dn)*z);const c=cv.getContext('2d');c.setTransform(z,0,0,z,(hw-o.x)*z,(up-o.y)*z);try{tDrawTall(c,o)}catch(err){}
- if(e){SPT.px-=e.cv.width*e.cv.height;cvFree(e.cv);SPT.m.delete(key)}e={cv,z,hw,up,w:hw*2,h:up+dn};SPT.m.set(key,e);SPT.px+=cv.width*cv.height;
- while(SPT.px>9e6&&SPT.m.size>60){const [k0,v0]=SPT.m.entries().next().value;if(v0.fr===SPT.fr)break;SPT.px-=v0.cv.width*v0.cv.height;cvFree(v0.cv);SPT.m.delete(k0)}return e}
-function sprSet11(ms,q){const k=SKEY+'|'+MAPK+'|'+(G.seed||0);if(SPT.k!==k||SPT.td!==TD){SPT.m.forEach(e=>cvFree(e.cv));SPT.m.clear();SPT.px=0;SPT.k=k;SPT.td=TD}SPT.z=Math.max(.5,Math.min(3.2,ts*dpr/TT*q));SPT.bt=performance.now()+ms;SPT.need=0;SPT.fr=(SPT.fr||0)+1}
+ const cw=Math.ceil(hw*2*z),ch=Math.ceil((up+dn)*z),A=LS125.ark?ark125(cw,ch):null;let cv,c;if(A){cv=A.p.cv;c=A.p.c;c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.rect(A.x,A.y,cw,ch);c.clip();c.setTransform(z,0,0,z,(hw-o.x)*z+A.x,(up-o.y)*z+A.y)}else{cv=document.createElement('canvas');cv.width=cw;cv.height=ch;LS125.t=1;try{c=cv.getContext('2d')}finally{LS125.t=0}c.setTransform(z,0,0,z,(hw-o.x)*z,(up-o.y)*z)}try{tDrawTall(c,o)}catch(err){}if(A)c.restore();
+ if(e&&SPT.m.get(key)===e){SPT.px-=e.cw*e.ch;vid125(e);SPT.m.delete(key)}e={cv,cw,ch,z,hw,up,w:hw*2,h:up+dn};if(A){e.p125=A.p;e.ax=A.x;e.ay=A.y}SPT.m.set(key,e);SPT.px+=cw*ch;
+ while(SPT.px>9e6&&SPT.m.size>60){const [k0,v0]=SPT.m.entries().next().value;if(v0.fr===SPT.fr)break;SPT.px-=v0.cw*v0.ch;vid125(v0);SPT.m.delete(k0)}return e}
+function sprSet11(ms,q){const k=SKEY+'|'+MAPK+'|'+(G.seed||0);if(SPT.k!==k||SPT.td!==TD){SPT.m.forEach(vid125);SPT.m.clear();SPT.px=0;SPT.k=k;SPT.td=TD}SPT.z=Math.max(.5,Math.min(3.2,ts*dpr/TT*q));SPT.bt=performance.now()+ms;SPT.need=0;SPT.fr=(SPT.fr||0)+1}
 function sprMore11(){if(SPT.need&&!SPT.tm)SPT.tm=setTimeout(()=>{SPT.tm=0;if(!MOV)reqMap()},30)}
 /* ---- смуги землі ---- */
 const BND=[{},{}];
@@ -11029,7 +11040,7 @@ function draw11(a){if(!G||!TER||!mx)return;const c=mx,D=D11=dpr,P=prj11(),vw=P.v
  /* усе, що стоїть, від обрію до глядача */
  sprSet11(fast?3:9,1.15);if(!window.NP12)OBT12(Q);const d0=dpr,fad=s=>Math.max(0,Math.min(1,(s-.475)*10));c.imageSmoothingQuality=window.NP12?'medium':'low';dpr=D*(window.PE15&&D>2.5?1.1:1.2);
  try{for(const e of L){const p=e.p,fa=fad(p.s);if(fa<=0)continue;
-  if(e.o){const g=spr11(e.o,e.i);if(!g)continue;const q=k*p.s,x=p.x-g.hw*q,y=p.y-g.up*q,w=g.w*q,hh=g.h*q;let al=fa;{const cx0=p.x-w*.28,cx1=p.x+w*.28,cy0=p.y-g.up*q*.8;for(const b of HB){if(b.y<e.y&&b.b[0]<cx1&&b.b[2]>cx0&&b.b[3]>cy0&&b.b[1]<p.y){al=.38*fa;break}}}g.fr=SPT.fr;c.setTransform(D,0,0,D,0,0);c.globalAlpha=al;c.drawImage(g.cv,x,y,w,hh);continue}
+  if(e.o){const g=spr11(e.o,e.i);if(!g)continue;const q=k*p.s,x=p.x-g.hw*q,y=p.y-g.up*q,w=g.w*q,hh=g.h*q;let al=fa;{const cx0=p.x-w*.28,cx1=p.x+w*.28,cy0=p.y-g.up*q*.8;for(const b of HB){if(b.y<e.y&&b.b[0]<cx1&&b.b[2]>cx0&&b.b[3]>cy0&&b.b[1]<p.y){al=.38*fa;break}}}g.fr=SPT.fr;c.setTransform(D,0,0,D,0,0);c.globalAlpha=al;mal125(c,g,x,y,w,hh);continue}
   if(e.pf){c.setTransform(D,0,0,D,0,0);c.globalAlpha=fa*e.pa;const hh=e.w*e.pf.height/e.pf.width,br=Math.sin(LT/2600+e.y)*.02;c.drawImage(e.pf,p.x-e.w/2*(1+br),p.y-hh*.9*(1+br),e.w*(1+br),hh*(1+br));continue}
   c.globalAlpha=fa;if(e.x>=0)HIT11.push([e.x,e.yy,...e.b]);const s=p.s;const cx=cam.x,cy=cam.y;cam.x=p0x(e,P);cam.y=p0y(e,P);c.save();c.setTransform(D*s,0,0,D*s,D*(p.x-s*vw/2),D*(p.y-s*vh/2));try{e.f()}catch(err){if(!draw11.e){draw11.e=1;console.error(err)}}finally{c.restore();cam.x=cx;cam.y=cy}}}
  finally{dpr=d0}
@@ -11064,7 +11075,7 @@ function mini11(c,k){prj11();const P=PRJ,q=y=>{const s=sAt11(y),Y=(P.fy+dY11(s))
 {const f=drawMap0;drawMap0=function(a){return tilt11()?draw11(a):f.apply(this,arguments)}}
 /* вигляд згори: дерева, назви й рамка окремо від землі */
 {const f=drawTerrain;drawTerrain=function(c){f(c);if(window.GR11OFF||!TD||tilt11())return;const vw=mc.width/dpr,vh=mc.height/dpr,k=ts/TT,T=tls11();sprSet11(LAYB?60:7,1);c.save();
-  for(let i=0;i<T.length;i++){const o=T[i];const x=o.x*k-cam.x,y=o.y*k-cam.y;if(y<-ts)continue;if(y>vh+ts*2)break;if(x<-ts*1.5||x>vw+ts*1.5)continue;const g=spr11(o,i);if(!g)continue;g.fr=SPT.fr;c.drawImage(g.cv,x-g.hw*k,y-g.up*k,g.w*k,g.h*k)}
+  for(let i=0;i<T.length;i++){const o=T[i];const x=o.x*k-cam.x,y=o.y*k-cam.y;if(y<-ts)continue;if(y>vh+ts*2)break;if(x<-ts*1.5||x>vw+ts*1.5)continue;const g=spr11(o,i);if(!g)continue;g.fr=SPT.fr;mal125(c,g,x-g.hw*k,y-g.up*k,g.w*k,g.h*k)}
   c.translate(-cam.x,-cam.y);c.scale(k,k);const b=[cam.x/k,cam.y/k,(cam.x+vw)/k,(cam.y+vh)/k],DR=MAPS[MAPK].deco.rose,DC=MAPS[MAPK].deco.cart,R=TT*2*DR[2];if(DR[0]*TT+R>b[0]&&DR[0]*TT-R<b[2]&&DR[1]*TT+R>b[1]&&DR[1]*TT-R<b[3])tDrawCompass(c,DR[0]*TT,DR[1]*TT,TT*DR[2]);if(DC[2]*TT>b[0]&&DC[0]*TT<b[2]&&DC[3]*TT>b[1]&&DC[1]*TT<b[3])tDrawCartouche(c,DC[0]*TT,DC[1]*TT,DC[2]*TT,DC[3]*TT);tDrawLabels(c);tDrawFrame(c,...b);c.restore();sprMore11()}}
 
 /* 11.0 (г): кнопка «Вигляд згори / до обрію» біля масштабу */
