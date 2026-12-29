@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="bFs">На весь екран</button>
     <button id="bSnd">Звук</button>
     <button id="bInst" hidden>Встановити</button>
-    <small>Прототип · версія 12.1<span id="bestR"></span></small>
+    <small>Прототип · версія 12.2<span id="bestR"></span></small>
   </div>
 </div>
 
@@ -4041,6 +4041,8 @@ function startDay(first){
  return week;
 }
 let NIGHT=0;function nightTo(v,ms){return new Promise(res=>{if(window.DPSIM){NIGHT=v;return res()}const a=NIGHT,t0=performance.now();const st=t=>{const k=Math.max(0,Math.min(1,(performance.now()-t0)/ms));NIGHT=a+(v-a)*k*k*(3-2*k);if(G&&!$('#scrMap').classList.contains('hide'))drawMap(true);if(k<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)})}
+/* 12.2: шлях на ранок рахуємо ще раз (події могли змінити сили чи дорогу) і показуємо кнопку «Іти» */
+function ity17(){if(!G||G.over||window.DPSIM||!UI.path||!UI.dest)return;try{const h=myHero(),d=UI.dest,p=h&&route(dijk(h,true),d.x,d.y);if(p)UI.path=p;else{UI.path=null;UI.dest=null}refresh()}catch(e){console.error(e)}}
 async function endDay(){
  if(!G||G.busy||G.over)return;if(!(await askEndDay()))return;if(G.busy||G.over)return;G.busy=true;UI.path=null;UI.dest=null;say('Ніч. Орда робить свій хід…');await nightTo(1,650);
  try{await aiTurn()}catch(e){console.error(e)}
@@ -4059,7 +4061,7 @@ async function endDay(){
  if(G.day>=3)await chumakQuest();
  await moreQuests();
  await dayEvents();
- }finally{try{await mrepFlush()}finally{MREP=null;try{await NT79}finally{G.busy=false}}}
+ }finally{try{await mrepFlush()}finally{MREP=null;try{await NT79}finally{G.busy=false;ity17()}}}
  try{await radaDay()}catch(e){console.error(e)}
 }
 
@@ -4663,7 +4665,7 @@ function sqPos(i,n,face,u){const ft=fitU(u);if(n===1)return [ft[0]*face,0,1];con
 /* графіка-10: обвід печеться разом із кадром, тож кадр бою не дорожчає. HL10 вмикає лише drawSquad */
 let HL10=0;const HK10=window.PE15?.02:.026;
 function halo10(t,h,p){if(window.PE15)return halo16(t,h,p);const v=document.createElement('canvas');v.width=t.width+2*p;v.height=t.height+2*p;const c=v.getContext('2d');for(const [a,b] of [[h,0],[-h,0],[0,-h],[0,h],[-.72*h,-.72*h],[.72*h,-.72*h]])c.drawImage(t,p+a,p+b);c.globalCompositeOperation='source-in';c.fillStyle='rgba(250,240,214,.92)';c.fillRect(0,0,v.width,v.height);c.globalCompositeOperation='source-over';c.drawImage(t,p,p);t.width=t.height=0;return v}
-function figSprite(kind,face,s,col,wf){s=Math.max(8,Math.round(s/2)*2);const k=kind+'|'+face+'|'+s+'|'+col+'|'+wf+'|'+dpr+(HL10?'|h':'');let cv=SQC.get(k);if(cv)return cv;
+function figSprite(kind,face,s,col,wf){s=Math.max(8,Math.round(s/2)*2);const k=kind+'|'+face+'|'+s+'|'+col+'|'+wf+'|'+dpr+(HL10?'|h'+HL10:'');let cv=SQC.get(k);if(cv)return cv;
  const W2=Math.ceil(s*2),H2=Math.ceil(s*1.8);cv=document.createElement('canvas');cv.width=Math.ceil(W2*dpr);cv.height=Math.ceil(H2*dpr);const c=cv.getContext('2d');c.scale(dpr,dpr);
  FIGPOSE=wf<0?{t:0}:{walk:wf*Math.PI/4,t:0};try{fig(c,kind,W2/2,H2*.9,s,face,col)}finally{FIGPOSE=null}if(HL10)cv=halo10(cv,s*HK10*dpr,0);
  cv.ox=W2/2;cv.oy=H2*.9;cv.w=W2;cv.h=H2;if(SQC.size>360)SQC.clear();SQC.set(k,cv);return cv}
@@ -5340,8 +5342,8 @@ mc=$('#mapC');mx=mc.getContext('2d');bc=$('#batC');bx=bc.getContext('2d');
 let p0=null;
 const kOf=cv=>{const r=cv.getBoundingClientRect();return{r,k:r.width?cv.clientWidth/r.width:1,kh:r.height?cv.clientHeight/r.height:1}};
 const PZ={pts:new Map(),pinch:null,drag:null,lp:0,lpDone:false,inert:0,zEnd:0};
-function zoomAt(nts,sx,sy){const [a,b]=tsRange();nts=Math.max(a,Math.min(b,nts));if(Math.abs(nts-ts)<.01)return;const wx=(cam.x+sx)/ts,wy=(cam.y+sy)/ts;ts=nts;cam.x=wx*ts-sx;cam.y=wy*ts-sy;clampCam();ZOOM=ts/TSB}
-function zoomDone(){clearTimeout(PZ.zEnd);PZ.zEnd=setTimeout(()=>{ts=Math.round(ts);clampCam();try{localStorage.setItem('dp-zoom',String(ZOOM))}catch(_){}OBJC.clear();rescaleTerrain();drawMap()},180)}
+function zoomAt(nts,sx,sy){PZ.za=[sx,sy];const [a,b]=tsRange();nts=Math.max(a,Math.min(b,nts));if(Math.abs(nts-ts)<.01)return;const wx=(cam.x+sx)/ts,wy=(cam.y+sy)/ts;ts=nts;cam.x=wx*ts-sx;cam.y=wy*ts-sy;clampCam();ZOOM=ts/TSB}
+function zoomDone(){clearTimeout(PZ.zEnd);PZ.zEnd=setTimeout(()=>{if(PZ.za&&!window.PZ17OFF&&ts!==Math.round(ts))zoomAt(Math.round(ts),PZ.za[0],PZ.za[1]);ts=Math.round(ts);clampCam();try{localStorage.setItem('dp-zoom',String(ZOOM))}catch(_){}OBJC.clear();rescaleTerrain();drawMap()},180)}
 function mapXY(e){const {r,k,kh}=kOf(mc);return[(e.clientX-r.left)*k,(e.clientY-r.top)*kh]}
 function hideTip(){$('#tip').classList.add('hide')}
 function showTip(sx,sy){if(!G)return;const [x,y]=tile11(sx,sy);if(x<0||y<0||x>=W||y>=H)return;const t=$('#tip');t.textContent=describe(x,y);t.classList.remove('hide');const w=$('#mapWrap'),tw=t.offsetWidth,th=t.offsetHeight;t.style.left=Math.max(6,Math.min(w.clientWidth-tw-6,sx-tw/2))+'px';t.style.top=Math.max(6+(window.GR12OFF?0:KR12.t),sy-th-ts*.9)+'px';try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
@@ -8658,7 +8660,7 @@ function bairak6(c,all,bush){const {K,ik,lt,rng,crown,S,L}=G6,wn=SV===3,G0=SV===
 const FQ6=new Map();
 /* спокійна постать: вісім готових кадрів туди й назад, тож шлик і китиці гойдаються, а кадр бою не дорожчає */
 function figQ6(c,u,p,kind,y,S,face,col){const P=FIGPOSE||{};if(P.walk!=null||P.atk!=null||P.draw||window.ART6OFF||window.NOFQ6){fig(c,kind,0,y,S,face,col);return}
- const s=window.PE15?Math.max(8*dpr,Math.round(S*dpr))/dpr:Math.max(8,Math.round(S)),n=Math.floor((P.t||0)/130)%14,f=n<8?n:14-n,kb=kind+'|'+face+'|'+s+'|'+col+'|'+dpr+(HL10?'|h':''),k=kb+'|'+f;let b=FQ6.get(k);if(!b&&FQN11>1)b=FQL11.get(kb);
+ const s=window.PE15?Math.max(8*dpr,Math.round(S*dpr))/dpr:Math.max(8,Math.round(S)),n=Math.floor((P.t||0)/130)%14,f=n<8?n:14-n,kb=kind+'|'+face+'|'+s+'|'+col+'|'+dpr+(HL10?'|h'+HL10:''),k=kb+'|'+f;let b=FQ6.get(k);if(!b&&FQN11>1)b=FQL11.get(kb);
  if(!b){FQN11++;const W2=Math.ceil(s*2.1),H2=Math.ceil(s*1.8),v=document.createElement('canvas');v.width=Math.ceil(W2*dpr);v.height=Math.ceil(H2*dpr);const x=v.getContext('2d');x.scale(dpr,dpr);const F0=FIGPOSE;FIGPOSE={t:f*190};try{fig(x,kind,W2/2,H2*.9,s,face,col)}finally{FIGPOSE=F0}b=T6H.trim(v);if(HL10){const p=Math.ceil(s*HK10*dpr);b={cv:halo10(b.cv,s*HK10*dpr,p),x:b.x-p,y:b.y-p}}b.W2=W2;b.H2=H2;if(FQ6.size>170){FQ6.clear();FQL11.clear()}FQ6.set(k,b)}FQL11.set(kb,b);
  let dx=-b.W2/2+b.x/dpr,dy=y-b.H2*.9+b.y/dpr;const m=c.getTransform();if(!m.b&&!m.c&&m.a>0){dx=(Math.round(m.a*dx+m.e)-m.e)/m.a;dy=(Math.round(m.d*dy+m.f)-m.f)/m.d}
  c.drawImage(b.cv,dx,dy,b.cv.width/dpr,b.cv.height/dpr)}
@@ -10796,7 +10798,7 @@ if(!window.GR10OFF){
 /* сторожа поруч із річчю: трохи менша й відступає вбік, щоб річ було видно */
 if(!window.GR10OFF){
 {const d0=drawObj;const st=o=>o&&!o.gone&&o.t!=='mon'&&!o.hid;
- drawObj=function(c,o){if(o.t!=='mon'||o.roam||o.conv||PZ.pinch)return d0(c,o);const big=UNITS[o.u].big;const L=st(objAt(o.x-1,o.y))||townAt(o.x-1,o.y),R=st(objAt(o.x+1,o.y))||townAt(o.x+1,o.y),D=st(objAt(o.x,o.y+1)),U=st(objAt(o.x,o.y-1));if(!L&&!R&&!U)return d0(c,o);
+ drawObj=function(c,o){if(o.t!=='mon'||o.roam||o.conv||window.PZ17OFF&&PZ.pinch)return d0(c,o);const big=UNITS[o.u].big;const L=st(objAt(o.x-1,o.y))||townAt(o.x-1,o.y),R=st(objAt(o.x+1,o.y))||townAt(o.x+1,o.y),D=st(objAt(o.x,o.y+1)),U=st(objAt(o.x,o.y-1));if(!L&&!R&&!U)return d0(c,o);
   const k=big?.9:.84,dx=(L&&!R?.2:R&&!L?-.2:0)*ts,dy=U&&!D?.07*ts:0,cx=o.x*ts+ts/2-cam.x,cy=o.y*ts+ts*.86-cam.y;c.save();c.translate(cx+dx,cy+dy);c.scale(k,k);c.translate(-cx,-cy);try{d0(c,o)}finally{c.restore()}}}
 /* картинки «Сторожової лінії» */
 {const D=S7.DD,A=A7,{P,L,E,S,K,ik}=G6,{steppe,me,kurgan,kz,tt,spear,sab}=S7;
@@ -11103,18 +11105,18 @@ let N11=(u,c)=>{const U=UNITS[u.u];if(U.big||U.fig==='cannon')return 1;c=c==null
 /* місця: [вбік, углиб] у частках r; перший — попереду й найближче до глядача */
 const F11={1:[[0,0]],2:[[.18,.06],[-.3,-.16]],3:[[.24,.1],[-.34,.02],[.02,-.26]],4:[[.3,.12],[-.24,.1],[.1,-.2],[-.42,-.18]],5:[[.34,.14],[-.14,.14],[-.58,.06],[.14,-.2],[-.32,-.22]],6:[[.42,.14],[-.02,.16],[-.46,.12],[.24,-.2],[-.2,-.2],[-.62,-.22]],7:[[.44,.16],[0,.18],[-.44,.16],[.24,-.14],[-.2,-.12],[-.62,-.14],[.04,-.42]],8:[[.46,.18],[.04,.2],[-.38,.18],[.26,-.1],[-.16,-.08],[-.58,-.1],[.08,-.38],[-.34,-.36]]};
 const SP11=new Map();let SPX12=0,SPN12=0,NHR12=null;
-function sprB11(kind,face,S,col,st){const k=kind+'|'+face+'|'+S+'|'+col+'|'+st+'|'+dpr+(HL10?'|h':'');let v=SP11.get(k);if(v)return v;if(!window.NP12){const q=blyz12(kind,face,S,col,st);if(q)return q}const W2=Math.ceil(S*2.3),H2=Math.ceil(S*1.95);v=document.createElement('canvas');v.width=Math.ceil(W2*dpr);v.height=Math.ceil(H2*dpr);const c=v.getContext('2d');c.scale(dpr,dpr);const t=st[0],n=+st.slice(1);FIGPOSE=t==='w'?{walk:n*Math.PI/4,t:0}:t==='a'?{atk:n/6,t:0}:t==='d'?{draw:n/2,t:0}:{t:n*830};try{fig(c,kind,W2/2,H2*.9,S,face,col)}finally{FIGPOSE=null}if(HL10)v=halo10(v,S*HK10*dpr,0);v.ox=W2/2;v.oy=H2*.9;v.w=W2;v.h=H2;if(!window.NP12){const b=T6H.trim(v);if(b&&b.cv&&b.cv!==v){const o=b.cv;o.ox=v.ox-b.x/dpr;o.oy=v.oy-b.y/dpr;o.w=o.width/dpr;o.h=o.height/dpr;v.width=v.height=0;v=o}}if(window.NP12){if(SP11.size>420)SP11.clear()}else{SPX12+=v.width*v.height;if(SPX12>9e6*(window.PE15?Math.max(1,dpr*dpr/4):1)){let q=0;for(const [a,b] of SP11){q+=b.width*b.height;SP11.delete(a);if(q>4e6)break}SPX12-=q}}SP11.set(k,v);return v}
+function sprB11(kind,face,S,col,st){const k=kind+'|'+face+'|'+S+'|'+col+'|'+st+'|'+dpr+(HL10?'|h'+HL10:'');let v=SP11.get(k);if(v)return v;if(!window.NP12){const q=blyz12(kind,face,S,col,st);if(q)return q}const W2=Math.ceil(S*2.3),H2=Math.ceil(S*1.95);v=document.createElement('canvas');v.width=Math.ceil(W2*dpr);v.height=Math.ceil(H2*dpr);const c=v.getContext('2d');c.scale(dpr,dpr);const t=st[0],n=+st.slice(1);FIGPOSE=t==='w'?{walk:n*Math.PI/4,t:0}:t==='a'?{atk:n/6,t:0}:t==='d'?{draw:n/2,t:0}:{t:n*830};try{fig(c,kind,W2/2,H2*.9,S,face,col)}finally{FIGPOSE=null}if(HL10)v=halo10(v,S*HK10*dpr,0);v.ox=W2/2;v.oy=H2*.9;v.w=W2;v.h=H2;if(!window.NP12){const b=T6H.trim(v);if(b&&b.cv&&b.cv!==v){const o=b.cv;o.ox=v.ox-b.x/dpr;o.oy=v.oy-b.y/dpr;o.w=o.width/dpr;o.h=o.height/dpr;v.width=v.height=0;v=o}}if(window.NP12){if(SP11.size>420)SP11.clear()}else{SPX12+=v.width*v.height;if(SPX12>9e6*(window.PE15?Math.max(1,dpr*dpr/4):1)){let q=0;for(const [a,b] of SP11){q+=b.width*b.height;SP11.delete(a);if(q>4e6)break}SPX12-=q}}SP11.set(k,v);return v}
 /* де стоїть кожен воїн: зсув відносно середини клітинки, розмір */
 /* розмір постаті загону на його рядку, у цілих точках екрана */
 function SZ16(u,n){const p=hc(u.x,u.y),g=bgeo,y=g.rot&&!PB11()?p.y:p.y,b=ib11(p.x,p.y),k=shyk11(u,n,1,1)[0].k;return Math.max(12*dpr,Math.round(g.r*sb11(b.y)*bsc()*1.02*fitU(u)[1]*k*dpr))/dpr}
-function shyk11(u,n,face,r){const cav=/rider|harcher|lancer|wolf/.test(UNITS[u.u].fig)&&!u.dm,A=F11[n]||F11[8],m=cav?1.12:/bear|boar/.test(UNITS[u.u].fig)?1.2:1,k=(window.PE15?(n>=6?.93:n>=5?.96:n>=4?.98:1):n>=7?.8:n>=5?.86:n>=3?.92:1)*(bgeo.rot?1:.95),kx=(bgeo.rot?.96:1)*m,ky=(bgeo.rot?.92:1.05)*(cav?1.12:1);return A.map(([x,y],i)=>{const j=((u.slot*7+i*5+u.side*3)%5-2)*.018;return{x:(x+j)*face*r*kx,y:(y+j*.6)*r*ky,k:window.PE15?k:k*(1+((i*3+u.slot)%3-1)*.025),i}})}
+function shyk11(u,n,face,r){const cav=/rider|harcher|lancer|wolf/.test(UNITS[u.u].fig)&&!u.dm,A=F11[n]||F11[8],m=cav?1.12:/bear|boar/.test(UNITS[u.u].fig)?1.2:1,k=(window.PE15?(n>=6?.93:n>=5?.96:n>=4?.98:1):n>=7?.8:n>=5?.86:n>=3?.92:1)*(bgeo.rot?1:.95),kx=(bgeo.rot?.96:1)*m,ky=(bgeo.rot?.92:1.05)*(cav?1.12:1),pl17=u.u==='plast'&&!u.dm&&!window.OBID17?1.2:1;return A.map(([x,y],i)=>{const j=((u.slot*7+i*5+u.side*3)%5-2)*.018;return{x:(x+j)*face*r*kx*pl17,y:(y+j*.6)*r*ky*(pl17>1?1.12:1),k:window.PE15?k:k*(1+((i*3+u.slot)%3-1)*.025),i}})}
 {const D0=drawSquad;drawSquad=function(c,u,p,col,dz,r,now){if(!PB11()||isBig(u))return D0(c,u,p,col,dz,r,now);const U=UNITS[u.u],cn=U.fig==='cannon',face=p.dir||(u.side?-1:1),S=r*bsc()*1.02*fitU(u)[1],n=N11(u);if(cn)return D0(c,u,p,col,dz,r,now);
   const kind=u.dm?'kozak':u.u,base=hc(u.x,u.y),ch=B.cheer&&B.cheer.side===u.side,A=shyk11(u,n,face,r).sort((a,b)=>a.y-b.y),S0=window.PE15?SZ16(u,n):Math.max(16,Math.round(bgeo.r*bsc()*1.02*fitU(u)[1]*Math.max(1,sb11(bgeo.y1))/2)*2);HL10=!window.GR10OFF&&!window.NOHALO&&(window.PE15||!bgeo.rot)?1:0;
-  try{for(const q of A){const lead=q.i===0,ph=u.slot*1.7+q.i*2.3+u.side*.9;let bx=p.x,by=p.y;if(u.anim&&u.anim.kind!=='walk'){const e=lead?1:.62+((q.i*37)%7)*.04;bx=base.x+(p.x-base.x)*e;by=base.y+(p.y-base.y)*e}
+  const ymx17=A[A.length-1].y;try{for(const q of A){const lead=q.i===0,ph=u.slot*1.7+q.i*2.3+u.side*.9;let bx=p.x,by=p.y;if(u.anim&&u.anim.kind!=='walk'){const e=lead?1:.62+((q.i*37)%7)*.04;bx=base.x+(p.x-base.x)*e;by=base.y+(p.y-base.y)*e}
     let x=bx+q.x,y=by+r*FEET+q.y,bob=p.walk!=null?Math.abs(Math.sin(p.walk+q.i*1.3))*r*.07:Math.max(0,Math.sin(now/700+ph))*r*.018;if(ch)bob+=Math.abs(Math.sin(now/160+ph))*r*.16;if(u.shotT&&now-u.shotT<420+q.i*70){const k=Math.max(0,(now-u.shotT-q.i*70)/420);x-=face*r*.08*Math.sin(Math.min(1,k*4)*Math.PI/2)*(1-k)}
     if(lead&&p.walk==null&&p.atk==null&&!p.draw&&!(window.PE15&&now-(B.t15||(B.t15=now))<900)){FIGPOSE={walk:null,atk:null,draw:0,t:now+(u.side*7+u.slot)*397};c.save();c.translate(x,y);c.rotate(p.tilt||0);try{figQ6(c,u,p,kind,-bob-p.bob,S*q.k,face,col)}finally{FIGPOSE=null;c.restore()}continue}
     let st;if(p.walk!=null)st='w'+(((Math.floor((p.walk+q.i*1.3)/(Math.PI/4))%8)+8)%8);else if(p.atk!=null){const t=Math.max(0,Math.min(1,p.atk*1.25-((q.i*5)%4)*.07));st='a'+Math.round(t*6)}else if(p.draw)st='d'+Math.round(p.draw*2);else st='i'+(q.i+u.slot)%3;
-    const v=sprB11(kind,face,S0,col,st),z0=S*q.k/S0,z=window.PE15&&Math.abs(z0-1)<.03?1:z0;if(!p.tilt&&z===1&&window.PE15){const m=c.getTransform();if(!m.b&&Math.abs(m.a-dpr)<1e-3){c.drawImage(v,(Math.round(m.a*(x-v.ox)+m.e)-m.e)/m.a,(Math.round(m.d*(y-bob-v.oy)+m.f)-m.f)/m.d,v.width/dpr,v.height/dpr);continue}}if(p.tilt){c.save();c.translate(x,y);c.rotate(p.tilt*(lead?1:.6));c.drawImage(v,-v.ox*z,-bob-v.oy*z,v.w*z,v.h*z);c.restore()}else c.drawImage(v,x-v.ox*z,y-bob-v.oy*z,v.w*z,v.h*z)}}finally{HL10=0}}}
+    HL10=HL10&&!window.OBID17&&q.y<ymx17-r*.12?2:HL10?1:0;const v=sprB11(kind,face,S0,col,st),z0=S*q.k/S0,z=window.PE15&&Math.abs(z0-1)<.03?1:z0;if(!p.tilt&&z===1&&window.PE15){const m=c.getTransform();if(!m.b&&Math.abs(m.a-dpr)<1e-3){c.drawImage(v,(Math.round(m.a*(x-v.ox)+m.e)-m.e)/m.a,(Math.round(m.d*(y-bob-v.oy)+m.f)-m.f)/m.d,v.width/dpr,v.height/dpr);continue}}if(p.tilt){c.save();c.translate(x,y);c.rotate(p.tilt*(lead?1:.6));c.drawImage(v,-v.ox*z,-bob-v.oy*z,v.w*z,v.h*z);c.restore()}else c.drawImage(v,x-v.ox*z,y-bob-v.oy*z,v.w*z,v.h*z)}}finally{HL10=0}}}
 /* довгі тіні за порою доби */
 function tin11(c,u,p,r){const wx=B.wx||'clear',s=sun11(B.tod==null?.4:B.tod,wx),big=isBig(u),n=N11(u),face=p.dir||(u.side?-1:1),A=big||UNITS[u.u].fig==='cannon'?[{x:0,y:0,k:big?1.7:1}]:shyk11(u,n,face,r),sp=shs11();c.save();for(const q of A){const L=r*1.25*s.len*q.k,w=r*(big?1.3:.52)*q.k,X=p.x+q.x,Y=p.y+r*FEET+q.y;c.globalAlpha=s.al*1.05;/* у бою сонце перед нами, над обрієм: тінь лягає до глядача */c.setTransform(dpr*s.ca,-dpr*s.sa*.6,dpr*s.sa,dpr*s.ca*.6,dpr*X,dpr*Y);c.drawImage(sp,-w*.4,-w*.4,L+w,w*.8)}c.restore()}
 /* дим залпів і курява не зникають одразу: пливуть над полем за вітром */
@@ -11260,7 +11262,7 @@ function sitka12(c,g,r){let q=HEXL.b12;if(!q||q.k!==HEXL.k){let a=1e9,b=1e9,x=-1
  if(q.w>0&&q.h>0)c.drawImage(HEXL.cv,q.x,q.y,q.w,q.h,q.x/dpr,q.y/dpr,q.w/dpr,q.h/dpr)}
 function vin12(g){const y=Math.min(g.ch-1,Math.round(((g.hy||g.ch*.2)+g.r*1.2)*dpr)/dpr),c=bgCv.getContext('2d');c.save();c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.rect(0,y,g.cw,g.ch-y);c.clip();drawVignette(c,g.cw,g.ch,.3);c.restore();bgCv.vin12=y||.01}
 /* нові пози печемо по дві на кадр: поки пози нема, стоїть найближча готова */
-function blyz12(kind,face,S,col,st){if(SPN12++<2)return null;const a=kind+'|'+face+'|'+S+'|'+col+'|',z='|'+dpr+(HL10?'|h':''),t=st[0],n=+st.slice(1);for(let d=1;d<8;d++)for(const m of t==='w'?[(n+d)%8,(n-d+8)%8]:[n-d,n+d]){const v=SP11.get(a+t+m+z);if(v)return v}for(let i=0;i<3;i++){const v=SP11.get(a+'i'+i+z);if(v)return v}return null}
+function blyz12(kind,face,S,col,st){if(SPN12++<2)return null;const a=kind+'|'+face+'|'+S+'|'+col+'|',z='|'+dpr+(HL10?'|h'+HL10:''),t=st[0],n=+st.slice(1);for(let d=1;d<8;d++)for(const m of t==='w'?[(n+d)%8,(n-d+8)%8]:[n-d,n+d]){const v=SP11.get(a+t+m+z);if(v)return v}for(let i=0;i<3;i++){const v=SP11.get(a+'i'+i+z);if(v)return v}return null}
 /* поки гравець думає, наперед печемо кроки й удари загону, чий хід */
 function nahriv12(){const u=B&&B.active;if(!u||u.c<=0||!bgeo||!PB11()||isBig(u)||UNITS[u.u].fig==='cannon'||u.dm||B.units.some(q=>q.anim))return;let n=NHR12;if(!n||n.u!==u||n.B!==B||n.d!==dpr)n=NHR12={u,B,d:dpr,i:0,L:['w0','w2','w4','w6','w1','w3','w5','w7','a0','a2','a4','a6','a1','a3','a5']};if(n.i>=n.L.length)return;const S0=window.PE15?SZ16(u,N11(u)):Math.max(16,Math.round(bgeo.r*bsc()*1.02*fitU(u)[1]*Math.max(1,sb11(bgeo.y1))/2)*2),o=HL10;HL10=!window.GR10OFF&&!window.NOHALO&&(window.PE15||!bgeo.rot)?1:0;try{sprB11(u.u,u.side?-1:1,S0,FC[B.sides[u.side].fac]||FC.neutral,n.L[n.i++])}finally{HL10=o}SPN12=0}
 
@@ -11353,10 +11355,10 @@ const vil12=(x,y,e)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H||!
 function slid12(e,x,y,mv){let t=SL12.get(e.id);const far=t&&Math.hypot(t[0][0]-x,t[0][1]-y);if(!t||far>1.6){t=[[x,y]];const f=e.face||1,free=(a,b)=>{const X=e.x+a,Y=e.y+b;if(!vil12(X,Y,e))return false;const q=G.t[Y*W+X];return(q===0||q===2||q===3)&&!heroAt(X,Y)&&!G.objs.some(o=>!o.gone&&!o.hid&&o.x===X&&o.y===Y)};for(const [a,b] of [[-f,0],[-f,1],[0,1],[-f,-1],[0,-1],[f,0]])if(free(a,b)){t.push([x+a,y+b]);if(free(a*2,b*2))t.push([x+a*2,y+b*2]);break}SL12.set(e.id,t);if(SL12.size>40)SL12.delete(SL12.keys().next().value)}
  else if(far>.07){t.unshift([x,y]);let d=0;for(let i=1;i<t.length;i++){d+=Math.hypot(t[i][0]-t[i-1][0],t[i][1]-t[i-1][1]);if(d>3.4){t.length=i+1;break}}}
  if(t[0][0]===x&&t[0][1]===y)return t;return[[x,y],...t]}
-function kol12(e,mv,ex,ey,LT){if(!e.army||!e.army.length||ts<34)return[];const A=kolW12(e),T=slid12(e,ex,ey,mv),out=[],f0=e.face||1;let d=.52+(hasValka(e)?.5:0);
+function kol12(e,mv,ex,ey,LT){if(!e.army||!e.army.length||ts<(window.PZ17OFF?34:30.4))return[];const a17=window.PZ17OFF?1:Math.min(1,(ts-30)/4);const A=kolW12(e),T=slid12(e,ex,ey,mv),out=[],f0=e.face||1;let d=.52+(hasValka(e)?.5:0);
  const oc=new Set();for(const o of G.objs)if(!o.gone&&!o.hid&&Math.abs(o.x-ex)<5&&Math.abs(o.y-ey)<5)oc.add(o.y*W+o.x);for(const o of G.heroes)if(o!==e&&o.alive&&Math.abs(o.x-ex)<5)oc.add(o.y*W+o.x);
  for(let i=0;i<A.length;i+=2){const u=A[i],cv=cav12(u)===2,g=cv?.38:cav12(u)<0?.46:.29,two=i+1<A.length&&cav12(u)>=0&&cav12(A[i+1])>=0;if(!two)i--;const q=slidA12(T,d);if(!q)break;const l=Math.hypot(q[2],q[3])||1,nx=-q[3]/l,ny=q[2]/l,f=Math.abs(q[2])>.15*l?(q[2]>0?1:-1):f0;
-  for(let j=0;j<(two?2:1);j++){const s=two?(j-.5)*.4:0,jt=((i*7+j*5)%5-2)*.025,X=q[0]+nx*s+jt,Y=q[1]+ny*s*.8+jt*.6;if(!vil12(X,Y,e))continue;const w=A[two?i+j:i+1]||u,ce=Math.round(Y)*W+Math.round(X),hd=oc.has(ce)&&!(Math.round(X)===e.x&&Math.round(Y)===e.y);out.push({u:w,x:X,y:Y,f,h:(cav12(w)===2?.6:UNITS[w]&&UNITS[w].big?.8:.47),mv,wk:mv?LT/105+i*1.7+j:0,a:hd?.42:1,col:FC[e.fac]||FC.neutral,ds:mv&&j===0&&(i&2)})}
+  for(let j=0;j<(two?2:1);j++){const s=two?(j-.5)*.4:0,jt=((i*7+j*5)%5-2)*.025,X=q[0]+nx*s+jt,Y=q[1]+ny*s*.8+jt*.6;if(!vil12(X,Y,e))continue;const w=A[two?i+j:i+1]||u,ce=Math.round(Y)*W+Math.round(X),hd=oc.has(ce)&&!(Math.round(X)===e.x&&Math.round(Y)===e.y);out.push({u:w,x:X,y:Y,f,h:(cav12(w)===2?.6:UNITS[w]&&UNITS[w].big?.8:.47),mv,wk:mv?LT/105+i*1.7+j:0,a:(hd?.42:1)*a17,col:FC[e.fac]||FC.neutral,ds:mv&&j===0&&(i&2)})}
   d+=g}
  return out}
 /* курява: одна хмарка на всіх, у дощ її немає, взимку біла */
@@ -12001,7 +12003,7 @@ PE14.mkC=c=>{const q=PE14.mk(c),{seg,smp}=PE14,Z=PX16(c),hp=178*Z,LW=Math.max(1.
 /* оптичний розмір: що дрібніша постать на екрані, то більші голова й руки та міцніший стан. 1 — дрібна (бій на телефоні), 0 — велика (бій зблизька) */
 const OP16=hp=>Math.max(hp>900?.12:.3,Math.min(1,(430-hp)/300));
 /* обвід загону: тверда темна лінія, за нею тонкий папір. Точки екрана, без тіні й розмиття */
-function halo16(t,h,p){const v=document.createElement('canvas');v.width=t.width+2*p;v.height=t.height+2*p;const c=v.getContext('2d'),mk=document.createElement('canvas');mk.width=t.width;mk.height=t.height;{/* сяйво й дим не обводимо: лишаємо тільки щільне */const x=mk.getContext('2d');x.drawImage(t,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.drawImage(t,0,0);x.drawImage(t,0,0);x.drawImage(t,0,0);x.drawImage(t,0,0)}const R=(r,k)=>{const u=document.createElement('canvas');u.width=v.width;u.height=v.height;const x=u.getContext('2d');for(let i=0;i<12;i++)x.drawImage(mk,p+Math.cos(i*.5236)*r,p+Math.sin(i*.5236)*r);x.globalCompositeOperation='source-in';x.fillStyle=k;x.fillRect(0,0,u.width,u.height);c.drawImage(u,0,0);u.width=u.height=0},d=Math.max(.8,h*.45);R(d+Math.max(1.3,h*.7),'rgba(252,244,222,.92)');R(d,'#21130e');c.drawImage(t,p,p);t.width=t.height=mk.width=mk.height=0;return v}
+function halo16(t,h,p){const v=document.createElement('canvas');v.width=t.width+2*p;v.height=t.height+2*p;const c=v.getContext('2d'),mk=document.createElement('canvas');mk.width=t.width;mk.height=t.height;{/* сяйво й дим не обводимо: лишаємо тільки щільне */const x=mk.getContext('2d');x.drawImage(t,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t,0,0);x.drawImage(t,0,0);x.drawImage(t,0,0);x.drawImage(t,0,0);x.drawImage(t,0,0)}const R=(r,k)=>{const u=document.createElement('canvas');u.width=v.width;u.height=v.height;const x=u.getContext('2d');for(let i=0;i<12;i++)x.drawImage(mk,p+Math.cos(i*.5236)*r,p+Math.sin(i*.5236)*r);x.globalCompositeOperation='source-in';x.fillStyle=k;x.fillRect(0,0,u.width,u.height);c.drawImage(u,0,0);u.width=u.height=0},d=Math.max(.8,h*.45);window.OBID17&&R(d+Math.max(1.3,h*.7),'rgba(252,244,222,.92)');R(d,'#21130e');if(HL10===2){/* повітря між рядами: світлішають лише барви, контур лишається темний */const x=t.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(236,226,196,.13)';x.fillRect(0,0,t.width,t.height);x.globalCompositeOperation='source-over'}c.drawImage(t,p,p);t.width=t.height=mk.width=mk.height=0;return v}
 
 /* ===== 11.4: кінь збоку, степової породи (холка 138 см). 0,0 — земля під серединою тулуба, голова праворуч ===== */
 const KN14=(()=>{const {mix,dk,lt,INK}=PE14;
