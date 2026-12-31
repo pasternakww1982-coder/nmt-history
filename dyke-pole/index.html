@@ -13885,7 +13885,9 @@ function chip131(){const w=$('#scrMap');if(!w)return;let b=$('#lin131');if(!L131
  /* обидві смужки стоять у ряд; коли не вміщаються до мінімапи, друга переходить нижче */
  place117(c);const mn=$('#miniC'),x=parseFloat(c.style.left)||8,ml=mn&&mn.offsetWidth?mn.getBoundingClientRect().left-w.getBoundingClientRect().left:0;c.style.maxWidth=Math.max(120,(ml>w.clientWidth/2?ml:w.clientWidth)-x-8)+'px'}
 {const _r=refresh;refresh=function(){const r=_r.apply(this,arguments);try{if(!window.DPSIM&&G)chip131()}catch(e){console.error(e)}return r};
- const _c=chip117;chip117=function(){const r=_c.apply(this,arguments);try{if(!window.DPSIM&&G)chip131()}catch(e){console.error(e)}return r}}
+ const _c=chip117;chip117=function(){const r=_c.apply(this,arguments);try{if(!window.DPSIM&&G)chip131()}catch(e){console.error(e)}return r}
+ /* мінімапу розгорнули чи згорнули: смужки одразу займають нове місце */
+ const _z=sizeMini;sizeMini=function(){const r=_z.apply(this,arguments);try{if(!window.DPSIM&&G&&$('#lin131'))chip131()}catch(e){console.error(e)}return r}}
 /* вікно етапів веде до «Лінії» */
 {let go=0;const _h=html117;html117=function(){const s=_h.apply(this,arguments);return L131()?s.replace(/<\/div>$/,'<div class="mt118"><button type="button" data-l131="1">Пости й вежі: вікно «Лінія»</button></div></div>'):s};
  $('#dlg .dbody').addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-l131]')){go=1;const x=$('#dlg .dbtn button');if(x)x.click()}});
