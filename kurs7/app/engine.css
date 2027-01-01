@@ -87,6 +87,7 @@ img { max-width: 100%; display: block; }
 .car::-webkit-scrollbar { display: none; }
 .car .it { flex: 0 0 84%; scroll-snap-align: center; background: var(--panel2); border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; }
 .car .it .pic { height: 210px; }
+.car .it .pic img { max-height: 210px; }   /* інакше діє .fig .pic img { max-height: 62vh } і низ високих зображень зрізається */
 .car .it h3 { font-size: 18px; font-weight: 700; color: var(--acc2); }
 .car .it .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: #161616; font-size: 14px; font-weight: 800; margin-right: 6px; }
 .car .it p { font-size: 15.5px; }
