@@ -26,6 +26,13 @@ function chips(b) {
   if (!b || !b.length) return '';
   return `<div class="chips">${b.map(x => `<span class="chip${/поза програмою/i.test(x) ? ' off' : /документ/i.test(x) ? ' doc' : ''}">${esc(x)}</span>`).join('')}</div>`;
 }
+/* документ: на слайді відкривна лапка — окремий великий знак, тож у частині тем цитата має лише закривну. Зайва » наприкінці → ставимо « на початку,
+   а лапки всередині цитати робимо „…“. Цитати без лапок (їх більшість) і ті, де лапки вже парні, не змінюються. */
+function quoted(q) {
+  const t = q.join('\n'), n = c => t.split(c).length - 1;
+  if (!t.endsWith('»') || n('»') !== n('«') + 1) return q;
+  return ('«' + t.slice(0, -1).replace(/[«“](?=[\wА-яҐґЄєІіЇї…])/g, '„').replace(/[»”]/g, '“') + '»').split('\n');
+}
 const h2 = t => t ? `<h2>${md(t)}</h2>` : '';
 /* підпис: опис — звичайним шрифтом, автор і ліцензія — дрібно, щоб не відволікали від зображення */
 const CREDIT = /((?:^|[.;,]\s+|\s)(?:Фото|Малюнок|Ілюстрація|Карта|Мапа|Джерело|Автор|Зображення)[^:]{0,25}:.*|(?:^|[.;,]\s+)(?:Суспільне надбання|Public domain|Wikimedia Commons|CC BY|CC0).*|\s*\((?:фото|малюнок)[^)]*\)\s*)$/i;
@@ -74,7 +81,7 @@ const R = {
   monument(c) { return `${chips(c.badges)}${h2(c.title)}${fig(c.img)}${paras(c.paras)}`; },
   doc(c) {
     return `<div class="chips"><span class="chip doc">Документ</span></div>${h2(c.title)}
-      <div class="quote">${c.quote.map(q => `<p>${md(q)}</p>`).join('')}<div class="src">${esc(c.source)}</div></div>
+      <div class="quote">${quoted(c.quote).map(q => `<p>${md(q)}</p>`).join('')}<div class="src">${esc(c.source)}</div></div>
       ${c.img ? fig(c.img) : ''}<div class="sub">${paras(c.comment)}</div>`;
   },
   cols(c) {
